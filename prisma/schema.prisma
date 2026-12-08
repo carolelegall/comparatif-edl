@@ -1,0 +1,220 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Etat {
+  NF
+  BE
+  EU
+  ME
+  NC
+}
+
+enum TypeVetuste {
+  LINEAIRE
+  SANS_VETUSTE
+}
+
+enum Statut {
+  A_TRAITER
+  EN_COURS
+  VALIDE
+}
+
+enum Analyse {
+  EN_ATTENTE
+  EN_COURS
+  TERMINEE
+  ECHEC
+}
+
+enum TypeDocument {
+  ENTREE
+  SORTIE
+  DEVIS
+}
+
+enum SourcePhoto {
+  EXTRAITE
+  IMPORTEE
+}
+
+enum OrigineLigne {
+  BIBLIOTHEQUE
+  ESTIME_IA
+  MODIFIE
+  SUR_DEVIS
+}
+
+model Agence {
+  id             String    @id @default(cuid())
+  nom            String
+  email          String    @unique
+  motDePasseHash String
+  suspendue      Boolean   @default(false)
+  creeLe         DateTime  @default(now())
+  sessions       Session[]
+  codesOtp       CodeOtp[]
+  dossiers       Dossier[]
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  agenceId  String
+  agence    Agence   @relation(fields: [agenceId], references: [id], onDelete: Cascade)
+  jetonHash String   @unique
+  creeLe    DateTime @default(now())
+  expireLe  DateTime
+  ip        String?
+  userAgent String?
+
+  @@index([agenceId])
+}
+
+model CodeOtp {
+  id         String   @id @default(cuid())
+  agenceId   String
+  agence     Agence   @relation(fields: [agenceId], references: [id], onDelete: Cascade)
+  codeHash   String
+  expireLe   DateTime
+  tentatives Int      @default(0)
+
+  @@index([agenceId])
+}
+
+model CategorieVetuste {
+  id          String      @id @default(cuid())
+  code        String      @unique
+  libelle     String
+  type        TypeVetuste
+  dureeVieAns Int?
+  postes      Poste[]
+  lignes      Ligne[]
+}
+
+model Poste {
+  id                String           @id @default(cuid())
+  code              String           @unique
+  libelle           String
+  domaine           String
+  unite             String
+  prixCentimes      Int
+  surDevisParDefaut Boolean
+  aValider          Boolean          @default(true)
+  categorieId       String
+  categorie         CategorieVetuste @relation(fields: [categorieId], references: [id])
+  majLe             DateTime         @updatedAt
+  lignes            Ligne[]
+}
+
+model Dossier {
+  id                String         @id @default(cuid())
+  agenceId          String
+  agence            Agence         @relation(fields: [agenceId], references: [id], onDelete: Cascade)
+  statut            Statut         @default(A_TRAITER)
+  analyse           Analyse        @default(EN_ATTENTE)
+  erreurAnalyse     String?
+  avertissements    Json           @default("[]")
+  adresseLogement   String?
+  locataireNom      String?
+  nouvelleAdresse   String?
+  dateEntree        DateTime?
+  dateSortie        DateTime?
+  depotCentimes     Int?
+  champsAVerifier   Json           @default("[]")
+  resultatIA        Json?
+  analyseTermineeLe DateTime?
+  creeLe            DateTime       @default(now())
+  majLe             DateTime       @updatedAt
+  documents         Document[]
+  photos            Photo[]
+  lignes            Ligne[]
+  autresRetenues    AutreRetenue[]
+
+  @@index([agenceId, statut])
+  @@index([agenceId, creeLe])
+}
+
+model Document {
+  id         String       @id @default(cuid())
+  dossierId  String
+  dossier    Dossier      @relation(fields: [dossierId], references: [id], onDelete: Cascade)
+  type       TypeDocument
+  nomFichier String
+  cle        String
+  mime       String
+  taille     Int
+  photos     Photo[]
+  lignes     Ligne[]
+}
+
+model Photo {
+  id         String       @id @default(cuid())
+  dossierId  String
+  dossier    Dossier      @relation(fields: [dossierId], references: [id], onDelete: Cascade)
+  documentId String?
+  document   Document?    @relation(fields: [documentId], references: [id], onDelete: SetNull)
+  cle        String
+  page       Int?
+  source     SourcePhoto
+  refIA      String?
+  lignes     LignePhoto[]
+}
+
+model Ligne {
+  id                   String           @id @default(cuid())
+  dossierId            String
+  dossier              Dossier          @relation(fields: [dossierId], references: [id], onDelete: Cascade)
+  piece                String
+  ordrePiece           Int
+  ordre                Int
+  element              String
+  etatEntree           Etat
+  obsEntree            String?
+  etatSortie           Etat
+  obsSortie            String?
+  travaux              String
+  domaine              String
+  categorieId          String
+  categorie            CategorieVetuste @relation(fields: [categorieId], references: [id])
+  pctLocataire         Float?
+  pctModifie           Boolean          @default(false)
+  quantite             Float
+  unite                String
+  prixUnitaireCentimes Int?
+  surDevis             Boolean          @default(false)
+  montantDevisCentimes Int?
+  devisDocumentId      String?
+  devisDocument        Document?        @relation(fields: [devisDocumentId], references: [id], onDelete: SetNull)
+  origine              OrigineLigne
+  posteId              String?
+  poste                Poste?           @relation(fields: [posteId], references: [id], onDelete: SetNull)
+  aVerifier            Boolean          @default(false)
+  photos               LignePhoto[]
+
+  @@index([dossierId])
+}
+
+model LignePhoto {
+  ligneId String
+  ligne   Ligne  @relation(fields: [ligneId], references: [id], onDelete: Cascade)
+  photoId String
+  photo   Photo  @relation(fields: [photoId], references: [id], onDelete: Cascade)
+
+  @@id([ligneId, photoId])
+}
+
+model AutreRetenue {
+  id              String  @id @default(cuid())
+  dossierId       String
+  dossier         Dossier @relation(fields: [dossierId], references: [id], onDelete: Cascade)
+  libelle         String
+  montantCentimes Int
+
+  @@index([dossierId])
+}

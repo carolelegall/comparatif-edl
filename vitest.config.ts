@@ -1,7 +1,27 @@
 import { defineConfig } from "vitest/config";
 import path from "node:path";
 
+const alias = { "@": path.resolve(__dirname) };
+
 export default defineConfig({
-  resolve: { alias: { "@": path.resolve(__dirname) } },
-  test: { globals: true, include: ["tests/**/*.test.ts"] },
+  test: {
+    globals: true,
+    projects: [
+      {
+        resolve: { alias },
+        test: { name: "unit", globals: true, include: ["tests/unit/**/*.test.ts"] },
+      },
+      {
+        resolve: { alias },
+        test: {
+          name: "integration",
+          globals: true,
+          include: ["tests/integration/**/*.test.ts"],
+          globalSetup: ["tests/integration/globalSetup.ts"],
+          setupFiles: ["tests/integration/env.ts"],
+          fileParallelism: false,
+        },
+      },
+    ],
+  },
 });
