@@ -1,4 +1,4 @@
-import type { Prisma, Statut } from "@prisma/client";
+import { Prisma, type Analyse, type Etat, type OrigineLigne, type Statut } from "@prisma/client";
 import { prisma } from "@/src/db";
 
 /** La ressource n'existe pas ou n'appartient pas à l'agence (réponse 404). */
@@ -14,20 +14,85 @@ async function exigerDossier(agenceId: string, id: string) {
   if (!d) throw new NonTrouve("Dossier introuvable");
 }
 
-async function exigerLigne(agenceId: string, id: string) {
-  const l = await prisma.ligne.findFirst({
-    where: { id, dossier: { agenceId } },
-    select: { id: true },
-  });
-  if (!l) throw new NonTrouve("Ligne introuvable");
+/** Copie uniquement les champs autorisés (liste blanche à l'exécution, pas seulement au typage). */
+function choisir<T extends object>(source: object, champs: readonly string[]): T {
+  const src = source as Record<string, unknown>;
+  const out: Record<string, unknown> = {};
+  for (const c of champs) if (src[c] !== undefined) out[c] = src[c];
+  return out as T;
 }
 
-async function exigerRetenue(agenceId: string, id: string) {
-  const r = await prisma.autreRetenue.findFirst({
-    where: { id, dossier: { agenceId } },
+type Json = Prisma.InputJsonValue;
+type JsonNullable = Json | typeof Prisma.JsonNull;
+
+export type DonneesDossier = {
+  statut?: Statut;
+  analyse?: Analyse;
+  erreurAnalyse?: string | null;
+  avertissements?: Json;
+  adresseLogement?: string | null;
+  locataireNom?: string | null;
+  nouvelleAdresse?: string | null;
+  dateEntree?: Date | null;
+  dateSortie?: Date | null;
+  depotCentimes?: number | null;
+  champsAVerifier?: Json;
+  resultatIA?: JsonNullable;
+  analyseTermineeLe?: Date | null;
+};
+const CHAMPS_DOSSIER = [
+  "statut", "analyse", "erreurAnalyse", "avertissements", "adresseLogement", "locataireNom",
+  "nouvelleAdresse", "dateEntree", "dateSortie", "depotCentimes", "champsAVerifier", "resultatIA",
+  "analyseTermineeLe",
+] as const;
+
+export type DonneesLigne = {
+  piece?: string;
+  ordrePiece?: number;
+  ordre?: number;
+  element?: string;
+  etatEntree?: Etat;
+  obsEntree?: string | null;
+  etatSortie?: Etat;
+  obsSortie?: string | null;
+  travaux?: string;
+  domaine?: string;
+  categorieId?: string;
+  pctLocataire?: number | null;
+  pctModifie?: boolean;
+  quantite?: number;
+  unite?: string;
+  prixUnitaireCentimes?: number | null;
+  surDevis?: boolean;
+  montantDevisCentimes?: number | null;
+  devisDocumentId?: string | null;
+  origine?: OrigineLigne;
+  posteId?: string | null;
+  aVerifier?: boolean;
+};
+export type NouvelleLigne = Required<
+  Pick<
+    DonneesLigne,
+    | "piece" | "ordrePiece" | "ordre" | "element" | "etatEntree" | "etatSortie" | "travaux"
+    | "domaine" | "categorieId" | "quantite" | "unite" | "origine"
+  >
+> &
+  DonneesLigne;
+const CHAMPS_LIGNE = [
+  "piece", "ordrePiece", "ordre", "element", "etatEntree", "obsEntree", "etatSortie", "obsSortie",
+  "travaux", "domaine", "categorieId", "pctLocataire", "pctModifie", "quantite", "unite",
+  "prixUnitaireCentimes", "surDevis", "montantDevisCentimes", "devisDocumentId", "origine",
+  "posteId", "aVerifier",
+] as const;
+
+/** Le devis référencé doit appartenir au même dossier que la ligne. */
+async function exigerDevisDuDossier(dossierId: string, devisDocumentId?: string | null) {
+  if (!devisDocumentId) return;
+  const doc = await prisma.document.findFirst({
+    where: { id: devisDocumentId, dossierId },
     select: { id: true },
   });
-  if (!r) throw new NonTrouve("Retenue introuvable");
+  if (!doc) throw new NonTrouve("Document introuvable");
 }
 
 export function listerDossiers(
@@ -74,48 +139,59 @@ export function lireDossier(agenceId: string, id: string) {
   });
 }
 
-// L'agence est toujours imposée par la fonction : jamais lue dans `data`/`patch`.
-type DonneesDossier = Omit<Prisma.DossierUncheckedCreateInput, "id" | "agenceId">;
-
 export function creerDossier(agenceId: string, data: DonneesDossier) {
-  return prisma.dossier.create({ data: { ...data, agenceId } });
+  return prisma.dossier.create({ data: { ...choisir<DonneesDossier>(data, CHAMPS_DOSSIER), agenceId } });
 }
 
-export async function majDossier(
-  agenceId: string,
-  id: string,
-  patch: Omit<Prisma.DossierUncheckedUpdateInput, "id" | "agenceId">,
-) {
-  await exigerDossier(agenceId, id);
-  return prisma.dossier.update({ where: { id }, data: patch });
+export async function majDossier(agenceId: string, id: string, patch: DonneesDossier) {
+  const data = choisir<DonneesDossier>(patch, CHAMPS_DOSSIER);
+  if (Object.keys(data).length > 0) {
+    const { count } = await prisma.dossier.updateMany({ where: { id, agenceId }, data });
+    if (count === 0) throw new NonTrouve("Dossier introuvable");
+  }
+  const d = await prisma.dossier.findFirst({ where: { id, agenceId } });
+  if (!d) throw new NonTrouve("Dossier introuvable");
+  return d;
 }
 
 export async function supprimerDossier(agenceId: string, id: string) {
-  await exigerDossier(agenceId, id);
-  await prisma.dossier.delete({ where: { id } });
+  const { count } = await prisma.dossier.deleteMany({ where: { id, agenceId } });
+  if (count === 0) throw new NonTrouve("Dossier introuvable");
 }
 
-export async function majLigne(
-  agenceId: string,
-  ligneId: string,
-  patch: Omit<Prisma.LigneUncheckedUpdateInput, "id" | "dossierId">,
-) {
-  await exigerLigne(agenceId, ligneId);
-  return prisma.ligne.update({ where: { id: ligneId }, data: patch });
+export async function majLigne(agenceId: string, ligneId: string, patch: DonneesLigne) {
+  const ligne = await prisma.ligne.findFirst({
+    where: { id: ligneId, dossier: { agenceId } },
+    select: { dossierId: true },
+  });
+  if (!ligne) throw new NonTrouve("Ligne introuvable");
+  await exigerDevisDuDossier(ligne.dossierId, patch.devisDocumentId);
+  const data = choisir<DonneesLigne>(patch, CHAMPS_LIGNE);
+  if (Object.keys(data).length > 0) {
+    const { count } = await prisma.ligne.updateMany({
+      where: { id: ligneId, dossier: { agenceId } },
+      data,
+    });
+    if (count === 0) throw new NonTrouve("Ligne introuvable");
+  }
+  const l = await prisma.ligne.findFirst({ where: { id: ligneId, dossier: { agenceId } } });
+  if (!l) throw new NonTrouve("Ligne introuvable");
+  return l;
 }
 
-export async function ajouterLigne(
-  agenceId: string,
-  dossierId: string,
-  data: Omit<Prisma.LigneUncheckedCreateInput, "id" | "dossierId">,
-) {
+export async function ajouterLigne(agenceId: string, dossierId: string, data: NouvelleLigne) {
   await exigerDossier(agenceId, dossierId);
-  return prisma.ligne.create({ data: { ...data, dossierId } });
+  await exigerDevisDuDossier(dossierId, data.devisDocumentId);
+  return prisma.ligne.create({
+    data: { ...choisir<NouvelleLigne>(data, CHAMPS_LIGNE), dossierId },
+  });
 }
 
 export async function supprimerLigne(agenceId: string, ligneId: string) {
-  await exigerLigne(agenceId, ligneId);
-  await prisma.ligne.delete({ where: { id: ligneId } });
+  const { count } = await prisma.ligne.deleteMany({
+    where: { id: ligneId, dossier: { agenceId } },
+  });
+  if (count === 0) throw new NonTrouve("Ligne introuvable");
 }
 
 export async function ajouterAutreRetenue(
@@ -130,8 +206,10 @@ export async function ajouterAutreRetenue(
 }
 
 export async function supprimerAutreRetenue(agenceId: string, id: string) {
-  await exigerRetenue(agenceId, id);
-  await prisma.autreRetenue.delete({ where: { id } });
+  const { count } = await prisma.autreRetenue.deleteMany({
+    where: { id, dossier: { agenceId } },
+  });
+  if (count === 0) throw new NonTrouve("Retenue introuvable");
 }
 
 /**

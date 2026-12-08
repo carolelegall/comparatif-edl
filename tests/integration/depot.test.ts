@@ -98,3 +98,44 @@ test("dossiersAnalysesDuMois", async () => {
   await mk(b.id, "2026-03-15T00:00:00Z");
   expect(await dossiersAnalysesDuMois(a.id, new Date("2026-03-10T12:00:00Z"))).toBe(2);
 });
+
+describe("durcissement runtime", () => {
+  test("agenceId / dossierId injectés sont ignorés", async () => {
+    const a = await creerAgenceTest(); const b = await creerAgenceTest();
+    const cat = await categorieTest();
+    const d = await creerDossier(a.id, { agenceId: b.id } as never);
+    expect(d.agenceId).toBe(a.id);
+    await majDossier(a.id, d.id, { agenceId: b.id, locataireNom: "Z" } as never);
+    expect(await lireDossier(b.id, d.id)).toBeNull();
+    const autre = await creerDossier(b.id, {});
+    const l = await ajouterLigne(a.id, d.id, { ...ligneData(cat.id), dossierId: autre.id } as never);
+    expect(l.dossierId).toBe(d.id);
+    await majLigne(a.id, l.id, { dossierId: autre.id, piece: "P" } as never);
+    expect((await lireDossier(b.id, autre.id))?.lignes).toHaveLength(0);
+    expect((await lireDossier(a.id, d.id))?.lignes[0].piece).toBe("P");
+  });
+
+  test("écritures imbriquées ignorées", async () => {
+    const a = await creerAgenceTest(); const b = await creerAgenceTest();
+    const db = await creerDossier(b.id, {});
+    const d = await creerDossier(a.id, {});
+    await majDossier(a.id, d.id, { lignes: { connect: [] }, documents: { connect: { id: "x" } } } as never);
+    await creerDossier(a.id, { documents: { create: { type: "ENTREE" } } } as never);
+    expect(await prisma.document.count({ where: { dossierId: db.id } })).toBe(0);
+  });
+
+  test("devisDocumentId doit appartenir au même dossier", async () => {
+    const a = await creerAgenceTest(); const b = await creerAgenceTest();
+    const cat = await categorieTest();
+    const d = await creerDossier(a.id, {}); const db = await creerDossier(b.id, {});
+    const mkDoc = (dossierId: string, cle: string) =>
+      prisma.document.create({ data: { dossierId, type: "DEVIS", nomFichier: "d.pdf", cle, mime: "application/pdf", taille: 1 } });
+    const docEtranger = await mkDoc(db.id, "kb");
+    const docAutreDossier = await mkDoc((await creerDossier(a.id, {})).id, "ka2");
+    const docOk = await mkDoc(d.id, "ka");
+    await expect(ajouterLigne(a.id, d.id, { ...ligneData(cat.id), devisDocumentId: docEtranger.id })).rejects.toThrow(NonTrouve);
+    const l = await ajouterLigne(a.id, d.id, { ...ligneData(cat.id), devisDocumentId: docOk.id });
+    await expect(majLigne(a.id, l.id, { devisDocumentId: docEtranger.id })).rejects.toThrow(NonTrouve);
+    await expect(majLigne(a.id, l.id, { devisDocumentId: docAutreDossier.id })).rejects.toThrow(NonTrouve);
+  });
+});

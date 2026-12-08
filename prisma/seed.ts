@@ -17,7 +17,7 @@ async function main() {
   for (const p of postes) {
     const categorieId = ids.get(p.categorie);
     if (!categorieId) throw new Error(`Catégorie inconnue : ${p.categorie} (poste ${p.code})`);
-    const { categorie: _categorie, ...champs } = p;
+    const { categorie: _categorie, ...champs } = p; void _categorie;
     // Les prix déjà contrôlés par l'administratrice ne sont pas écrasés au re-seed.
     await prisma.poste.upsert({
       where: { code: p.code },
@@ -28,4 +28,9 @@ async function main() {
   console.log(`${categories.length} catégories, ${postes.length} postes.`);
 }
 
-main().finally(() => prisma.$disconnect());
+main()
+  .catch((e) => {
+    console.error(`Échec du seed : ${e instanceof Error ? e.message : e}`);
+    process.exitCode = 1;
+  })
+  .finally(() => prisma.$disconnect());
