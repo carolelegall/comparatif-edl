@@ -1,10 +1,17 @@
-import nodemailer from "nodemailer";
+import nodemailer, { type Transporter } from "nodemailer";
 
 export type MailEnvoye = { a: string; sujet: string; texte: string };
 
 const memoire: MailEnvoye[] = [];
 
-const enMemoire = () => process.env.NODE_ENV === "test" || process.env.MAIL_TRANSPORT === "memoire";
+let transportSmtp: Transporter | undefined;
+
+function enMemoire(): boolean {
+  if (process.env.MAIL_TRANSPORT === "memoire" && process.env.NODE_ENV === "production") {
+    throw new Error("MAIL_TRANSPORT=memoire est interdit en production.");
+  }
+  return process.env.NODE_ENV === "test" || process.env.MAIL_TRANSPORT === "memoire";
+}
 
 export async function envoyerMail(a: string, sujet: string, texte: string): Promise<void> {
   if (enMemoire()) {
@@ -18,13 +25,13 @@ export async function envoyerMail(a: string, sujet: string, texte: string): Prom
     return;
   }
   const port = Number(process.env.SMTP_PORT ?? 587);
-  const transport = nodemailer.createTransport({
+  transportSmtp ??= nodemailer.createTransport({
     host: hote,
     port,
     secure: port === 465,
     auth: process.env.SMTP_USER ? { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS } : undefined,
   });
-  await transport.sendMail({ from: process.env.SMTP_FROM ?? "no-reply@localhost", to: a, subject: sujet, text: texte });
+  await transportSmtp.sendMail({ from: process.env.SMTP_FROM ?? "no-reply@localhost", to: a, subject: sujet, text: texte });
 }
 
 // Aides réservées aux tests (transport mémoire).

@@ -52,15 +52,17 @@ enum OrigineLigne {
 }
 
 model Agence {
-  id             String    @id @default(cuid())
-  nom            String
-  email          String    @unique
-  motDePasseHash String
-  suspendue      Boolean   @default(false)
-  creeLe         DateTime  @default(now())
-  sessions       Session[]
-  codesOtp       CodeOtp[]
-  dossiers       Dossier[]
+  id              String    @id @default(cuid())
+  nom             String
+  email           String    @unique
+  motDePasseHash  String
+  suspendue       Boolean   @default(false)
+  echecsOtp       Int       @default(0)
+  echecsOtpDepuis DateTime?
+  creeLe          DateTime  @default(now())
+  sessions        Session[]
+  codesOtp        CodeOtp[]
+  dossiers        Dossier[]
 }
 
 model Session {

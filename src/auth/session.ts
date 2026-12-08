@@ -1,4 +1,5 @@
 import { cookies } from "next/headers";
+import { NextResponse } from "next/server";
 import { prisma } from "@/src/db";
 import { hashJeton, nouveauJeton } from "./jetons";
 
@@ -10,7 +11,7 @@ export const DUREE_COOKIE_SESSION_S = 7 * 24 * 3600;
 
 export type SessionAgence = { agenceId: string; agenceNom: string };
 
-export async function creerSession(agenceId: string, ip: string, userAgent: string): Promise<string> {
+export async function creerSession(agenceId: string, ip: string | null, userAgent: string): Promise<string> {
   const jeton = nouveauJeton();
   await prisma.session.create({
     data: {
@@ -49,4 +50,32 @@ export async function sessionCourante(): Promise<SessionAgence | null> {
 export async function supprimerSession(jeton: string | undefined | null): Promise<void> {
   if (!jeton) return;
   await prisma.session.deleteMany({ where: { jetonHash: hashJeton(jeton) } });
+}
+
+export class NonAuthentifie extends Error {
+  constructor() {
+    super("Non authentifié");
+    this.name = "NonAuthentifie";
+  }
+}
+
+/** Pour les route handlers : renvoie la session ou lève NonAuthentifie. */
+export async function exigerSession(): Promise<SessionAgence> {
+  const s = await sessionCourante();
+  if (!s) throw new NonAuthentifie();
+  return s;
+}
+
+export const reponseNonAuthentifie = () => NextResponse.json({ erreur: "Non authentifié." }, { status: 401 });
+
+/** Enveloppe un handler : 401 JSON si pas de session, sinon appelle le handler avec la session. */
+export function avecSession<A extends unknown[]>(handler: (session: SessionAgence, ...args: A) => Promise<Response>) {
+  return async (...args: A): Promise<Response> => {
+    try {
+      return await handler(await exigerSession(), ...args);
+    } catch (e) {
+      if (e instanceof NonAuthentifie) return reponseNonAuthentifie();
+      throw e;
+    }
+  };
 }

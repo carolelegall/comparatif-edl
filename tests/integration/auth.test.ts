@@ -156,6 +156,72 @@ describe("connexion", () => {
   });
 });
 
+describe("durcissement (revue 1)", () => {
+  test("10 codes faux sur plusieurs connexions : agence verrouillée, compteur en base", async () => {
+    const a = await creerAgenceConnexion();
+    for (const nb of [4, 4]) {
+      const ip = nouvelleIp();
+      const r = await demarrerConnexion(a.email, MDP, ip);
+      if (!r.ok) throw new Error("connexion refusée");
+      const faux = dernierCodeEnvoye() === "000000" ? "111111" : "000000";
+      for (let i = 0; i < nb; i++) await validerCode(r.jetonEtape, faux, ip, UA);
+    }
+    expect((await prisma.agence.findUniqueOrThrow({ where: { id: a.id } })).echecsOtp).toBe(8);
+    const ip3 = nouvelleIp();
+    const r3 = await demarrerConnexion(a.email, MDP, ip3);
+    if (!r3.ok) throw new Error("connexion refusée");
+    const bon = dernierCodeEnvoye()!;
+    const faux = bon === "000000" ? "111111" : "000000";
+    await validerCode(r3.jetonEtape, faux, ip3, UA);
+    await validerCode(r3.jetonEtape, faux, ip3, UA);
+    expect(mailsEnvoyes().at(-1)!.sujet).toMatch(/Trop de codes erronés/);
+    expect((await prisma.agence.findUniqueOrThrow({ where: { id: a.id } })).echecsOtp).toBe(10);
+    expect(await validerCode(r3.jetonEtape, bon, ip3, UA)).toEqual({ ok: false, raison: "LIMITE" });
+    expect(await demarrerConnexion(a.email, MDP, nouvelleIp())).toEqual({ ok: false, raison: "LIMITE" });
+    // la fenêtre de 24 h écoulée, la connexion redevient possible et réinitialise le compteur
+    await prisma.agence.update({ where: { id: a.id }, data: { echecsOtpDepuis: new Date(Date.now() - 25 * 3600_000) } });
+    await seConnecter(a.email);
+    expect((await prisma.agence.findUniqueOrThrow({ where: { id: a.id } })).echecsOtp).toBe(0);
+  });
+
+  test("après un OTP réussi, la limite par e-mail est réinitialisée mais pas celle de l'IP", async () => {
+    const a = await creerAgenceConnexion();
+    const ip = nouvelleIp();
+    for (let i = 0; i < 3; i++) await demarrerConnexion(a.email, "faux", ip); // e-mail : 3, IP : 3
+    const r = await demarrerConnexion(a.email, MDP, ip); // 4 / 4
+    if (!r.ok) throw new Error("connexion refusée");
+    expect((await validerCode(r.jetonEtape, dernierCodeEnvoye()!, ip, UA)).ok).toBe(true);
+    // e-mail remis à zéro : 5 essais autres IP possibles
+    for (let i = 0; i < 5; i++) expect((await demarrerConnexion(a.email, "faux", nouvelleIp())).ok).toBe(false);
+    expect(await demarrerConnexion(a.email, MDP, nouvelleIp())).toEqual({ ok: false, raison: "LIMITE" });
+    // IP non réinitialisée : 4 déjà consommés, le 2e appel suivant dépasse
+    const autre = await creerAgenceConnexion();
+    expect((await demarrerConnexion(autre.email, "faux", ip)).ok).toBe(false); // 5e
+    expect(await demarrerConnexion(autre.email, MDP, ip)).toEqual({ ok: false, raison: "LIMITE" }); // 6e
+  });
+
+  test("IP inconnue : seule la limite par e-mail s'applique", async () => {
+    const a = await creerAgenceConnexion();
+    for (let i = 0; i < 5; i++) await demarrerConnexion(a.email, "faux", null);
+    expect(await demarrerConnexion(a.email, MDP, null)).toEqual({ ok: false, raison: "LIMITE" });
+    const b = await creerAgenceConnexion();
+    expect((await demarrerConnexion(b.email, MDP, null)).ok).toBe(true);
+  });
+
+  test("user agent assaini dans l'e-mail d'alerte", async () => {
+    const a = await creerAgenceConnexion();
+    const ip = nouvelleIp();
+    const r = await demarrerConnexion(a.email, MDP, ip);
+    if (!r.ok) throw new Error("connexion refusée");
+    await validerCode(r.jetonEtape, dernierCodeEnvoye()!, ip, "Evil\r\nBcc: x@y.fr\u0000" + "a".repeat(500));
+    const texte = mailsEnvoyes().at(-1)!.texte;
+    const ligne = texte.split("\n").find((l) => l.startsWith("Navigateur : "))!;
+    expect(ligne.length).toBeLessThanOrEqual("Navigateur : ".length + 200);
+    expect(texte).not.toContain("\r");
+    expect(texte.split("\n").some((l) => l.startsWith("Bcc:"))).toBe(false);
+  });
+});
+
 describe("session", () => {
   test("expirée ou inconnue : null", async () => {
     const a = await creerAgenceConnexion();

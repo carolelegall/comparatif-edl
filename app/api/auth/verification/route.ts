@@ -7,6 +7,7 @@ const MESSAGES = {
   CODE: ["Code incorrect.", 401],
   EXPIRE: ["Code expiré. Reconnectez-vous pour recevoir un nouveau code.", 410],
   TROP_DE_TENTATIVES: ["Trop d'essais. Reconnectez-vous pour recevoir un nouveau code.", 429],
+  LIMITE: ["Trop de codes erronés. Compte bloqué temporairement.", 429],
 } as const;
 
 export async function POST(req: NextRequest) {
