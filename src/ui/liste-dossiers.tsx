@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { FolderOpen } from "lucide-react";
+import { FolderOpen, Info } from "lucide-react";
 import type { Dossier, Statut } from "@prisma/client";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -78,8 +78,14 @@ export function ListeDossiers({ dossiers, filtre }: { dossiers: Dossier[]; filtr
                 </TableCell>
                 <TableCell className="tabular-nums text-muted-foreground">
                   {d.dateSortie ? (
-                    <span title={INFO_DELAI} className="cursor-help underline decoration-dotted underline-offset-4">
+                    <span
+                      title={INFO_DELAI}
+                      data-testid="date-restitution"
+                      className="relative z-10 inline-flex cursor-help items-center gap-1.5"
+                    >
                       {formaterDate(plusUnMois(d.dateSortie))}
+                      <Info className="size-3.5" aria-hidden />
+                      <span className="sr-only">({INFO_DELAI})</span>
                     </span>
                   ) : null}
                 </TableCell>

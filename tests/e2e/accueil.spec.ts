@@ -24,6 +24,16 @@ test.describe("Accueil", () => {
     // Date limite indicative : sortie + 1 mois.
     await expect(page.getByRole("row", { name: /Lilas/ })).toContainText("02/01/2027");
 
+    // L'info-bulle est atteignable (non masquée par le lien de ligne) et exposée aux lecteurs d'écran.
+    const date = page.getByRole("row", { name: /Lilas/ }).getByTestId("date-restitution");
+    await date.hover(); // échoue si un autre élément intercepte le pointeur
+    await expect(date).toHaveAttribute("title", /2 mois si l'état des lieux de sortie présente des différences avec l'entrée/);
+    await expect(date).toContainText("2 mois si l'état des lieux de sortie");
+    // Sans date de sortie : aucune date limite.
+    const sansDate = page.getByRole("row", { name: /Brest/ });
+    await expect(sansDate.getByTestId("date-restitution")).toHaveCount(0);
+    await expect(sansDate).not.toContainText(/\d{2}\/\d{2}\/\d{4}/);
+
     await carte("En cours").click();
     await expect(page).toHaveURL(/statut=EN_COURS/);
     await expect(page.getByRole("row")).toHaveCount(2);
