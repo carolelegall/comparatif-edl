@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import type { Prisma } from "@prisma/client";
+import type { EtapeAnalyse, Prisma } from "@prisma/client";
 import { prisma } from "@/src/db";
 import { construireLignes } from "@/src/dossiers/construire-lignes";
 import { dureeOccupationAnnees } from "@/src/domain/duree";
@@ -145,7 +145,7 @@ export async function analyserDossier(dossierId: string, ia: ClientIA): Promise<
           { analyseDebutLe: { lt: new Date(debut.getTime() - DELAI_ANALYSE_PERIMEE_MS) } },
         ],
       },
-      data: { analyse: "EN_COURS", erreurAnalyse: null, analyseDebutLe: debut },
+      data: { analyse: "EN_COURS", erreurAnalyse: null, analyseDebutLe: debut, analyseEtape: null },
     });
     if (count === 0) {
       const existe = await prisma.dossier.findUnique({ where: { id: dossierId }, select: { id: true } });
@@ -162,10 +162,25 @@ export async function analyserDossier(dossierId: string, ia: ClientIA): Promise<
     if (docsDe("ENTREE").length === 0 || docsDe("SORTIE").length === 0) {
       throw new ErreurAnalyse("Il manque l'état des lieux d'entrée ou de sortie.");
     }
+    // Étape affichée à l'utilisateur ; gardée par la réclamation de cette exécution comme les autres écritures.
+    const etape = async (e: EtapeAnalyse) => {
+      await prisma.dossier.updateMany({ where: { id: dossierId, analyseDebutLe: debut }, data: { analyseEtape: e } });
+    };
     const lire = (role: Role) => lireRole(role, docsDe(role), dossier.agenceId, dossierId, ia, ecrites);
     // Un client qui garde un état par appel (refs retirées) ne tolère pas deux lectures simultanées.
-    const [entree, sortie] =
-      ia.refsRetireesDernierAppel ? [await lire("ENTREE"), await lire("SORTIE")] : await Promise.all([lire("ENTREE"), lire("SORTIE")]);
+    await etape("LECTURE_ENTREE");
+    let entree: LectureRole;
+    let sortie: LectureRole;
+    if (ia.refsRetireesDernierAppel) {
+      entree = await lire("ENTREE");
+      await etape("LECTURE_SORTIE");
+      sortie = await lire("SORTIE");
+    } else {
+      [entree, sortie] = await Promise.all([
+        lire("ENTREE").then(async (r) => (await etape("LECTURE_SORTIE"), r)),
+        lire("SORTIE"),
+      ]);
+    }
 
     const avertissements = [...entree.avertissements, ...sortie.avertissements];
     const retirees = entree.refsRetirees + sortie.refsRetirees;
@@ -194,6 +209,7 @@ export async function analyserDossier(dossierId: string, ia: ClientIA): Promise<
     if (duree.erreur === "SORTIE_AVANT_ENTREE") avertissements.push(MSG_INVERSE);
 
     const [postes, categories] = await Promise.all([prisma.poste.findMany(), prisma.categorieVetuste.findMany()]);
+    await etape("COMPARAISON");
     const comparaison = await ia.comparer({
       entree: entree.edl,
       sortie: sortie.edl,
@@ -224,6 +240,7 @@ export async function analyserDossier(dossierId: string, ia: ClientIA): Promise<
             avertissements,
             resultatIA,
             analyse: "TERMINEE",
+            analyseEtape: null,
             erreurAnalyse: null,
             analyseTermineeLe: new Date(),
             statut: "A_TRAITER",
@@ -255,7 +272,7 @@ export async function analyserDossier(dossierId: string, ia: ClientIA): Promise<
     if (reclame) {
       try {
         // Conditionnel : une exécution périmée n'écrase pas le résultat d'une plus récente.
-        await prisma.dossier.updateMany({ where: { id: dossierId, analyseDebutLe: debut }, data: { analyse: "ECHEC", erreurAnalyse: message } });
+        await prisma.dossier.updateMany({ where: { id: dossierId, analyseDebutLe: debut }, data: { analyse: "ECHEC", erreurAnalyse: message, analyseEtape: null } });
       } catch (e) {
         console.error("Analyse : impossible d'enregistrer l'échec", e);
       }

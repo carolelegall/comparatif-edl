@@ -82,6 +82,40 @@ describe("analyserDossier", () => {
     expect(rebouchage.prixUnitaireCentimes).toBe(500);
   });
 
+  it("étapes de progression enregistrées avant chaque phase puis effacées (succès et échec)", async () => {
+    const { dossier } = await dossierPret();
+    const etape = async () => (await prisma.dossier.findUniqueOrThrow({ where: { id: dossier.id } })).analyseEtape;
+    const vues: (string | null)[] = [];
+    const ia = new FauxClientIA({
+      extraireEdl: async (e) => (vues.push(await etape()), fixtureIA(e.role)),
+      comparer: async () => (vues.push(await etape()), JSON.parse(readFileSync(path.join(import.meta.dirname, "../fixtures/ia/comparaison.json"), "utf8"))),
+    });
+    await analyserDossier(dossier.id, ia);
+    expect(vues).toEqual(["LECTURE_ENTREE", "LECTURE_SORTIE", "COMPARAISON"]);
+    expect(await etape()).toBeNull();
+
+    const { dossier: d2 } = await dossierPret();
+    await analyserDossier(d2.id, new FauxClientIA({ comparer: async () => { throw new ErreurIA("TECHNIQUE", "x"); } }));
+    const echec = await prisma.dossier.findUniqueOrThrow({ where: { id: d2.id } });
+    expect(echec.analyse).toBe("ECHEC");
+    expect(echec.analyseEtape).toBeNull();
+  });
+
+  it("étapes en mode parallèle (client sans état par appel)", async () => {
+    const { dossier } = await dossierPret();
+    let vue: string | null = null;
+    const ia = new FauxClientIA({
+      comparer: async () => {
+        vue = (await prisma.dossier.findUniqueOrThrow({ where: { id: dossier.id } })).analyseEtape;
+        return JSON.parse(readFileSync(path.join(import.meta.dirname, "../fixtures/ia/comparaison.json"), "utf8"));
+      },
+    });
+    Object.assign(ia, { refsRetireesDernierAppel: undefined });
+    await analyserDossier(dossier.id, ia);
+    expect(vue).toBe("COMPARAISON");
+    expect((await prisma.dossier.findUniqueOrThrow({ where: { id: dossier.id } })).analyse).toBe("TERMINEE");
+  });
+
   it("erreur ILLISIBLE : ECHEC et message lisible, statut inchangé", async () => {
     const { dossier } = await dossierPret();
     await analyserDossier(dossier.id, new FauxClientIA({ erreur: new ErreurIA("ILLISIBLE", "x") }));

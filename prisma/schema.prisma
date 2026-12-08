@@ -33,6 +33,12 @@ enum Analyse {
   ECHEC
 }
 
+enum EtapeAnalyse {
+  LECTURE_ENTREE
+  LECTURE_SORTIE
+  COMPARAISON
+}
+
 enum TypeDocument {
   ENTREE
   SORTIE
@@ -133,6 +139,7 @@ model Dossier {
   resultatIA        Json?
   analyseTermineeLe DateTime?
   analyseDebutLe    DateTime?
+  analyseEtape      EtapeAnalyse?
   creeLe            DateTime       @default(now())
   majLe             DateTime       @updatedAt
   documents         Document[]
