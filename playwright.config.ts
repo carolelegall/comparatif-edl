@@ -1,0 +1,41 @@
+import { defineConfig, devices } from "@playwright/test";
+
+const PORT = 3100;
+const DATABASE_URL = "postgresql://edl:edl@localhost:5432/edl_e2e";
+
+// Les workers de test (fixtures, seed) et le serveur partagent la même base e2e.
+process.env.DATABASE_URL = DATABASE_URL;
+
+/**
+ * Le serveur est lancé en production (`next build` + `next start`) : plus proche du réel.
+ * Conséquence : MAIL_TRANSPORT=memoire est interdit ; les tests e2e ouvrent donc la session
+ * directement en base (voir tests/e2e/fixtures.ts) au lieu de passer par la connexion par code.
+ */
+export default defineConfig({
+  testDir: "tests/e2e",
+  globalSetup: "./tests/e2e/globalSetup.ts",
+  fullyParallel: false,
+  workers: 1,
+  reporter: "list",
+  use: {
+    baseURL: `http://localhost:${PORT}`,
+    locale: "fr-FR",
+    timezoneId: "Europe/Paris",
+    ...devices["Desktop Chrome"],
+    // Navigateurs préinstallés dans l'environnement (version différente de celle attendue par @playwright/test).
+    launchOptions: { executablePath: process.env.PW_CHROMIUM ?? "/opt/pw-browsers/chromium" },
+  },
+  webServer: {
+    command: `npm run build && npm run start -- -p ${PORT}`,
+    url: `http://localhost:${PORT}/connexion`,
+    reuseExistingServer: !process.env.CI,
+    timeout: 300_000,
+    env: {
+      DATABASE_URL,
+      IA_FAUSSE: "1",
+      APP_SECRET: "secret-de-test-e2e-0123456789abcdef0123456789",
+      STOCKAGE: "local",
+      STOCKAGE_DIR: "./.donnees-e2e",
+    },
+  },
+});

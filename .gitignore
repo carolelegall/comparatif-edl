@@ -44,3 +44,8 @@ next-env.d.ts
 
 # stockage local des fichiers
 .donnees/
+
+# e2e
+/test-results/
+/playwright-report/
+/.donnees-e2e/
