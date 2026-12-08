@@ -55,6 +55,12 @@ export function ProgressionAnalyse({ dossierId }: { dossierId: string }) {
     setEnvoiRelance(true);
     try {
       const rep = await fetch(`/api/dossiers/${dossierId}/relancer`, { method: "POST" });
+      if (rep.status === 409) {
+        // L'analyse a repris entre-temps (nouvelle tentative automatique) : on reprend le suivi.
+        setEtat({ etat: "EN_ATTENTE", etape: null, erreur: null });
+        setRelance((n) => n + 1);
+        return;
+      }
       if (!rep.ok) {
         const corps = await rep.json().catch(() => null);
         setErreurRelance(corps?.erreur ?? "La relance a échoué. Réessayez.");

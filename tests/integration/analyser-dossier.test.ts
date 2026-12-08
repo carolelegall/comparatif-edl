@@ -7,6 +7,7 @@ import { prisma } from "@/src/db";
 import { ErreurIA, FauxClientIA } from "@/src/ia/client";
 import type { EdlExtrait } from "@/src/ia/schemas";
 import { analyserDossier } from "@/src/taches/analyser-dossier";
+import { demarrerAnalyse } from "@/src/taches/demarrer";
 import { cleFichier, stockage } from "@/src/stockage/stockage";
 import { creerAgenceTest } from "./helpers";
 
@@ -114,6 +115,42 @@ describe("analyserDossier", () => {
     await analyserDossier(dossier.id, ia);
     expect(vue).toBe("COMPARAISON");
     expect((await prisma.dossier.findUniqueOrThrow({ where: { id: dossier.id } })).analyse).toBe("TERMINEE");
+  });
+
+  it("TECHNIQUE avec nouvelle tentative à venir : pas d'ECHEC (retour en attente) ; dernière tentative : ECHEC", async () => {
+    const { dossier } = await dossierPret();
+    const tech = () => new FauxClientIA({ erreur: new ErreurIA("TECHNIQUE", "x") });
+    const r1 = await analyserDossier(dossier.id, tech(), { derniereTentative: false });
+    expect(r1.reessayer).toBe(true);
+    const d1 = await prisma.dossier.findUniqueOrThrow({ where: { id: dossier.id } });
+    expect(d1.analyse).toBe("EN_ATTENTE");
+    expect(d1.erreurAnalyse).toBeNull();
+    expect(d1.analyseDebutLe).toBeNull();
+    expect(d1.analyseDemandeeLe).toBeInstanceOf(Date);
+
+    const r2 = await analyserDossier(dossier.id, tech(), { derniereTentative: true });
+    expect(r2.reessayer).toBe(true);
+    const d2 = await prisma.dossier.findUniqueOrThrow({ where: { id: dossier.id } });
+    expect(d2.analyse).toBe("ECHEC");
+    expect(d2.erreurAnalyse).toMatch(/indisponible/);
+
+    // Une erreur non technique est définitive même s'il reste des tentatives.
+    const { dossier: d3 } = await dossierPret();
+    await analyserDossier(d3.id, new FauxClientIA({ erreur: new ErreurIA("ILLISIBLE", "x") }), { derniereTentative: false });
+    expect((await prisma.dossier.findUniqueOrThrow({ where: { id: d3.id } })).analyse).toBe("ECHEC");
+  });
+
+  it("échec de la mise en file : le dossier passe en ECHEC relançable, sans toucher une analyse démarrée", async () => {
+    const agence = await creerAgenceTest();
+    const d = await prisma.dossier.create({ data: { agenceId: agence.id, analyseDemandeeLe: new Date() } });
+    await expect(demarrerAnalyse(d.id, async () => { throw new Error("pg-boss indisponible"); })).rejects.toThrow("pg-boss");
+    const apres = await prisma.dossier.findUniqueOrThrow({ where: { id: d.id } });
+    expect(apres.analyse).toBe("ECHEC");
+    expect(apres.erreurAnalyse).toBe("L'analyse n'a pas pu démarrer. Relancez-la.");
+
+    const demarre = await prisma.dossier.create({ data: { agenceId: agence.id, analyse: "EN_COURS", analyseDebutLe: new Date() } });
+    await expect(demarrerAnalyse(demarre.id, async () => { throw new Error("x"); })).rejects.toThrow();
+    expect((await prisma.dossier.findUniqueOrThrow({ where: { id: demarre.id } })).analyse).toBe("EN_COURS");
   });
 
   it("erreur ILLISIBLE : ECHEC et message lisible, statut inchangé", async () => {

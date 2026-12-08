@@ -9,7 +9,7 @@ export const GET = avecSession(async (session, _req: Request, ctx: { params: Pro
   const { id } = await ctx.params;
   const d = await prisma.dossier.findFirst({
     where: { id, agenceId: session.agenceId },
-    select: { analyse: true, erreurAnalyse: true, analyseDebutLe: true, analyseEtape: true },
+    select: { analyse: true, erreurAnalyse: true, analyseDebutLe: true, analyseDemandeeLe: true, analyseEtape: true },
   });
   const entetes = { "Cache-Control": "no-store" };
   if (!d) return NextResponse.json({ erreur: "Dossier introuvable." }, { status: 404, headers: entetes });

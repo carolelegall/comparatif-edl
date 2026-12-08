@@ -5,6 +5,7 @@ import { analyserDossier } from "./analyser-dossier";
 const FILE = "analyse-dossier";
 // policy "short" : au plus une tâche en attente par singletonKey (= dossier)
 const OPTIONS_FILE = { policy: "short", retryLimit: 1, expireInSeconds: 600 } as const; // 2 tentatives, 10 min
+export const LIMITE_RELANCES_FILE = OPTIONS_FILE.retryLimit;
 
 let boss: Promise<PgBoss> | undefined;
 
@@ -34,7 +35,8 @@ export async function planifierAnalyse(dossierId: string): Promise<void> {
 export async function demarrerTravailleur(ia: ClientIA): Promise<() => Promise<void>> {
   const b = await obtenirBoss();
   await b.work<{ dossierId: string }>(FILE, async ([job]) => {
-    const { reessayer } = await analyserDossier(job.data.dossierId, ia);
+    const derniereTentative = job.retryCount >= LIMITE_RELANCES_FILE;
+    const { reessayer } = await analyserDossier(job.data.dossierId, ia, { derniereTentative });
     // Une panne technique fait échouer la tâche pour déclencher la 2e tentative.
     if (reessayer) throw new Error(`Analyse du dossier ${job.data.dossierId} en échec technique`);
   });

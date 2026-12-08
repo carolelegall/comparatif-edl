@@ -20,4 +20,13 @@ describe("etatAnalyseEffectif", () => {
     expect(etatAnalyseEffectif({ analyse: "ECHEC", erreurAnalyse: "x", analyseDebutLe: il_y_a(99) }, maintenant)).toEqual({ analyse: "ECHEC", erreurAnalyse: "x" });
     expect(etatAnalyseEffectif({ analyse: "TERMINEE", erreurAnalyse: null, analyseDebutLe: il_y_a(99) }, maintenant).analyse).toBe("TERMINEE");
   });
+  it("EN_ATTENTE : récent ou sans date de demande inchangé, au-delà de 15 min ECHEC « n'a pas pu démarrer »", () => {
+    const base = { analyse: "EN_ATTENTE" as const, erreurAnalyse: null, analyseDebutLe: null };
+    expect(etatAnalyseEffectif({ ...base, analyseDemandeeLe: il_y_a(5) }, maintenant).analyse).toBe("EN_ATTENTE");
+    expect(etatAnalyseEffectif({ ...base, analyseDemandeeLe: null }, maintenant).analyse).toBe("EN_ATTENTE");
+    expect(etatAnalyseEffectif({ ...base, analyseDemandeeLe: il_y_a(20) }, maintenant)).toEqual({
+      analyse: "ECHEC",
+      erreurAnalyse: "L'analyse n'a pas pu démarrer. Relancez-la.",
+    });
+  });
 });

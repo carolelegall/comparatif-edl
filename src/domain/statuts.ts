@@ -14,14 +14,21 @@ export function basculerValidation(s: Statut): Statut {
 /** Au-delà de cette durée, une analyse « en cours » est considérée comme interrompue. */
 export const DELAI_ANALYSE_PERIMEE_MS = 15 * 60_000;
 export const MESSAGE_ANALYSE_INTERROMPUE = "L'analyse a été interrompue. Relancez-la.";
+export const MESSAGE_ANALYSE_NON_DEMARREE = "L'analyse n'a pas pu démarrer. Relancez-la.";
 
-/** État d'analyse à afficher : une analyse EN_COURS trop ancienne (ou sans date de début) vaut ECHEC. */
+/**
+ * État d'analyse à afficher : une analyse EN_COURS trop ancienne (ou sans date de début) vaut ECHEC ;
+ * une demande EN_ATTENTE jamais prise en charge depuis plus de 15 min aussi.
+ */
 export function etatAnalyseEffectif(
-  d: { analyse: Analyse; erreurAnalyse: string | null; analyseDebutLe: Date | null },
+  d: { analyse: Analyse; erreurAnalyse: string | null; analyseDebutLe: Date | null; analyseDemandeeLe?: Date | null },
   maintenant: Date = new Date(),
 ): { analyse: Analyse; erreurAnalyse: string | null } {
   if (d.analyse === "EN_COURS" && (!d.analyseDebutLe || maintenant.getTime() - d.analyseDebutLe.getTime() > DELAI_ANALYSE_PERIMEE_MS)) {
     return { analyse: "ECHEC", erreurAnalyse: MESSAGE_ANALYSE_INTERROMPUE };
+  }
+  if (d.analyse === "EN_ATTENTE" && d.analyseDemandeeLe && maintenant.getTime() - d.analyseDemandeeLe.getTime() > DELAI_ANALYSE_PERIMEE_MS) {
+    return { analyse: "ECHEC", erreurAnalyse: MESSAGE_ANALYSE_NON_DEMARREE };
   }
   return { analyse: d.analyse, erreurAnalyse: d.erreurAnalyse };
 }

@@ -39,11 +39,12 @@ export type DonneesDossier = {
   champsAVerifier?: Json;
   resultatIA?: JsonNullable;
   analyseTermineeLe?: Date | null;
+  analyseDemandeeLe?: Date | null;
 };
 const CHAMPS_DOSSIER = [
   "statut", "analyse", "erreurAnalyse", "avertissements", "adresseLogement", "locataireNom",
   "nouvelleAdresse", "dateEntree", "dateSortie", "depotCentimes", "champsAVerifier", "resultatIA",
-  "analyseTermineeLe",
+  "analyseTermineeLe", "analyseDemandeeLe",
 ] as const;
 
 export type DonneesLigne = {

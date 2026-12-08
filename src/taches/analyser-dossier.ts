@@ -130,7 +130,11 @@ function messageUtilisateur(err: unknown): string {
  * Ne lève pas d'exception d'analyse : l'échec est enregistré sur le dossier.
  * `reessayer` indique une panne qui justifie une nouvelle tentative de la file.
  */
-export async function analyserDossier(dossierId: string, ia: ClientIA): Promise<{ reessayer: boolean }> {
+export async function analyserDossier(
+  dossierId: string,
+  ia: ClientIA,
+  { derniereTentative = true }: { derniereTentative?: boolean } = {},
+): Promise<{ reessayer: boolean }> {
   const debut = new Date();
   const ecrites: string[] = []; // fichiers écrits par cette exécution (nettoyés en cas d'échec)
   let reclame = false;
@@ -145,7 +149,7 @@ export async function analyserDossier(dossierId: string, ia: ClientIA): Promise<
           { analyseDebutLe: { lt: new Date(debut.getTime() - DELAI_ANALYSE_PERIMEE_MS) } },
         ],
       },
-      data: { analyse: "EN_COURS", erreurAnalyse: null, analyseDebutLe: debut, analyseEtape: null },
+      data: { analyse: "EN_COURS", erreurAnalyse: null, analyseDebutLe: debut, analyseEtape: null, analyseDemandeeLe: null },
     });
     if (count === 0) {
       const existe = await prisma.dossier.findUnique({ where: { id: dossierId }, select: { id: true } });
@@ -164,7 +168,7 @@ export async function analyserDossier(dossierId: string, ia: ClientIA): Promise<
     }
     // Étape affichée à l'utilisateur ; gardée par la réclamation de cette exécution comme les autres écritures.
     const etape = async (e: EtapeAnalyse) => {
-      await prisma.dossier.updateMany({ where: { id: dossierId, analyseDebutLe: debut }, data: { analyseEtape: e } });
+      await prisma.dossier.updateMany({ where: { id: dossierId, analyseDebutLe: debut, analyse: "EN_COURS" }, data: { analyseEtape: e } });
     };
     const lire = (role: Role) => lireRole(role, docsDe(role), dossier.agenceId, dossierId, ia, ecrites);
     // Un client qui garde un état par appel (refs retirées) ne tolère pas deux lectures simultanées.
@@ -269,16 +273,22 @@ export async function analyserDossier(dossierId: string, ia: ClientIA): Promise<
     for (const cle of ecrites) await stockage().supprimer(cle).catch(() => {});
     if (err instanceof AnalyseReprise) return { reessayer: false };
     const message = messageUtilisateur(err);
+    const reessayer = !(err instanceof ErreurAnalyse) && !(err instanceof ErreurIA && err.code !== "TECHNIQUE");
     if (reclame) {
       try {
         // Conditionnel : une exécution périmée n'écrase pas le résultat d'une plus récente.
-        await prisma.dossier.updateMany({ where: { id: dossierId, analyseDebutLe: debut }, data: { analyse: "ECHEC", erreurAnalyse: message, analyseEtape: null } });
+        // Si la file va réessayer, le dossier repasse en attente (pas d'échec affiché pendant la nouvelle tentative).
+        const data =
+          reessayer && !derniereTentative
+            ? { analyse: "EN_ATTENTE" as const, erreurAnalyse: null, analyseEtape: null, analyseDebutLe: null, analyseDemandeeLe: new Date() }
+            : { analyse: "ECHEC" as const, erreurAnalyse: message, analyseEtape: null };
+        await prisma.dossier.updateMany({ where: { id: dossierId, analyseDebutLe: debut }, data });
       } catch (e) {
         console.error("Analyse : impossible d'enregistrer l'échec", e);
       }
     } else {
       throw err; // dossier introuvable ou base indisponible avant la réclamation : la file réessaiera
     }
-    return { reessayer: !(err instanceof ErreurAnalyse) && !(err instanceof ErreurIA && err.code !== "TECHNIQUE") };
+    return { reessayer };
   }
 }

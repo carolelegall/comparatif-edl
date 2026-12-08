@@ -140,6 +140,7 @@ model Dossier {
   analyseTermineeLe DateTime?
   analyseDebutLe    DateTime?
   analyseEtape      EtapeAnalyse?
+  analyseDemandeeLe DateTime?
   creeLe            DateTime       @default(now())
   majLe             DateTime       @updatedAt
   documents         Document[]

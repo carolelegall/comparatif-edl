@@ -148,6 +148,27 @@ test.describe("Création d'un dossier", () => {
     expect(rep.status()).toBe(400);
     rep = await poster({ entree: 11, sortie: 1 });
     expect(rep.status()).toBe(400);
+    rep = await poster({ entree: 1, sortie: 1, depot: "99999999999" });
+    expect(rep.status()).toBe(400);
+    // Plafond par fichier : un PDF de plus de 50 Mo est refusé, rien n'est créé.
+    const enorme = new Blob([Buffer.concat([Buffer.from("%PDF-1.4\n"), Buffer.alloc(51 * 1024 * 1024)])], { type: "application/pdf" });
+    const f = new FormData();
+    f.append("entree", enorme, "gros.pdf");
+    f.append("sortie", new Blob([new Uint8Array(octets)], { type: "application/pdf" }), "s.pdf");
+    rep = await page.request.post("/api/dossiers", { multipart: f, timeout: 120_000 });
+    expect(rep.status()).toBe(400);
+    expect((await rep.json()).erreur).toBe(REFUS);
     expect(await prisma.dossier.count({ where: { agenceId: agence.id } })).toBe(0);
+  });
+
+  test("EN_ATTENTE jamais prise en charge : ECHEC « n'a pas pu démarrer », puis relançable", async ({ page, agence }) => {
+    const bloque = await prisma.dossier.create({
+      data: { agenceId: agence.id, analyse: "EN_ATTENTE", analyseDemandeeLe: new Date(Date.now() - 20 * 60_000) },
+    });
+    const etat = await (await page.request.get(`/api/dossiers/${bloque.id}/etat`)).json();
+    expect(etat).toEqual({ etat: "ECHEC", etape: null, erreur: "L'analyse n'a pas pu démarrer. Relancez-la." });
+    expect((await page.request.post(`/api/dossiers/${bloque.id}/relancer`)).status()).toBe(200);
+    const recent = await prisma.dossier.create({ data: { agenceId: agence.id, analyse: "EN_ATTENTE", analyseDemandeeLe: new Date() } });
+    expect((await page.request.post(`/api/dossiers/${recent.id}/relancer`)).status()).toBe(409);
   });
 });
