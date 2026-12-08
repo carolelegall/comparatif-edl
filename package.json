@@ -8,11 +8,14 @@
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",
-    "postinstall": "prisma generate"
+    "postinstall": "prisma generate",
+    "creer-compte": "tsx scripts/creer-compte.ts"
   },
   "dependencies": {
     "@prisma/client": "^6.19.3",
+    "argon2": "^0.45.2",
     "next": "15.5.29",
+    "nodemailer": "^10.6.5",
     "prisma": "^6.19.3",
     "react": "19.1.0",
     "react-dom": "19.1.0"
@@ -21,6 +24,7 @@
     "@eslint/eslintrc": "^3",
     "@tailwindcss/postcss": "^4",
     "@types/node": "^22.20.7",
+    "@types/nodemailer": "^8.0.2",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "dotenv": "^18.0.10",

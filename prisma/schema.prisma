@@ -77,12 +77,13 @@ model Session {
 }
 
 model CodeOtp {
-  id         String   @id @default(cuid())
-  agenceId   String
-  agence     Agence   @relation(fields: [agenceId], references: [id], onDelete: Cascade)
-  codeHash   String
-  expireLe   DateTime
-  tentatives Int      @default(0)
+  id             String   @id @default(cuid())
+  agenceId       String
+  agence         Agence   @relation(fields: [agenceId], references: [id], onDelete: Cascade)
+  codeHash       String
+  jetonEtapeHash String   @unique
+  expireLe       DateTime
+  tentatives     Int      @default(0)
 
   @@index([agenceId])
 }
