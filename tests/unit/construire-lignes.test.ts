@@ -1,0 +1,90 @@
+import type { CategorieVetuste, Poste } from "@prisma/client";
+import { construireLignes } from "@/src/dossiers/construire-lignes";
+import type { Comparaison } from "@/src/ia/schemas";
+
+const categories = [
+  { id: "c1", code: "REVETEMENT", libelle: "Revêtement", type: "LINEAIRE", dureeVieAns: 7 },
+  { id: "c2", code: "L10", libelle: "Équipement 10 ans", type: "LINEAIRE", dureeVieAns: 10 },
+  { id: "c3", code: "DEFAUT", libelle: "Par défaut", type: "LINEAIRE", dureeVieAns: 10 },
+  { id: "c4", code: "SANS", libelle: "Sans vétusté", type: "SANS_VETUSTE", dureeVieAns: null },
+] as CategorieVetuste[];
+
+const postes = [
+  { id: "p1", code: "TRINGLE", libelle: "Tringle", domaine: "Équipement", unite: "u", prixCentimes: 3500, surDevisParDefaut: false, aValider: true, categorieId: "c2" },
+  { id: "p2", code: "PEINTURE_PIECE", libelle: "Peinture pièce", domaine: "Peinture", unite: "pièce", prixCentimes: 90000, surDevisParDefaut: true, aValider: true, categorieId: "c1" },
+] as Poste[];
+
+type Constat = Comparaison["constats"][number];
+const constat = (o: Partial<Constat> = {}): Constat => ({
+  piece: "Séjour", element: "Murs", type: "DEGRADATION", etatEntreeLibelle: "Bon état", observationEntree: null,
+  etatSortieLibelle: "Dégradé", observationSortie: "trous", travaux: "Rebouchage", domaine: "Peinture",
+  categorieCode: "REVETEMENT", posteCode: null, quantite: 1, unite: "u", prixEstimeEuros: null, photoRefs: [], incertain: false, ...o,
+});
+const comp = (cs: Partial<Constat>[]): Comparaison => ({ constats: cs.map(constat) });
+const ctx = (dureeAnnees: number | null = 3) => ({ postes, categories, dureeAnnees });
+
+describe("construireLignes", () => {
+  it("poste de bibliothèque + vétusté", () => {
+    const { lignes } = construireLignes(comp([{ posteCode: "TRINGLE", etatEntreeLibelle: "Neuf", categorieCode: "L10" }]), ctx(3));
+    expect(lignes[0]).toMatchObject({ origine: "BIBLIOTHEQUE", prixUnitaireCentimes: 3500, pctLocataire: 77.78, posteId: "p1", categorieId: "c2", surDevis: false });
+  });
+  it("gros poste sur devis", () => {
+    const { lignes } = construireLignes(comp([{ posteCode: "PEINTURE_PIECE" }]), ctx());
+    expect(lignes[0]).toMatchObject({ surDevis: true, origine: "SUR_DEVIS", prixUnitaireCentimes: null, posteId: "p2" });
+  });
+  it("estimation IA", () => {
+    const { lignes } = construireLignes(comp([{ prixEstimeEuros: 18.5 }]), ctx());
+    expect(lignes[0]).toMatchObject({ prixUnitaireCentimes: 1850, origine: "ESTIME_IA", posteId: null, surDevis: false });
+  });
+  it("usure normale et sécurité hors tableau", () => {
+    const r = construireLignes(comp([{ type: "USURE_NORMALE" }, { type: "SECURITE" }]), ctx());
+    expect(r.lignes).toHaveLength(0);
+    expect(r.horsTableau).toHaveLength(2);
+  });
+  it("manquant sans vétusté", () => {
+    const { lignes } = construireLignes(comp([{ type: "MANQUANT", categorieCode: "L10" }]), ctx(6));
+    expect(lignes[0]).toMatchObject({ pctLocataire: 100, categorieId: "c4" });
+  });
+  it("non constaté à vérifier", () => {
+    const nc = construireLignes(comp([{ etatEntreeLibelle: "" }]), ctx(3)).lignes[0];
+    const be = construireLignes(comp([{ etatEntreeLibelle: "Bon état" }]), ctx(3)).lignes[0];
+    expect(nc.aVerifier).toBe(true);
+    expect(nc.pctLocataire).toBe(be.pctLocataire);
+    expect(be.aVerifier).toBe(false);
+  });
+  it("incertain → à vérifier", () => {
+    expect(construireLignes(comp([{ incertain: true }]), ctx()).lignes[0].aVerifier).toBe(true);
+  });
+  it("durée inconnue", () => {
+    expect(construireLignes(comp([{}]), ctx(null)).lignes[0].pctLocataire).toBeNull();
+  });
+  it("catégorie inconnue → DEFAUT", () => {
+    expect(construireLignes(comp([{ categorieCode: "XYZ" }]), ctx()).lignes[0].categorieId).toBe("c3");
+  });
+  it("quantité invalide → 1 et à vérifier ; unité vide → u", () => {
+    const l = construireLignes(comp([{ quantite: 0, unite: "" }, { quantite: Number.NaN }]), ctx()).lignes;
+    expect(l[0]).toMatchObject({ quantite: 1, unite: "u", aVerifier: true });
+    expect(l[1]).toMatchObject({ quantite: 1, aVerifier: true });
+  });
+  it("ordre des pièces par première apparition, ordre dans la pièce, photoRefs", () => {
+    const { lignes } = construireLignes(
+      comp([{ piece: "B" }, { piece: "A", photoRefs: ["S1"] }, { piece: "B" }]), ctx());
+    expect(lignes.map((l) => [l.piece, l.ordrePiece, l.ordre])).toEqual([["B", 0, 0], ["B", 0, 1], ["A", 1, 0]]);
+    expect(lignes[2].photoRefs).toEqual(["S1"]);
+  });
+  it("reporte états et observations", () => {
+    const l = construireLignes(comp([{ etatEntreeLibelle: "Neuf", etatSortieLibelle: "Mauvais état", observationEntree: "ok" }]), ctx()).lignes[0];
+    expect(l).toMatchObject({ etatEntree: "NF", etatSortie: "ME", obsEntree: "ok", obsSortie: "trous" });
+  });
+});
+
+describe("FauxClientIA.comparer", () => {
+  it("renvoie la fixture valide, ou la surcharge", async () => {
+    const { FauxClientIA } = await import("@/src/ia/client");
+    const { Comparaison } = await import("@/src/ia/schemas");
+    const vide = { entree: {} as never, sortie: {} as never, postes: [], categories: [] };
+    const r = await new FauxClientIA().comparer(vide);
+    expect(Comparaison.parse(r).constats.length).toBeGreaterThanOrEqual(6);
+    expect(await new FauxClientIA({ comparer: async () => ({ constats: [] }) }).comparer(vide)).toEqual({ constats: [] });
+  });
+});

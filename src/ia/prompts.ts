@@ -1,4 +1,5 @@
 import type { Role } from "./client";
+import type { EntreeComparaison } from "./schemas";
 
 export const SYSTEM_EXTRACTION = `Tu es un expert en états des lieux locatifs en France. Tu lis un état des lieux (document PDF ou image scannée, produit par n'importe quel logiciel) et tu en extrais une structure normalisée.
 
@@ -17,4 +18,36 @@ export function instructionExtraction(role: Role): string {
       ? "Il s'agit d'un état des lieux de SORTIE. La nouvelle adresse du locataire y figure en général : renseigne nouvelleAdresseLocataire."
       : "Il s'agit d'un état des lieux d'ENTRÉE. La nouvelle adresse du locataire n'y figure normalement pas (null).";
   return `${contexte}\n\nExtrais l'état des lieux ci-dessus : logiciel émetteur, adresse du logement, nom du locataire, dates, dépôt de garantie, puis chaque pièce avec ses éléments, leur état tel qu'écrit, leurs observations et les photos associées.`;
+}
+
+export const SYSTEM_COMPARAISON = `Tu es un expert en états des lieux locatifs en France. On te donne l'état des lieux d'ENTRÉE et celui de SORTIE d'un même logement (au format JSON) ; tu les compares pour relever les constats utiles à l'imputation des réparations locatives.
+
+Règles impératives :
+- Rapproche les pièces et les éléments malgré des noms différents (« Chambre 1 » / « Chambre parentale », « WC » / « Toilettes »).
+- Une dégradation = une ligne (type DEGRADATION). Ne regroupe pas des dégradations distinctes.
+- Usure normale (passage de NF à BE, de BE à EU, de NF à EU sans dégradation précise décrite) : type USURE_NORMALE.
+- Problème de sécurité (détecteur de fumée DAAF absent ou défectueux, prise arrachée, fils dénudés, garde-corps abîmé) : type SECURITE.
+- Élément présent à l'entrée et absent à la sortie (clé, équipement…) : type MANQUANT. Nettoyage insuffisant : type NETTOYAGE.
+- Recopie les libellés d'état (etatEntreeLibelle, etatSortieLibelle) et les observations tels qu'ils figurent dans les EDL ; chaîne vide si l'élément n'existe pas à l'entrée.
+- posteCode : choisis un code dans la liste de postes fournie ; sinon null et renseigne prixEstimeEuros (TTC, fourniture + pose, au prix du marché français). Si posteCode est renseigné, prixEstimeEuros est null.
+- categorieCode : choisis un code dans la liste des catégories de vétusté fournie.
+- quantite : quantités réalistes, exprimées dans l'unité du poste (m² de mur d'une pièce, nombre de trous, etc.).
+- photoRefs : reprends les références des photos de sortie (S…) qui montrent la dégradation ; n'invente aucune référence.
+- incertain : true si le rapprochement ou l'imputation est douteux.
+- Ne jamais inventer un constat absent des documents. Suis l'ordre des pièces de l'état des lieux de sortie.`;
+
+export function instructionComparaison(e: EntreeComparaison): string {
+  return `ÉTAT DES LIEUX D'ENTRÉE :
+${JSON.stringify(e.entree)}
+
+ÉTAT DES LIEUX DE SORTIE :
+${JSON.stringify(e.sortie)}
+
+POSTES DE LA BIBLIOTHÈQUE (code | libellé | unité | domaine) :
+${e.postes.map((p) => `${p.code} | ${p.libelle} | ${p.unite} | ${p.domaine}`).join("\n")}
+
+CATÉGORIES DE VÉTUSTÉ (code | libellé) :
+${e.categories.map((c) => `${c.code} | ${c.libelle}`).join("\n")}
+
+Compare les deux états des lieux et liste les constats.`;
 }

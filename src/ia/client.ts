@@ -3,9 +3,10 @@ import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { EdlExtrait } from "./schemas";
+import type { z } from "zod";
+import { Comparaison, EdlExtrait, type EntreeComparaison } from "./schemas";
 import { ajusterTaille } from "./taille";
-import { SYSTEM_EXTRACTION, instructionExtraction } from "./prompts";
+import { SYSTEM_COMPARAISON, SYSTEM_EXTRACTION, instructionComparaison, instructionExtraction } from "./prompts";
 
 export type Role = "ENTREE" | "SORTIE";
 
@@ -19,6 +20,7 @@ export type EntreeExtraction = {
 
 export interface ClientIA {
   extraireEdl(e: EntreeExtraction): Promise<EdlExtrait>;
+  comparer(e: EntreeComparaison): Promise<Comparaison>;
 }
 
 export class ErreurIA extends Error {
@@ -46,8 +48,25 @@ function fixture(role: Role): EdlExtrait {
   return JSON.parse(readFileSync(path.join(dossier, f), "utf8"));
 }
 
+function fixtureComparaison(): Comparaison {
+  const dossier = process.env.IA_FIXTURES_DIR ?? path.join(path.dirname(fileURLToPath(import.meta.url)), "../../tests/fixtures/ia");
+  return JSON.parse(readFileSync(path.join(dossier, "comparaison.json"), "utf8"));
+}
+
 export class FauxClientIA implements ClientIA {
-  constructor(private options: { extraireEdl?: (e: EntreeExtraction) => Promise<EdlExtrait>; erreur?: Error } = {}) {}
+  constructor(
+    private options: {
+      extraireEdl?: (e: EntreeExtraction) => Promise<EdlExtrait>;
+      comparer?: (e: EntreeComparaison) => Promise<Comparaison>;
+      erreur?: Error;
+    } = {},
+  ) {}
+
+  async comparer(e: EntreeComparaison): Promise<Comparaison> {
+    if (this.options.erreur) throw this.options.erreur;
+    if (this.options.comparer) return this.options.comparer(e);
+    return fixtureComparaison();
+  }
 
   async extraireEdl(e: EntreeExtraction): Promise<EdlExtrait> {
     verifierEntree(e);
@@ -89,18 +108,30 @@ export class ClientClaude implements ClientIA {
       contenu.push({ type: "image", source: { type: "base64", media_type: "image/jpeg", data: p.jpeg.toString("base64") } });
     }
     contenu.push({ type: "text", text: instructionExtraction(e.role) });
+    return this.appelerStructure(EdlExtrait, SYSTEM_EXTRACTION, contenu);
+  }
 
+  async comparer(e: EntreeComparaison): Promise<Comparaison> {
+    return this.appelerStructure(Comparaison, SYSTEM_COMPARAISON, [{ type: "text", text: instructionComparaison(e) }]);
+  }
+
+  /** Appel en sortie structurée : requête en streaming, correspondance des erreurs, validation du schéma. */
+  private async appelerStructure<S extends z.ZodType>(
+    schema: S,
+    system: string,
+    content: Anthropic.Beta.BetaContentBlockParam[],
+  ): Promise<z.infer<S>> {
     let message;
     try {
       // Streaming obligatoire pour max_tokens élevé (le SDK refuse sinon la requête non diffusée).
       const flux = this.sdk.beta.messages.stream({
         model: process.env.IA_MODELE ?? "claude-opus-5-5",
         max_tokens: 32000,
-        system: SYSTEM_EXTRACTION,
+        system,
         betas: ["server-side-fallback-2026-07-01"],
         fallbacks: "default",
-        output_config: { format: zodOutputFormat(EdlExtrait), effort: effort() },
-        messages: [{ role: "user", content: contenu }],
+        output_config: { format: zodOutputFormat(schema), effort: effort() },
+        messages: [{ role: "user", content }],
       });
       message = await flux.finalMessage();
     } catch (err) {
@@ -123,7 +154,7 @@ export class ClientClaude implements ClientIA {
     } catch (cause) {
       throw new ErreurIA("ILLISIBLE", "La réponse de l'IA n'a pas pu être interprétée.", { cause });
     }
-    const r = EdlExtrait.safeParse(json);
+    const r = schema.safeParse(json);
     if (!r.success) throw new ErreurIA("ILLISIBLE", "La réponse de l'IA ne respecte pas le format attendu.", { cause: r.error });
     return r.data;
   }

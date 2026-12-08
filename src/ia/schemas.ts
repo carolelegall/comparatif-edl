@@ -24,3 +24,34 @@ export const EdlExtrait = z.object({
   ),
 });
 export type EdlExtrait = z.infer<typeof EdlExtrait>;
+
+export const Comparaison = z.object({
+  constats: z.array(
+    z.object({
+      piece: z.string(),
+      element: z.string(),
+      type: z.enum(["DEGRADATION", "USURE_NORMALE", "MANQUANT", "NETTOYAGE", "SECURITE"]),
+      etatEntreeLibelle: z.string(),
+      observationEntree: z.string().nullable(),
+      etatSortieLibelle: z.string(),
+      observationSortie: z.string().nullable(),
+      travaux: z.string(),
+      domaine: z.string(),
+      categorieCode: z.string(),
+      posteCode: z.string().nullable(),
+      quantite: z.number(),
+      unite: z.string(),
+      prixEstimeEuros: z.number().nullable(),
+      photoRefs: z.array(z.string()),
+      incertain: z.boolean(),
+    }),
+  ),
+});
+export type Comparaison = z.infer<typeof Comparaison>;
+
+export type EntreeComparaison = {
+  entree: EdlExtrait;
+  sortie: EdlExtrait;
+  postes: { code: string; libelle: string; unite: string; domaine: string }[];
+  categories: { code: string; libelle: string }[];
+};

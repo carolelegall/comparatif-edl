@@ -113,4 +113,16 @@ describe("ClientClaude", () => {
     await expect(ia.extraireEdl({ ...entree, pdf: Buffer.alloc(23 * 1024 * 1024) })).rejects.toMatchObject({ code: "TROP_VOLUMINEUX" });
     expect(corps).toHaveLength(0);
   });
+
+  it("comparer envoie du texte seul et valide le schéma Comparaison", async () => {
+    const fixture = readFileSync(path.join(import.meta.dirname, "../fixtures/ia/comparaison.json"), "utf8");
+    const { ia, corps } = client(flux(fixture));
+    const edl = JSON.parse(fixtureSortie);
+    const r = await ia.comparer({ entree: edl, sortie: edl, postes: [{ code: "TRINGLE_RIDEAU", libelle: "Tringle", unite: "u", domaine: "Équipement" }], categories: [{ code: "L10", libelle: "Équipement" }] });
+    expect(r.constats.length).toBeGreaterThan(0);
+    const contenu = corps[0].body.messages[0].content;
+    expect(contenu.every((b: any) => b.type === "text")).toBe(true);
+    expect(contenu[0].text).toContain("TRINGLE_RIDEAU");
+    await expect(client(flux('{"constats": 3}')).ia.comparer({ entree: edl, sortie: edl, postes: [], categories: [] })).rejects.toMatchObject({ code: "ILLISIBLE" });
+  });
 });
