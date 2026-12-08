@@ -54,6 +54,14 @@ describe("recevoirDepot", () => {
     ]);
   });
 
+  it("conserve les accents du nom de fichier (UTF-8)", async () => {
+    const { o, recus } = options();
+    const nom = "État des lieux d'entrée – appartement n°3.pdf";
+    const c = corpsMultipart([{ champ: "entree", nom, octets: 100 }]);
+    await recevoirDepot(c.web, c.contentType, o);
+    expect(recus[0].nom).toBe(nom);
+  });
+
   it("accepte un petit PDF (moins de 8 octets)", async () => {
     const { o, recus } = options();
     const c = corpsMultipart([{ champ: "entree", nom: "p.pdf", octets: 5, entete: "%PDF-" }]);

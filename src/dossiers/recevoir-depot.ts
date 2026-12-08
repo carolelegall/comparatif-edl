@@ -124,7 +124,7 @@ export async function recevoirDepot(
 
   let bb: Busboy.Busboy;
   try {
-    bb = Busboy({ headers: { "content-type": contentType }, limits: { fields: 10, parts: 2 * maxParZone + 10, fieldSize: 1024 } });
+    bb = Busboy({ headers: { "content-type": contentType }, defParamCharset: "utf8", limits: { fields: 10, parts: 2 * maxParZone + 10, fieldSize: 1024 } });
   } catch {
     throw new ErreurDepot(400, "Envoi illisible.");
   }

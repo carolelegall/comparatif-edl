@@ -17,8 +17,9 @@ test.describe("Création d'un dossier", () => {
     const lancer = page.getByRole("button", { name: "Lancer l'analyse" });
     await expect(lancer).toBeDisabled();
 
-    await page.getByLabel(ENTREE).setInputFiles(fixture("edl-entree.pdf"));
-    await expect(page.getByText("edl-entree.pdf")).toBeVisible();
+    const NOM_ACCENTUE = "État des lieux d'entrée – appartement n°3.pdf";
+    await page.getByLabel(ENTREE).setInputFiles({ name: NOM_ACCENTUE, mimeType: "application/pdf", buffer: readFileSync(fixture("edl-entree.pdf")) });
+    await expect(page.getByText(NOM_ACCENTUE)).toBeVisible();
     await expect(lancer).toBeDisabled(); // une seule zone remplie
 
     await page.getByLabel(SORTIE).setInputFiles(fixture("edl-sortie.pdf"));
@@ -34,6 +35,7 @@ test.describe("Création d'un dossier", () => {
     const d = await prisma.dossier.findUniqueOrThrow({ where: { id }, include: { documents: true } });
     expect(d.agenceId).toBe(agence.id);
     expect(d.depotCentimes).toBe(80050); // saisi par l'utilisateur, prioritaire sur l'extraction
+    expect(d.documents.find((x) => x.type === "ENTREE")?.nomFichier).toBe(NOM_ACCENTUE);
     expect(d.documents.map((x) => x.type).sort()).toEqual(["ENTREE", "SORTIE"]);
   });
 
