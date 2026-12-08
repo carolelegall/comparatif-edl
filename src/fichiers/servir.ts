@@ -1,0 +1,31 @@
+import { prisma } from "@/src/db";
+import { stockage } from "@/src/stockage/stockage";
+
+const nonTrouve = () => new Response(JSON.stringify({ erreur: "Fichier introuvable." }), { status: 404, headers: { "Content-Type": "application/json" } });
+
+/** Sert une Photo ou un Document, uniquement si son dossier appartient à l'agence. */
+export async function servirFichier(agenceId: string, id: string): Promise<Response> {
+  const entetes: Record<string, string> = {
+    "Cache-Control": "private, max-age=3600",
+    "X-Content-Type-Options": "nosniff",
+  };
+  const doc = await prisma.document.findFirst({ where: { id, dossier: { agenceId } } });
+  let cle: string;
+  if (doc) {
+    cle = doc.cle;
+    entetes["Content-Type"] = doc.mime;
+    entetes["Content-Disposition"] = `inline; filename*=UTF-8''${encodeURIComponent(doc.nomFichier)}`;
+  } else {
+    const photo = await prisma.photo.findFirst({ where: { id, dossier: { agenceId } } });
+    if (!photo) return nonTrouve();
+    cle = photo.cle;
+    entetes["Content-Type"] = "image/jpeg";
+  }
+  let data: Buffer;
+  try {
+    data = await stockage().lire(cle);
+  } catch {
+    return nonTrouve();
+  }
+  return new Response(new Uint8Array(data), { status: 200, headers: entetes });
+}

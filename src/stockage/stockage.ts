@@ -1,0 +1,104 @@
+import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import path from "node:path";
+import {
+  DeleteObjectCommand,
+  GetObjectCommand,
+  PutObjectCommand,
+  S3Client,
+} from "@aws-sdk/client-s3";
+
+export interface Stockage {
+  ecrire(cle: string, data: Buffer, mime: string): Promise<void>;
+  lire(cle: string): Promise<Buffer>;
+  supprimer(cle: string): Promise<void>;
+}
+
+/** Rejette les clés qui sortiraient de la racine de stockage. */
+function verifierCle(cle: string): void {
+  if (
+    !cle ||
+    cle.includes("\0") ||
+    cle.includes("\\") ||
+    cle.startsWith("/") ||
+    /^[a-zA-Z]:/.test(cle) ||
+    cle.split("/").some((segment) => segment === ".." || segment === "")
+  ) {
+    throw new Error("Clé de stockage invalide");
+  }
+}
+
+export class StockageLocal implements Stockage {
+  private readonly racine: string;
+  constructor(racine: string) {
+    this.racine = path.resolve(racine);
+  }
+  private chemin(cle: string): string {
+    verifierCle(cle);
+    const p = path.resolve(this.racine, cle);
+    if (!p.startsWith(this.racine + path.sep)) throw new Error("Clé de stockage invalide");
+    return p;
+  }
+  async ecrire(cle: string, data: Buffer): Promise<void> {
+    const p = this.chemin(cle);
+    await mkdir(path.dirname(p), { recursive: true });
+    await writeFile(p, data);
+  }
+  async lire(cle: string): Promise<Buffer> {
+    return readFile(this.chemin(cle));
+  }
+  async supprimer(cle: string): Promise<void> {
+    await rm(this.chemin(cle), { force: true });
+  }
+}
+
+/** Stockage S3 compatible, chiffrement côté serveur (AES256). Non testé en intégration (pas de S3 disponible). */
+export class StockageS3 implements Stockage {
+  private readonly client: S3Client;
+  constructor(private readonly bucket: string, config: { endpoint?: string; region: string; accessKeyId: string; secretAccessKey: string }) {
+    this.client = new S3Client({
+      region: config.region,
+      endpoint: config.endpoint || undefined,
+      forcePathStyle: Boolean(config.endpoint),
+      credentials: { accessKeyId: config.accessKeyId, secretAccessKey: config.secretAccessKey },
+    });
+  }
+  async ecrire(cle: string, data: Buffer, mime: string): Promise<void> {
+    verifierCle(cle);
+    await this.client.send(
+      new PutObjectCommand({ Bucket: this.bucket, Key: cle, Body: data, ContentType: mime, ServerSideEncryption: "AES256" }),
+    );
+  }
+  async lire(cle: string): Promise<Buffer> {
+    verifierCle(cle);
+    const r = await this.client.send(new GetObjectCommand({ Bucket: this.bucket, Key: cle }));
+    if (!r.Body) throw new Error("Fichier introuvable");
+    return Buffer.from(await r.Body.transformToByteArray());
+  }
+  async supprimer(cle: string): Promise<void> {
+    verifierCle(cle);
+    await this.client.send(new DeleteObjectCommand({ Bucket: this.bucket, Key: cle }));
+  }
+}
+
+function exiger(nom: string): string {
+  const v = process.env[nom];
+  if (!v) throw new Error(`Variable d'environnement manquante : ${nom}`);
+  return v;
+}
+
+/** Choisit l'implémentation selon STOCKAGE (« local » par défaut, ou « s3 »). */
+export function stockage(): Stockage {
+  if ((process.env.STOCKAGE ?? "local") === "s3") {
+    return new StockageS3(exiger("S3_BUCKET"), {
+      endpoint: process.env.S3_ENDPOINT,
+      region: exiger("S3_REGION"),
+      accessKeyId: exiger("S3_ACCESS_KEY_ID"),
+      secretAccessKey: exiger("S3_SECRET_ACCESS_KEY"),
+    });
+  }
+  return new StockageLocal(process.env.STOCKAGE_DIR ?? "./.donnees");
+}
+
+export function cleFichier(agenceId: string, dossierId: string, uuid: string, ext: string): string {
+  return `agences/${agenceId}/dossiers/${dossierId}/${uuid}.${ext}`;
+}
