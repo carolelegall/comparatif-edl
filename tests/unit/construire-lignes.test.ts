@@ -46,14 +46,30 @@ describe("construireLignes", () => {
     expect(lignes[0]).toMatchObject({ pctLocataire: 100, categorieId: "c4" });
   });
   it("non constaté à vérifier", () => {
-    const nc = construireLignes(comp([{ etatEntreeLibelle: "" }]), ctx(3)).lignes[0];
-    const be = construireLignes(comp([{ etatEntreeLibelle: "Bon état" }]), ctx(3)).lignes[0];
+    const nc = construireLignes(comp([{ etatEntreeLibelle: "", prixEstimeEuros: 10 }]), ctx(3)).lignes[0];
+    const be = construireLignes(comp([{ etatEntreeLibelle: "Bon état", prixEstimeEuros: 10 }]), ctx(3)).lignes[0];
     expect(nc.aVerifier).toBe(true);
     expect(nc.pctLocataire).toBe(be.pctLocataire);
     expect(be.aVerifier).toBe(false);
   });
   it("incertain → à vérifier", () => {
     expect(construireLignes(comp([{ incertain: true }]), ctx()).lignes[0].aVerifier).toBe(true);
+  });
+  it("la catégorie du poste prime sur celle de l'IA", () => {
+    const l = construireLignes(comp([{ posteCode: "TRINGLE", etatEntreeLibelle: "Neuf", categorieCode: "REVETEMENT" }]), ctx(3)).lignes[0];
+    expect(l.categorieId).toBe("c2");
+    expect(l.pctLocataire).toBe(77.78);
+  });
+  it("catégorie inconnue → à vérifier", () => {
+    expect(construireLignes(comp([{ categorieCode: "XYZ" }]), ctx()).lignes[0].aVerifier).toBe(true);
+  });
+  it("aucun prix exploitable → prix null, à vérifier", () => {
+    for (const c of [{ prixEstimeEuros: null }, { posteCode: "INVENTE" }, { prixEstimeEuros: -5 }, { prixEstimeEuros: Number.NaN }]) {
+      expect(construireLignes(comp([c]), ctx()).lignes[0]).toMatchObject({ prixUnitaireCentimes: null, origine: "ESTIME_IA", aVerifier: true, posteId: null });
+    }
+  });
+  it("poste inventé avec estimation valide → estimation, à vérifier", () => {
+    expect(construireLignes(comp([{ posteCode: "INVENTE", prixEstimeEuros: 10 }]), ctx()).lignes[0]).toMatchObject({ prixUnitaireCentimes: 1000, origine: "ESTIME_IA", aVerifier: true });
   });
   it("durée inconnue", () => {
     expect(construireLignes(comp([{}]), ctx(null)).lignes[0].pctLocataire).toBeNull();

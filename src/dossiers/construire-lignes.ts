@@ -17,6 +17,7 @@ export function construireLignes(
 ): { lignes: LigneConstruite[]; horsTableau: Constat[] } {
   const postes = new Map(ctx.postes.map((p) => [p.code, p]));
   const categories = new Map(ctx.categories.map((k) => [k.code, k]));
+  const categoriesParId = new Map(ctx.categories.map((k) => [k.id, k]));
   const categorie = (code: string) => {
     const k = categories.get(code);
     if (!k) throw new Error(`Catégorie de vétusté introuvable : ${code}`);
@@ -35,8 +36,19 @@ export function construireLignes(
       horsTableau.push(k);
       continue;
     }
-    const cat = k.type === "DEGRADATION" ? (categories.get(k.categorieCode) ?? categorie("DEFAUT")) : categorie("SANS");
     const poste = k.posteCode ? postes.get(k.posteCode) : undefined;
+    let aVerifierCat = false;
+    let cat: CategorieVetuste;
+    if (k.type !== "DEGRADATION") {
+      cat = categorie("SANS");
+    } else if (poste) {
+      cat = categoriesParId.get(poste.categorieId) ?? categorie("DEFAUT");
+    } else if (categories.has(k.categorieCode)) {
+      cat = categorie(k.categorieCode);
+    } else {
+      cat = categorie("DEFAUT");
+      aVerifierCat = true;
+    }
     const etatEntree = normaliserEtat(k.etatEntreeLibelle);
     const quantiteValide = Number.isFinite(k.quantite) && k.quantite > 0;
     const ordre = compteurs.get(k.piece) ?? 0;
@@ -49,9 +61,11 @@ export function construireLignes(
       surDevis = poste.surDevisParDefaut;
       prixUnitaireCentimes = surDevis ? null : poste.prixCentimes;
       origine = surDevis ? "SUR_DEVIS" : "BIBLIOTHEQUE";
-    } else if (k.prixEstimeEuros !== null && Number.isFinite(k.prixEstimeEuros)) {
+    } else if (k.prixEstimeEuros !== null && Number.isFinite(k.prixEstimeEuros) && k.prixEstimeEuros >= 0) {
       prixUnitaireCentimes = Math.round(k.prixEstimeEuros * 100);
     }
+    const prixManquant = !poste && prixUnitaireCentimes === null;
+    const posteInconnu = !!k.posteCode && !poste;
 
     lignes.push({
       piece: k.piece,
@@ -72,7 +86,7 @@ export function construireLignes(
       surDevis,
       origine,
       posteId: poste?.id ?? null,
-      aVerifier: k.incertain || etatEntree === "NC" || !quantiteValide,
+      aVerifier: k.incertain || etatEntree === "NC" || !quantiteValide || aVerifierCat || prixManquant || posteInconnu,
       photoRefs: k.photoRefs,
     });
   }
