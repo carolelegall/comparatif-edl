@@ -2,7 +2,9 @@ import Anthropic from "@anthropic-ai/sdk";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import { readFileSync } from "node:fs";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { EdlExtrait } from "./schemas";
+import { ajusterTaille } from "./taille";
 import { SYSTEM_EXTRACTION, instructionExtraction } from "./prompts";
 
 export type Role = "ENTREE" | "SORTIE";
@@ -21,7 +23,7 @@ export interface ClientIA {
 
 export class ErreurIA extends Error {
   constructor(
-    public code: "REFUS" | "ILLISIBLE" | "TECHNIQUE",
+    public code: "REFUS" | "ILLISIBLE" | "TECHNIQUE" | "TROP_VOLUMINEUX",
     message: string,
     options?: { cause?: unknown },
   ) {
@@ -40,7 +42,8 @@ function verifierEntree(e: EntreeExtraction) {
 
 function fixture(role: Role): EdlExtrait {
   const f = role === "SORTIE" ? "edl-sortie.json" : "edl-entree.json";
-  return JSON.parse(readFileSync(path.join(process.cwd(), "tests/fixtures/ia", f), "utf8"));
+  const dossier = process.env.IA_FIXTURES_DIR ?? path.join(path.dirname(fileURLToPath(import.meta.url)), "../../tests/fixtures/ia");
+  return JSON.parse(readFileSync(path.join(dossier, f), "utf8"));
 }
 
 export class FauxClientIA implements ClientIA {
@@ -56,44 +59,73 @@ export class FauxClientIA implements ClientIA {
 
 // ---------- Client Claude ----------
 
+const EFFORTS = ["low", "medium", "high", "xhigh", "max"] as const;
+function effort(): (typeof EFFORTS)[number] {
+  const v = process.env.IA_EFFORT as (typeof EFFORTS)[number] | undefined;
+  return v && EFFORTS.includes(v) ? v : "medium";
+}
+
 export class ClientClaude implements ClientIA {
-  private sdk = new Anthropic(); // ANTHROPIC_API_KEY
+  /** Refs des photos retirées lors du dernier appel (pour avertir l'utilisateur). */
+  dernieresRefsRetirees: string[] = [];
+
+  constructor(private sdk: Anthropic = new Anthropic()) {} // ANTHROPIC_API_KEY
 
   async extraireEdl(e: EntreeExtraction): Promise<EdlExtrait> {
     verifierEntree(e);
+    const doc = e.pdf ?? e.image!.data;
+    const ajuste = await ajusterTaille(doc.length, !e.pdf, e.photos);
+    if (!ajuste) throw new ErreurIA("TROP_VOLUMINEUX", "Le document est trop volumineux pour être analysé (limite ~22 Mo).");
+    this.dernieresRefsRetirees = ajuste.refsRetirees;
+
     const contenu: Anthropic.Beta.BetaContentBlockParam[] = [];
     if (e.pdf) {
       contenu.push({ type: "document", source: { type: "base64", media_type: "application/pdf", data: e.pdf.toString("base64") } });
-    } else if (e.image) {
-      contenu.push({ type: "image", source: { type: "base64", media_type: e.image.mime, data: e.image.data.toString("base64") } });
+    } else {
+      contenu.push({ type: "image", source: { type: "base64", media_type: e.image!.mime, data: e.image!.data.toString("base64") } });
     }
-    for (const p of e.photos) {
+    for (const p of ajuste.photos) {
       contenu.push({ type: "text", text: `Photo ${p.ref} (page ${p.page})` });
       contenu.push({ type: "image", source: { type: "base64", media_type: "image/jpeg", data: p.jpeg.toString("base64") } });
     }
     contenu.push({ type: "text", text: instructionExtraction(e.role) });
 
+    let message;
     try {
-      const r = await this.sdk.beta.messages.parse({
+      // Streaming obligatoire pour max_tokens élevé (le SDK refuse sinon la requête non diffusée).
+      const flux = this.sdk.beta.messages.stream({
         model: process.env.IA_MODELE ?? "claude-opus-5-5",
         max_tokens: 32000,
         system: SYSTEM_EXTRACTION,
         betas: ["server-side-fallback-2026-07-01"],
         fallbacks: "default",
-        output_config: { format: zodOutputFormat(EdlExtrait), effort: (process.env.IA_EFFORT ?? "medium") as "low" | "medium" | "high" },
+        output_config: { format: zodOutputFormat(EdlExtrait), effort: effort() },
         messages: [{ role: "user", content: contenu }],
       });
-      if (r.stop_reason === "refusal") throw new ErreurIA("REFUS", "L'IA a refusé de traiter ce document.");
-      if (r.stop_reason === "max_tokens") throw new ErreurIA("ILLISIBLE", "La réponse de l'IA est trop longue et a été tronquée.");
-      if (!r.parsed_output) throw new ErreurIA("ILLISIBLE", "La réponse de l'IA n'a pas pu être interprétée.");
-      return r.parsed_output;
+      message = await flux.finalMessage();
     } catch (err) {
-      if (err instanceof ErreurIA) throw err;
-      if (err instanceof Anthropic.APIError || err instanceof Anthropic.APIConnectionError) {
+      // Le flux interprète lui-même la sortie structurée : un JSON/schéma invalide arrive en AnthropicError simple.
+      if (err instanceof Anthropic.AnthropicError && !(err instanceof Anthropic.APIError) && /structured output/i.test(err.message)) {
+        throw new ErreurIA("ILLISIBLE", "La réponse de l'IA n'a pas pu être interprétée.", { cause: err });
+      }
+      if (err instanceof Anthropic.AnthropicError) {
         throw new ErreurIA("TECHNIQUE", "Le service d'analyse est momentanément indisponible.", { cause: err });
       }
       throw err;
     }
+
+    if (message.stop_reason === "refusal") throw new ErreurIA("REFUS", "L'IA a refusé de traiter ce document.");
+    if (message.stop_reason === "max_tokens") throw new ErreurIA("ILLISIBLE", "La réponse de l'IA est trop longue et a été tronquée.");
+    const texte = message.content.flatMap((b) => (b.type === "text" ? [b.text] : [])).join("");
+    let json: unknown;
+    try {
+      json = JSON.parse(texte);
+    } catch (cause) {
+      throw new ErreurIA("ILLISIBLE", "La réponse de l'IA n'a pas pu être interprétée.", { cause });
+    }
+    const r = EdlExtrait.safeParse(json);
+    if (!r.success) throw new ErreurIA("ILLISIBLE", "La réponse de l'IA ne respecte pas le format attendu.", { cause: r.error });
+    return r.data;
   }
 }
 

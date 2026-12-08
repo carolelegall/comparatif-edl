@@ -33,10 +33,10 @@ describe("extraireEdl (faux client)", () => {
   });
 
   it("exige exactement un document", async () => {
-    await expect(extraireEdl(new FauxClientIA(), { pdf: null, photos: [], role: "ENTREE" })).rejects.toThrow();
+    await expect(extraireEdl(new FauxClientIA(), { pdf: null, photos: [], role: "ENTREE" })).rejects.toThrow(/exactement un document/);
     await expect(
       extraireEdl(new FauxClientIA(), { pdf, image: { data: Buffer.from([1]), mime: "image/png" }, photos: [], role: "ENTREE" }),
-    ).rejects.toThrow();
+    ).rejects.toThrow(/exactement un document/);
   });
 
   it("une fixture invalide lève ErreurIA ILLISIBLE", async () => {
