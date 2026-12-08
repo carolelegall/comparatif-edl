@@ -22,6 +22,10 @@ export default defineConfig({
           fileParallelism: false,
         },
       },
+      {
+        resolve: { alias },
+        test: { name: "ia", globals: true, include: ["tests/ia/**/*.test.ts"] },
+      },
     ],
   },
 });
