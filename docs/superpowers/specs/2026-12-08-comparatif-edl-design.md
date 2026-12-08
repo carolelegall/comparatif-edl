@@ -240,6 +240,7 @@ Montant net d'une ligne = total TTC × % restant au locataire. Vétusté déduit
 - Journal des connexions et des actions sensibles.
 - Sauvegardes quotidiennes.
 - Durée de conservation des dossiers et documents définie dans les CGU / politique de confidentialité ; suppression définitive à la suppression du dossier ou du compte.
+- **Suppression automatique** *(décidée le 8 décembre 2026, mise en place à l'étape 2)* : chaque dossier est supprimé définitivement (base, documents, photos) 3 ans après sa création. Durée réglable par l'administratrice (paramètre unique, en mois) ; à raccourcir si le conseil juridique le recommande. La date de suppression prévue est affichée sur le dossier, et un bandeau prévient l'agence 1 mois avant.
 - Documents à produire : CGU, CGV (abonnement), politique de confidentialité, mentions légales. Premier jet rédigé, relecture par avocat obligatoire.
 
 ## 11. Facturation et volume
@@ -257,7 +258,7 @@ Volume : inconnu. Dimensionner pour un démarrage modeste (quelques dizaines d'a
 ## 12. Étapes de construction
 
 1. **Cœur** : comptes et connexion sécurisée, accueil (compteurs, liste), création de dossier par glisser-déposer, lecture IA, tableau d'imputations modifiable, vétusté, récapitulatif, export PDF.
-2. **Documents et partie détachable** : courriers PDF + Word, envoi à l'utilisateur, alertes sécurité, charges propriétaires, historique.
+2. **Documents et partie détachable** : courriers PDF + Word, envoi à l'utilisateur, alertes sécurité, charges propriétaires, historique, suppression automatique des dossiers (§10).
 3. **Commercialisation** : espace administratrice complet (bibliothèque, propositions IA, grilles, comptes), abonnements payants, anti-partage avancé (postes, alertes), CGU/CGV, application installable PC/Mac.
 
 ## 13. Laissé au constructeur
