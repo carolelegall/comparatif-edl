@@ -3,8 +3,9 @@ import type { Prisma } from "@prisma/client";
 import { prisma } from "@/src/db";
 import { construireLignes } from "@/src/dossiers/construire-lignes";
 import { dureeOccupationAnnees } from "@/src/domain/duree";
+import { DELAI_ANALYSE_PERIMEE_MS } from "@/src/domain/statuts";
 import { extrairePhotosPdf, versJpeg } from "@/src/fichiers/images-pdf";
-import { ClientClaude, ErreurIA, type ClientIA, type Role } from "@/src/ia/client";
+import { ErreurIA, type ClientIA, type Role } from "@/src/ia/client";
 import type { EdlExtrait } from "@/src/ia/schemas";
 import { cleFichier, stockage } from "@/src/stockage/stockage";
 
@@ -14,6 +15,21 @@ const MSG_INVERSE = "Les dates semblent inversées : vérifiez que les documents
 
 /** Erreur dont le message est déjà destiné à l'utilisateur. */
 class ErreurAnalyse extends Error {}
+/** Cette exécution n'est plus propriétaire de l'analyse (une autre l'a reprise) : on annule sans rien écraser. */
+class AnalyseReprise extends Error {}
+
+const CHAMPS_DOSSIER: Record<string, string> = {
+  nouvelleAdresseLocataire: "nouvelleAdresse",
+  adresseLogement: "adresseLogement",
+  locataireNom: "locataireNom",
+  depotGarantieEuros: "depotCentimes",
+  dateEntreeDansLesLieux: "dateEntree",
+};
+/** Nom du champ du dossier correspondant à un champ incertain de l'extraction (inconnu : conservé tel quel). */
+function champDossier(role: Role, nom: string): string {
+  if (nom === "dateEtatDesLieux") return role === "ENTREE" ? "dateEntree" : "dateSortie";
+  return CHAMPS_DOSSIER[nom] ?? nom;
+}
 
 type PhotoAEnregistrer = { id: string; cle: string; page: number; refIA: string; documentId: string };
 type LectureRole = { edl: EdlExtrait; photos: PhotoAEnregistrer[]; avertissements: string[]; refsRetirees: number };
@@ -93,7 +109,7 @@ async function lireRole(
         photos: pourIA,
       }),
     );
-    if (ia instanceof ClientClaude) refsRetirees += ia.dernieresRefsRetirees.length;
+    refsRetirees += ia.refsRetireesDernierAppel?.().length ?? 0;
   }
   return { edl: fusionner(edls), photos, avertissements, refsRetirees };
 }
@@ -115,22 +131,41 @@ function messageUtilisateur(err: unknown): string {
  * `reessayer` indique une panne qui justifie une nouvelle tentative de la file.
  */
 export async function analyserDossier(dossierId: string, ia: ClientIA): Promise<{ reessayer: boolean }> {
-  const dossier = await prisma.dossier.findUniqueOrThrow({
-    where: { id: dossierId },
-    include: { documents: { where: { type: { in: ["ENTREE", "SORTIE"] } }, orderBy: { id: "asc" } } },
-  });
-  await prisma.dossier.update({ where: { id: dossierId }, data: { analyse: "EN_COURS", erreurAnalyse: null } });
-
+  const debut = new Date();
   const ecrites: string[] = []; // fichiers écrits par cette exécution (nettoyés en cas d'échec)
+  let reclame = false;
   try {
+    // Réclamation : une seule exécution à la fois ; une analyse EN_COURS de plus de 15 min est reprise.
+    const { count } = await prisma.dossier.updateMany({
+      where: {
+        id: dossierId,
+        OR: [
+          { analyse: { not: "EN_COURS" } },
+          { analyseDebutLe: null },
+          { analyseDebutLe: { lt: new Date(debut.getTime() - DELAI_ANALYSE_PERIMEE_MS) } },
+        ],
+      },
+      data: { analyse: "EN_COURS", erreurAnalyse: null, analyseDebutLe: debut },
+    });
+    if (count === 0) {
+      const existe = await prisma.dossier.findUnique({ where: { id: dossierId }, select: { id: true } });
+      if (!existe) throw new Error(`Dossier introuvable : ${dossierId}`);
+      return { reessayer: false }; // une autre exécution est en cours
+    }
+    reclame = true;
+
+    const dossier = await prisma.dossier.findUniqueOrThrow({
+      where: { id: dossierId },
+      include: { documents: { where: { type: { in: ["ENTREE", "SORTIE"] } }, orderBy: [{ creeLe: "asc" }, { id: "asc" }] } },
+    });
     const docsDe = (t: "ENTREE" | "SORTIE") => dossier.documents.filter((d) => d.type === t);
     if (docsDe("ENTREE").length === 0 || docsDe("SORTIE").length === 0) {
       throw new ErreurAnalyse("Il manque l'état des lieux d'entrée ou de sortie.");
     }
     const lire = (role: Role) => lireRole(role, docsDe(role), dossier.agenceId, dossierId, ia, ecrites);
-    // ClientClaude garde un état par appel (refs retirées) : pas de lectures simultanées avec lui.
+    // Un client qui garde un état par appel (refs retirées) ne tolère pas deux lectures simultanées.
     const [entree, sortie] =
-      ia instanceof ClientClaude ? [await lire("ENTREE"), await lire("SORTIE")] : await Promise.all([lire("ENTREE"), lire("SORTIE")]);
+      ia.refsRetireesDernierAppel ? [await lire("ENTREE"), await lire("SORTIE")] : await Promise.all([lire("ENTREE"), lire("SORTIE")]);
 
     const avertissements = [...entree.avertissements, ...sortie.avertissements];
     const retirees = entree.refsRetirees + sortie.refsRetirees;
@@ -142,13 +177,19 @@ export async function analyserDossier(dossierId: string, ia: ClientIA): Promise<
       );
     }
 
-    const champsAVerifier = new Set([...entree.edl.champsIncertains, ...sortie.edl.champsIncertains]);
-    const dEntree = lireDate(entree.edl.dateEtatDesLieux ?? entree.edl.dateEntreeDansLesLieux);
-    const dSortie = lireDate(sortie.edl.dateEtatDesLieux);
-    if (dEntree.invalide) champsAVerifier.add("dateEntree");
-    if (dSortie.invalide) champsAVerifier.add("dateSortie");
-    const dateEntree = dEntree.date ?? dossier.dateEntree;
-    const dateSortie = dSortie.date ?? dossier.dateSortie;
+    const champsAVerifier = new Set([
+      ...entree.edl.champsIncertains.map((c) => champDossier("ENTREE", c)),
+      ...sortie.edl.champsIncertains.map((c) => champDossier("SORTIE", c)),
+    ]);
+    const dateEntreeIA =
+      [entree.edl.dateEtatDesLieux, entree.edl.dateEntreeDansLesLieux, sortie.edl.dateEntreeDansLesLieux]
+        .map(lireDate)
+        .find((d) => d.date)?.date ?? null;
+    const dateSortieIA = lireDate(sortie.edl.dateEtatDesLieux).date;
+    if (!dateEntreeIA) champsAVerifier.add("dateEntree");
+    if (!dateSortieIA) champsAVerifier.add("dateSortie");
+    const dateEntree = dateEntreeIA ?? dossier.dateEntree;
+    const dateSortie = dateSortieIA ?? dossier.dateSortie;
     const duree = dureeOccupationAnnees(dateEntree, dateSortie);
     if (duree.erreur === "SORTIE_AVANT_ENTREE") avertissements.push(MSG_INVERSE);
 
@@ -165,23 +206,13 @@ export async function analyserDossier(dossierId: string, ia: ClientIA): Promise<
     const photos = [...entree.photos, ...sortie.photos];
     const parRef = new Map(photos.map((p) => [p.refIA, p.id]));
 
-    const anciennes = await prisma.photo.findMany({ where: { dossierId, source: "EXTRAITE" }, select: { cle: true } });
-
-    await prisma.$transaction(
+    const anciennes = await prisma.$transaction(
       async (tx) => {
-        await tx.ligne.deleteMany({ where: { dossierId } });
-        await tx.photo.deleteMany({ where: { dossierId, source: "EXTRAITE" } });
-        await tx.photo.createMany({
-          data: photos.map((p) => ({ id: p.id, dossierId, documentId: p.documentId, cle: p.cle, page: p.page, source: "EXTRAITE" as const, refIA: p.refIA })),
-        });
-        for (const { photoRefs, ...l } of lignes) {
-          const creee = await tx.ligne.create({ data: { ...l, dossierId } });
-          const ids = [...new Set(photoRefs.flatMap((r) => parRef.get(r) ?? []))];
-          if (ids.length) await tx.lignePhoto.createMany({ data: ids.map((photoId) => ({ ligneId: creee.id, photoId })) });
-        }
+        const anciennes = await tx.photo.findMany({ where: { dossierId, source: "EXTRAITE" }, select: { cle: true } });
+        // Garde : seule l'exécution qui détient la réclamation peut publier son résultat.
         const resultatIA: Prisma.InputJsonValue = JSON.parse(JSON.stringify({ horsTableau, entree: entree.edl, sortie: sortie.edl }));
-        await tx.dossier.update({
-          where: { id: dossierId },
+        const { count } = await tx.dossier.updateMany({
+          where: { id: dossierId, analyseDebutLe: debut },
           data: {
             adresseLogement: entree.edl.adresseLogement ?? sortie.edl.adresseLogement ?? dossier.adresseLogement,
             locataireNom: entree.edl.locataireNom ?? sortie.edl.locataireNom ?? dossier.locataireNom,
@@ -198,6 +229,19 @@ export async function analyserDossier(dossierId: string, ia: ClientIA): Promise<
             statut: "A_TRAITER",
           },
         });
+        if (count === 0) throw new AnalyseReprise();
+
+        await tx.ligne.deleteMany({ where: { dossierId } });
+        await tx.photo.deleteMany({ where: { dossierId, source: "EXTRAITE" } });
+        await tx.photo.createMany({
+          data: photos.map((p) => ({ id: p.id, dossierId, documentId: p.documentId, cle: p.cle, page: p.page, source: "EXTRAITE" as const, refIA: p.refIA })),
+        });
+        for (const { photoRefs, ...l } of lignes) {
+          const creee = await tx.ligne.create({ data: { ...l, dossierId } });
+          const ids = [...new Set(photoRefs.flatMap((r) => parRef.get(r) ?? []))];
+          if (ids.length) await tx.lignePhoto.createMany({ data: ids.map((photoId) => ({ ligneId: creee.id, photoId })) });
+        }
+        return anciennes;
       },
       { timeout: 60_000, maxWait: 10_000 },
     );
@@ -206,8 +250,18 @@ export async function analyserDossier(dossierId: string, ia: ClientIA): Promise<
     return { reessayer: false };
   } catch (err) {
     for (const cle of ecrites) await stockage().supprimer(cle).catch(() => {});
+    if (err instanceof AnalyseReprise) return { reessayer: false };
     const message = messageUtilisateur(err);
-    await prisma.dossier.update({ where: { id: dossierId }, data: { analyse: "ECHEC", erreurAnalyse: message } });
+    if (reclame) {
+      try {
+        // Conditionnel : une exécution périmée n'écrase pas le résultat d'une plus récente.
+        await prisma.dossier.updateMany({ where: { id: dossierId, analyseDebutLe: debut }, data: { analyse: "ECHEC", erreurAnalyse: message } });
+      } catch (e) {
+        console.error("Analyse : impossible d'enregistrer l'échec", e);
+      }
+    } else {
+      throw err; // dossier introuvable ou base indisponible avant la réclamation : la file réessaiera
+    }
     return { reessayer: !(err instanceof ErreurAnalyse) && !(err instanceof ErreurIA && err.code !== "TECHNIQUE") };
   }
 }

@@ -132,6 +132,7 @@ model Dossier {
   champsAVerifier   Json           @default("[]")
   resultatIA        Json?
   analyseTermineeLe DateTime?
+  analyseDebutLe    DateTime?
   creeLe            DateTime       @default(now())
   majLe             DateTime       @updatedAt
   documents         Document[]
@@ -152,6 +153,7 @@ model Document {
   cle        String
   mime       String
   taille     Int
+  creeLe     DateTime     @default(now())
   photos     Photo[]
   lignes     Ligne[]
 }

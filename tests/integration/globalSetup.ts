@@ -12,6 +12,7 @@ export default async function setup() {
   try {
     await client.$executeRawUnsafe("DROP SCHEMA IF EXISTS public CASCADE");
     await client.$executeRawUnsafe("CREATE SCHEMA public");
+    await client.$executeRawUnsafe("DROP SCHEMA IF EXISTS pgboss CASCADE"); // file pg-boss recréée par les tests
   } finally {
     await client.$disconnect();
   }

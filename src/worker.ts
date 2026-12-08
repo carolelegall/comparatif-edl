@@ -9,9 +9,13 @@ async function main() {
   for (const signal of ["SIGTERM", "SIGINT"] as const) {
     process.once(signal, () => {
       console.log(`${signal} reçu : arrêt du travailleur…`);
-      arreter()
-        .catch((err) => console.error(err))
-        .finally(() => process.exit(0));
+      arreter().then(
+        () => process.exit(0),
+        (err) => {
+          console.error(err);
+          process.exit(1);
+        },
+      );
     });
   }
 }

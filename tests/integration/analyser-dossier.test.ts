@@ -64,7 +64,7 @@ describe("analyserDossier", () => {
     expect(d.dateEntree?.toISOString()).toBe("2021-12-01T00:00:00.000Z");
     expect(d.dateSortie?.toISOString()).toBe("2024-12-01T00:00:00.000Z");
     expect(d.depotCentimes).toBe(80000);
-    expect(d.champsAVerifier).toEqual(expect.arrayContaining(["nouvelleAdresseLocataire", "dateEntreeDansLesLieux"]));
+    expect(d.champsAVerifier).toEqual(expect.arrayContaining(["nouvelleAdresse", "dateEntree"]));
     expect(d.resultatIA).toMatchObject({ horsTableau: expect.any(Array), entree: { logiciel: "ImmoSoft" }, sortie: { logiciel: "EDL+" } });
 
     // 3 photos d'entrée + 6 de sortie, JPEG, refs E1..E3 / S1..S6
@@ -138,6 +138,11 @@ describe("analyserDossier", () => {
     const d = await prisma.dossier.findUniqueOrThrow({ where: { id: dossier.id } });
     expect(d.analyse).toBe("TERMINEE");
     expect(d.avertissements).toContain("Les dates semblent inversées : vérifiez que les documents sont dans les bonnes zones");
+    // Durée inconnue : pas de vétusté calculable pour les catégories linéaires (les lignes sans vétusté restent à 100 %).
+    const lignes = await prisma.ligne.findMany({ where: { dossierId: dossier.id }, include: { categorie: true } });
+    const lineaires = lignes.filter((l) => l.categorie.type === "LINEAIRE");
+    expect(lineaires.length).toBeGreaterThan(0);
+    for (const l of lineaires) expect(l.pctLocataire).toBeNull();
   });
 
   it("date invalide : champ à vérifier ; dépôt déjà saisi conservé", async () => {
@@ -180,5 +185,87 @@ describe("analyserDossier", () => {
     const r = d.resultatIA as { entree: EdlExtrait };
     expect(r.entree.pieces.map((p) => p.nom)).toContain("Cave");
     expect(await prisma.photo.count({ where: { dossierId: dossier.id, refIA: "E4" } })).toBe(1);
+  });
+
+  const fixtureIA = (role: string) =>
+    JSON.parse(readFileSync(path.join(import.meta.dirname, `../fixtures/ia/edl-${role === "SORTIE" ? "sortie" : "entree"}.json`), "utf8")) as EdlExtrait;
+
+  it("avertissement des photos retirées : pluriel et singulier", async () => {
+    const { dossier } = await dossierPret();
+    await analyserDossier(dossier.id, new FauxClientIA({ refsRetirees: ["E1", "S2"] })); // 2 documents × 2 refs
+    let d = await prisma.dossier.findUniqueOrThrow({ where: { id: dossier.id } });
+    expect(d.avertissements).toContain("4 photos n'ont pas pu être envoyées à l'analyse (volume trop important)");
+    const agence = await creerAgenceTest();
+    const un = await prisma.dossier.create({ data: { agenceId: agence.id } });
+    await ajouterDoc(agence.id, un.id, "ENTREE", fixture("edl-entree.pdf"), "application/pdf");
+    const jpeg = await sharp({ create: { width: 400, height: 300, channels: 3, background: "#468" } }).jpeg().toBuffer();
+    await ajouterDoc(agence.id, un.id, "SORTIE", jpeg, "image/jpeg", "s.jpg");
+    let n = 0;
+    await analyserDossier(un.id, Object.assign(new FauxClientIA({ extraireEdl: async (e) => fixtureIA(e.role) }), {
+      refsRetireesDernierAppel: () => (n++ === 0 ? ["E1"] : []),
+    }));
+    d = await prisma.dossier.findUniqueOrThrow({ where: { id: un.id } });
+    expect(d.avertissements).toContain("1 photo n'a pas pu être envoyée à l'analyse (volume trop important)");
+  });
+
+  it("dateEntree : repli sur la date d'entrée dans les lieux, puis sur celle de la sortie", async () => {
+    const { dossier } = await dossierPret();
+    await analyserDossier(dossier.id, new FauxClientIA({
+      extraireEdl: async (e) => ({ ...fixtureIA(e.role), dateEtatDesLieux: e.role === "ENTREE" ? null : "2024-12-01", dateEntreeDansLesLieux: e.role === "ENTREE" ? "2021-11-15" : null }),
+    }));
+    let d = await prisma.dossier.findUniqueOrThrow({ where: { id: dossier.id } });
+    expect(d.dateEntree?.toISOString()).toBe("2021-11-15T00:00:00.000Z");
+
+    const { dossier: d2 } = await dossierPret();
+    await analyserDossier(d2.id, new FauxClientIA({
+      extraireEdl: async (e) => ({ ...fixtureIA(e.role), dateEtatDesLieux: e.role === "ENTREE" ? null : "2024-12-01", dateEntreeDansLesLieux: e.role === "ENTREE" ? "pas une date" : "2020-05-02" }),
+    }));
+    d = await prisma.dossier.findUniqueOrThrow({ where: { id: d2.id } });
+    expect(d.dateEntree?.toISOString()).toBe("2020-05-02T00:00:00.000Z");
+
+    const { dossier: d3 } = await dossierPret();
+    await analyserDossier(d3.id, new FauxClientIA({ extraireEdl: async (e) => ({ ...fixtureIA(e.role), dateEtatDesLieux: e.role === "ENTREE" ? null : "2024-12-01", dateEntreeDansLesLieux: null }) }));
+    d = await prisma.dossier.findUniqueOrThrow({ where: { id: d3.id } });
+    expect(d.dateEntree).toBeNull();
+    expect(d.champsAVerifier).toContain("dateEntree");
+  });
+
+  it("analyse déjà en cours (récente) : l'exécution concurrente ne touche à rien", async () => {
+    const { dossier } = await dossierPret();
+    const debut = new Date(Date.now() - 60_000);
+    await prisma.dossier.update({ where: { id: dossier.id }, data: { analyse: "EN_COURS", analyseDebutLe: debut } });
+    const appels = vi.fn();
+    const r = await analyserDossier(dossier.id, new FauxClientIA({ extraireEdl: async (e) => (appels(), fixtureIA(e.role)) }));
+    expect(r.reessayer).toBe(false);
+    expect(appels).not.toHaveBeenCalled();
+    const d = await prisma.dossier.findUniqueOrThrow({ where: { id: dossier.id }, include: { lignes: true } });
+    expect(d.analyse).toBe("EN_COURS");
+    expect(d.analyseDebutLe?.getTime()).toBe(debut.getTime());
+    expect(d.lignes).toHaveLength(0);
+  });
+
+  it("analyse bloquée EN_COURS depuis 20 min : reprise et terminée", async () => {
+    const { dossier } = await dossierPret();
+    await prisma.dossier.update({ where: { id: dossier.id }, data: { analyse: "EN_COURS", analyseDebutLe: new Date(Date.now() - 20 * 60_000) } });
+    await analyserDossier(dossier.id, new FauxClientIA());
+    const d = await prisma.dossier.findUniqueOrThrow({ where: { id: dossier.id }, include: { lignes: true } });
+    expect(d.analyse).toBe("TERMINEE");
+    expect(d.lignes).toHaveLength(5);
+  });
+
+  it("une exécution périmée ne publie pas son résultat sur celui d'une plus récente", async () => {
+    const { dossier } = await dossierPret();
+    // Pendant la comparaison, une autre exécution reprend la réclamation.
+    const ia = new FauxClientIA({
+      comparer: async () => {
+        await prisma.dossier.update({ where: { id: dossier.id }, data: { analyseDebutLe: new Date(Date.now() + 1000) } });
+        return JSON.parse(readFileSync(path.join(import.meta.dirname, "../fixtures/ia/comparaison.json"), "utf8"));
+      },
+    });
+    await analyserDossier(dossier.id, ia);
+    const d = await prisma.dossier.findUniqueOrThrow({ where: { id: dossier.id }, include: { lignes: true, photos: true } });
+    expect(d.analyse).toBe("EN_COURS");
+    expect(d.lignes).toHaveLength(0);
+    expect(d.photos).toHaveLength(0);
   });
 });

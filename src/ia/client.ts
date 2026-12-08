@@ -21,6 +21,8 @@ export type EntreeExtraction = {
 export interface ClientIA {
   extraireEdl(e: EntreeExtraction): Promise<EdlExtrait>;
   comparer(e: EntreeComparaison): Promise<Comparaison>;
+  /** Refs des photos retirées (volume) lors du dernier appel à `extraireEdl`, si le client le sait. */
+  refsRetireesDernierAppel?(): string[];
 }
 
 export class ErreurIA extends Error {
@@ -59,8 +61,13 @@ export class FauxClientIA implements ClientIA {
       extraireEdl?: (e: EntreeExtraction) => Promise<EdlExtrait>;
       comparer?: (e: EntreeComparaison) => Promise<Comparaison>;
       erreur?: Error;
+      refsRetirees?: string[];
     } = {},
   ) {}
+
+  refsRetireesDernierAppel(): string[] {
+    return this.options.refsRetirees ?? [];
+  }
 
   async comparer(e: EntreeComparaison): Promise<Comparaison> {
     if (this.options.erreur) throw this.options.erreur;
@@ -89,6 +96,10 @@ export class ClientClaude implements ClientIA {
   dernieresRefsRetirees: string[] = [];
 
   constructor(private sdk: Anthropic = new Anthropic()) {} // ANTHROPIC_API_KEY
+
+  refsRetireesDernierAppel(): string[] {
+    return this.dernieresRefsRetirees;
+  }
 
   async extraireEdl(e: EntreeExtraction): Promise<EdlExtrait> {
     verifierEntree(e);

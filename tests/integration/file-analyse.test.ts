@@ -17,4 +17,15 @@ describe("planifierAnalyse", () => {
     expect(lignes[0].retry_limit).toBe(1);
     expect(lignes[0].expire_seconds).toBe(600);
   });
+
+  it("une seule tâche en attente par dossier", async () => {
+    const id = `dossier-unique-${Date.now()}`;
+    await planifierAnalyse(id);
+    await planifierAnalyse(id);
+    const [{ n }] = await prisma.$queryRawUnsafe<{ n: number }[]>(
+      `SELECT count(*)::int AS n FROM pgboss.job WHERE name = 'analyse-dossier' AND data->>'dossierId' = $1`,
+      id,
+    );
+    expect(n).toBe(1);
+  });
 });
