@@ -1,0 +1,213 @@
+import { randomUUID } from "node:crypto";
+import type { Prisma } from "@prisma/client";
+import { prisma } from "@/src/db";
+import { construireLignes } from "@/src/dossiers/construire-lignes";
+import { dureeOccupationAnnees } from "@/src/domain/duree";
+import { extrairePhotosPdf, versJpeg } from "@/src/fichiers/images-pdf";
+import { ClientClaude, ErreurIA, type ClientIA, type Role } from "@/src/ia/client";
+import type { EdlExtrait } from "@/src/ia/schemas";
+import { cleFichier, stockage } from "@/src/stockage/stockage";
+
+const MSG_ILLISIBLE = "Le document n'a pas pu être lu. Vérifiez qu'il s'agit bien d'un état des lieux lisible.";
+const MSG_INDISPONIBLE = "Le service d'analyse est momentanément indisponible. Réessayez.";
+const MSG_INVERSE = "Les dates semblent inversées : vérifiez que les documents sont dans les bonnes zones";
+
+/** Erreur dont le message est déjà destiné à l'utilisateur. */
+class ErreurAnalyse extends Error {}
+
+type PhotoAEnregistrer = { id: string; cle: string; page: number; refIA: string; documentId: string };
+type LectureRole = { edl: EdlExtrait; photos: PhotoAEnregistrer[]; avertissements: string[]; refsRetirees: number };
+
+function fusionner(edls: EdlExtrait[]): EdlExtrait {
+  const premier = <K extends keyof EdlExtrait>(k: K) => (edls.map((e) => e[k]).find((v) => v !== null) ?? null) as EdlExtrait[K];
+  return {
+    logiciel: premier("logiciel"),
+    adresseLogement: premier("adresseLogement"),
+    locataireNom: premier("locataireNom"),
+    nouvelleAdresseLocataire: premier("nouvelleAdresseLocataire"),
+    dateEtatDesLieux: premier("dateEtatDesLieux"),
+    dateEntreeDansLesLieux: premier("dateEntreeDansLesLieux"),
+    depotGarantieEuros: premier("depotGarantieEuros"),
+    champsIncertains: [...new Set(edls.flatMap((e) => e.champsIncertains))],
+    pieces: edls.flatMap((e) => e.pieces),
+  };
+}
+
+/** « AAAA-MM-JJ » → minuit UTC ; null si absent, `invalide` si présent mais incorrect. */
+function lireDate(v: string | null): { date: Date | null; invalide: boolean } {
+  if (!v) return { date: null, invalide: false };
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v.trim());
+  if (m) {
+    const [a, mo, j] = [Number(m[1]), Number(m[2]), Number(m[3])];
+    const d = new Date(Date.UTC(a, mo - 1, j));
+    if (d.getUTCFullYear() === a && d.getUTCMonth() === mo - 1 && d.getUTCDate() === j) return { date: d, invalide: false };
+  }
+  return { date: null, invalide: true };
+}
+
+/** Lit les documents d'un rôle (dans l'ordre de création), enregistre les photos en stockage et interroge l'IA. */
+async function lireRole(
+  role: Role,
+  docs: { id: string; cle: string; mime: string }[],
+  agenceId: string,
+  dossierId: string,
+  ia: ClientIA,
+  ecrites: string[],
+): Promise<LectureRole> {
+  const prefixe = role === "ENTREE" ? "E" : "S";
+  const edls: EdlExtrait[] = [];
+  const photos: PhotoAEnregistrer[] = [];
+  const avertissements: string[] = [];
+  let refsRetirees = 0;
+  let n = 0;
+
+  for (const doc of docs) {
+    const data = await stockage().lire(doc.cle);
+    const estPdf = doc.mime === "application/pdf";
+    let extraites: { page: number; data: Buffer }[];
+    if (estPdf) {
+      const r = await extrairePhotosPdf(data);
+      if (r.avertissement) avertissements.push(r.avertissement);
+      extraites = r.photos;
+    } else {
+      extraites = [{ page: 1, data: await versJpeg(data) }];
+    }
+
+    const lot: PhotoAEnregistrer[] = [];
+    const pourIA: { ref: string; page: number; jpeg: Buffer }[] = [];
+    for (const p of extraites) {
+      const cle = cleFichier(agenceId, dossierId, randomUUID(), "jpg");
+      await stockage().ecrire(cle, p.data, "image/jpeg");
+      ecrites.push(cle);
+      const refIA = `${prefixe}${++n}`;
+      lot.push({ id: randomUUID(), cle, page: p.page, refIA, documentId: doc.id });
+      pourIA.push({ ref: refIA, page: p.page, jpeg: p.data });
+    }
+    photos.push(...lot);
+
+    edls.push(
+      await ia.extraireEdl({
+        role,
+        pdf: estPdf ? data : null,
+        image: estPdf ? null : { data, mime: doc.mime === "image/png" ? "image/png" : "image/jpeg" },
+        photos: pourIA,
+      }),
+    );
+    if (ia instanceof ClientClaude) refsRetirees += ia.dernieresRefsRetirees.length;
+  }
+  return { edl: fusionner(edls), photos, avertissements, refsRetirees };
+}
+
+function messageUtilisateur(err: unknown): string {
+  if (err instanceof ErreurAnalyse) return err.message;
+  if (err instanceof ErreurIA) {
+    if (err.code === "REFUS" || err.code === "ILLISIBLE") return MSG_ILLISIBLE;
+    if (err.code === "TROP_VOLUMINEUX") return err.message;
+    return MSG_INDISPONIBLE;
+  }
+  console.error("Analyse : erreur inattendue", err);
+  return MSG_INDISPONIBLE;
+}
+
+/**
+ * Analyse complète d'un dossier (accès système : ne touche que les lignes de ce dossier).
+ * Ne lève pas d'exception d'analyse : l'échec est enregistré sur le dossier.
+ * `reessayer` indique une panne qui justifie une nouvelle tentative de la file.
+ */
+export async function analyserDossier(dossierId: string, ia: ClientIA): Promise<{ reessayer: boolean }> {
+  const dossier = await prisma.dossier.findUniqueOrThrow({
+    where: { id: dossierId },
+    include: { documents: { where: { type: { in: ["ENTREE", "SORTIE"] } }, orderBy: { id: "asc" } } },
+  });
+  await prisma.dossier.update({ where: { id: dossierId }, data: { analyse: "EN_COURS", erreurAnalyse: null } });
+
+  const ecrites: string[] = []; // fichiers écrits par cette exécution (nettoyés en cas d'échec)
+  try {
+    const docsDe = (t: "ENTREE" | "SORTIE") => dossier.documents.filter((d) => d.type === t);
+    if (docsDe("ENTREE").length === 0 || docsDe("SORTIE").length === 0) {
+      throw new ErreurAnalyse("Il manque l'état des lieux d'entrée ou de sortie.");
+    }
+    const lire = (role: Role) => lireRole(role, docsDe(role), dossier.agenceId, dossierId, ia, ecrites);
+    // ClientClaude garde un état par appel (refs retirées) : pas de lectures simultanées avec lui.
+    const [entree, sortie] =
+      ia instanceof ClientClaude ? [await lire("ENTREE"), await lire("SORTIE")] : await Promise.all([lire("ENTREE"), lire("SORTIE")]);
+
+    const avertissements = [...entree.avertissements, ...sortie.avertissements];
+    const retirees = entree.refsRetirees + sortie.refsRetirees;
+    if (retirees > 0) {
+      avertissements.push(
+        retirees === 1
+          ? "1 photo n'a pas pu être envoyée à l'analyse (volume trop important)"
+          : `${retirees} photos n'ont pas pu être envoyées à l'analyse (volume trop important)`,
+      );
+    }
+
+    const champsAVerifier = new Set([...entree.edl.champsIncertains, ...sortie.edl.champsIncertains]);
+    const dEntree = lireDate(entree.edl.dateEtatDesLieux ?? entree.edl.dateEntreeDansLesLieux);
+    const dSortie = lireDate(sortie.edl.dateEtatDesLieux);
+    if (dEntree.invalide) champsAVerifier.add("dateEntree");
+    if (dSortie.invalide) champsAVerifier.add("dateSortie");
+    const dateEntree = dEntree.date ?? dossier.dateEntree;
+    const dateSortie = dSortie.date ?? dossier.dateSortie;
+    const duree = dureeOccupationAnnees(dateEntree, dateSortie);
+    if (duree.erreur === "SORTIE_AVANT_ENTREE") avertissements.push(MSG_INVERSE);
+
+    const [postes, categories] = await Promise.all([prisma.poste.findMany(), prisma.categorieVetuste.findMany()]);
+    const comparaison = await ia.comparer({
+      entree: entree.edl,
+      sortie: sortie.edl,
+      postes: postes.map((p) => ({ code: p.code, libelle: p.libelle, unite: p.unite, domaine: p.domaine })),
+      categories: categories.map((c) => ({ code: c.code, libelle: c.libelle })),
+    });
+    const { lignes, horsTableau } = construireLignes(comparaison, { postes, categories, dureeAnnees: duree.annees });
+
+    const depotEuros = entree.edl.depotGarantieEuros ?? sortie.edl.depotGarantieEuros;
+    const photos = [...entree.photos, ...sortie.photos];
+    const parRef = new Map(photos.map((p) => [p.refIA, p.id]));
+
+    const anciennes = await prisma.photo.findMany({ where: { dossierId, source: "EXTRAITE" }, select: { cle: true } });
+
+    await prisma.$transaction(
+      async (tx) => {
+        await tx.ligne.deleteMany({ where: { dossierId } });
+        await tx.photo.deleteMany({ where: { dossierId, source: "EXTRAITE" } });
+        await tx.photo.createMany({
+          data: photos.map((p) => ({ id: p.id, dossierId, documentId: p.documentId, cle: p.cle, page: p.page, source: "EXTRAITE" as const, refIA: p.refIA })),
+        });
+        for (const { photoRefs, ...l } of lignes) {
+          const creee = await tx.ligne.create({ data: { ...l, dossierId } });
+          const ids = [...new Set(photoRefs.flatMap((r) => parRef.get(r) ?? []))];
+          if (ids.length) await tx.lignePhoto.createMany({ data: ids.map((photoId) => ({ ligneId: creee.id, photoId })) });
+        }
+        const resultatIA: Prisma.InputJsonValue = JSON.parse(JSON.stringify({ horsTableau, entree: entree.edl, sortie: sortie.edl }));
+        await tx.dossier.update({
+          where: { id: dossierId },
+          data: {
+            adresseLogement: entree.edl.adresseLogement ?? sortie.edl.adresseLogement ?? dossier.adresseLogement,
+            locataireNom: entree.edl.locataireNom ?? sortie.edl.locataireNom ?? dossier.locataireNom,
+            nouvelleAdresse: sortie.edl.nouvelleAdresseLocataire ?? entree.edl.nouvelleAdresseLocataire ?? dossier.nouvelleAdresse,
+            dateEntree,
+            dateSortie,
+            depotCentimes: dossier.depotCentimes ?? (depotEuros !== null ? Math.round(depotEuros * 100) : null),
+            champsAVerifier: [...champsAVerifier],
+            avertissements,
+            resultatIA,
+            analyse: "TERMINEE",
+            erreurAnalyse: null,
+            analyseTermineeLe: new Date(),
+            statut: "A_TRAITER",
+          },
+        });
+      },
+      { timeout: 60_000, maxWait: 10_000 },
+    );
+
+    for (const a of anciennes) await stockage().supprimer(a.cle).catch((e) => console.error("Suppression d'une ancienne photo impossible", e));
+    return { reessayer: false };
+  } catch (err) {
+    for (const cle of ecrites) await stockage().supprimer(cle).catch(() => {});
+    const message = messageUtilisateur(err);
+    await prisma.dossier.update({ where: { id: dossierId }, data: { analyse: "ECHEC", erreurAnalyse: message } });
+    return { reessayer: !(err instanceof ErreurAnalyse) && !(err instanceof ErreurIA && err.code !== "TECHNIQUE") };
+  }
+}

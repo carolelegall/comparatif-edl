@@ -9,7 +9,8 @@
     "lint": "eslint",
     "test": "vitest run",
     "postinstall": "prisma generate",
-    "creer-compte": "tsx scripts/creer-compte.ts"
+    "creer-compte": "tsx scripts/creer-compte.ts",
+    "worker": "tsx src/worker.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.18.0",
@@ -18,6 +19,7 @@
     "argon2": "^0.45.2",
     "next": "15.5.29",
     "nodemailer": "^10.6.5",
+    "pg-boss": "^12.41.0",
     "prisma": "^6.19.3",
     "react": "19.1.0",
     "react-dom": "19.1.0",

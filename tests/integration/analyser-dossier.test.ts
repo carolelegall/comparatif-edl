@@ -1,0 +1,184 @@
+import { randomUUID } from "node:crypto";
+import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import sharp from "sharp";
+import { prisma } from "@/src/db";
+import { ErreurIA, FauxClientIA } from "@/src/ia/client";
+import type { EdlExtrait } from "@/src/ia/schemas";
+import { analyserDossier } from "@/src/taches/analyser-dossier";
+import { cleFichier, stockage } from "@/src/stockage/stockage";
+import { creerAgenceTest } from "./helpers";
+
+const fixture = (n: string) => readFileSync(path.join(import.meta.dirname, "../fixtures", n));
+
+let racine: string;
+beforeAll(async () => {
+  racine = mkdtempSync(path.join(tmpdir(), "edl-analyse-"));
+  process.env.STOCKAGE = "local";
+  process.env.STOCKAGE_DIR = racine;
+  const cat = (code: string, type: "LINEAIRE" | "SANS_VETUSTE", dureeVieAns: number | null) =>
+    prisma.categorieVetuste.upsert({ where: { code }, update: {}, create: { code, libelle: code, type, dureeVieAns } });
+  await cat("SANS", "SANS_VETUSTE", null);
+  await cat("DEFAUT", "LINEAIRE", 10);
+  const revetement = await cat("REVETEMENT", "LINEAIRE", 9);
+  await cat("L10", "LINEAIRE", 10);
+  await prisma.poste.upsert({
+    where: { code: "REBOUCHAGE_TROU" },
+    update: {},
+    create: { code: "REBOUCHAGE_TROU", libelle: "Rebouchage", domaine: "Peinture", unite: "u", prixCentimes: 500, surDevisParDefaut: false, categorieId: revetement.id },
+  });
+});
+afterAll(() => rmSync(racine, { recursive: true, force: true }));
+
+async function ajouterDoc(agenceId: string, dossierId: string, type: "ENTREE" | "SORTIE", data: Buffer, mime: string, nom = "edl.pdf") {
+  const cle = cleFichier(agenceId, dossierId, randomUUID(), mime === "application/pdf" ? "pdf" : "jpg");
+  await stockage().ecrire(cle, data, mime);
+  return prisma.document.create({ data: { dossierId, type, nomFichier: nom, cle, mime, taille: data.length } });
+}
+
+async function dossierPret() {
+  const agence = await creerAgenceTest();
+  const dossier = await prisma.dossier.create({ data: { agenceId: agence.id } });
+  await ajouterDoc(agence.id, dossier.id, "ENTREE", fixture("edl-entree.pdf"), "application/pdf");
+  await ajouterDoc(agence.id, dossier.id, "SORTIE", fixture("edl-sortie.pdf"), "application/pdf");
+  return { agence, dossier };
+}
+
+describe("analyserDossier", () => {
+  it("analyse complète : lignes, photos rattachées, champs remplis, statut A_TRAITER", async () => {
+    const { dossier } = await dossierPret();
+    await analyserDossier(dossier.id, new FauxClientIA());
+
+    const d = await prisma.dossier.findUniqueOrThrow({
+      where: { id: dossier.id },
+      include: { lignes: { include: { photos: { include: { photo: true } } } }, photos: true },
+    });
+    expect(d.analyse).toBe("TERMINEE");
+    expect(d.statut).toBe("A_TRAITER");
+    expect(d.erreurAnalyse).toBeNull();
+    expect(d.analyseTermineeLe).toBeInstanceOf(Date);
+    expect(d.nouvelleAdresse).toBe("8 rue des Mimosas, 44000 Nantes");
+    expect(d.adresseLogement).toBe("12 rue des Lilas, 44000 Nantes");
+    expect(d.locataireNom).toBe("M. Jean Durand");
+    expect(d.dateEntree?.toISOString()).toBe("2021-12-01T00:00:00.000Z");
+    expect(d.dateSortie?.toISOString()).toBe("2024-12-01T00:00:00.000Z");
+    expect(d.depotCentimes).toBe(80000);
+    expect(d.champsAVerifier).toEqual(expect.arrayContaining(["nouvelleAdresseLocataire", "dateEntreeDansLesLieux"]));
+    expect(d.resultatIA).toMatchObject({ horsTableau: expect.any(Array), entree: { logiciel: "ImmoSoft" }, sortie: { logiciel: "EDL+" } });
+
+    // 3 photos d'entrée + 6 de sortie, JPEG, refs E1..E3 / S1..S6
+    expect(d.photos.map((p) => p.refIA).sort()).toEqual(["E1", "E2", "E3", "S1", "S2", "S3", "S4", "S5", "S6"]);
+    for (const p of d.photos) {
+      expect(p.source).toBe("EXTRAITE");
+      expect(p.documentId).not.toBeNull();
+      expect(p.page).not.toBeNull();
+      expect((await sharp(await stockage().lire(p.cle)).metadata()).format).toBe("jpeg");
+    }
+
+    expect(d.lignes).toHaveLength(5); // 7 constats - usure normale - sécurité
+    const rebouchage = d.lignes.find((l) => l.element === "Murs")!;
+    expect(rebouchage.photos.map((lp) => lp.photo.refIA).sort()).toEqual(["S1", "S2"]);
+    expect(rebouchage.prixUnitaireCentimes).toBe(500);
+  });
+
+  it("erreur ILLISIBLE : ECHEC et message lisible, statut inchangé", async () => {
+    const { dossier } = await dossierPret();
+    await analyserDossier(dossier.id, new FauxClientIA({ erreur: new ErreurIA("ILLISIBLE", "x") }));
+    const d = await prisma.dossier.findUniqueOrThrow({ where: { id: dossier.id } });
+    expect(d.analyse).toBe("ECHEC");
+    expect(d.statut).toBe("A_TRAITER");
+    expect(d.erreurAnalyse).toBe("Le document n'a pas pu être lu. Vérifiez qu'il s'agit bien d'un état des lieux lisible.");
+  });
+
+  it("erreur TECHNIQUE et erreur inconnue : message d'indisponibilité", async () => {
+    const msg = "Le service d'analyse est momentanément indisponible. Réessayez.";
+    const { dossier } = await dossierPret();
+    await analyserDossier(dossier.id, new FauxClientIA({ erreur: new ErreurIA("TECHNIQUE", "x") }));
+    expect((await prisma.dossier.findUniqueOrThrow({ where: { id: dossier.id } })).erreurAnalyse).toBe(msg);
+    const spy = vi.spyOn(console, "error").mockImplementation(() => {});
+    await analyserDossier(dossier.id, new FauxClientIA({ erreur: new Error("boom") }));
+    expect(spy).toHaveBeenCalled();
+    spy.mockRestore();
+    expect((await prisma.dossier.findUniqueOrThrow({ where: { id: dossier.id } })).erreurAnalyse).toBe(msg);
+  });
+
+  it("TROP_VOLUMINEUX : message de l'erreur", async () => {
+    const { dossier } = await dossierPret();
+    await analyserDossier(dossier.id, new FauxClientIA({ erreur: new ErreurIA("TROP_VOLUMINEUX", "Trop gros.") }));
+    const d = await prisma.dossier.findUniqueOrThrow({ where: { id: dossier.id } });
+    expect(d.analyse).toBe("ECHEC");
+    expect(d.erreurAnalyse).toBe("Trop gros.");
+  });
+
+  it("relance après échec puis après succès : pas de doublons, anciens fichiers supprimés", async () => {
+    const { dossier } = await dossierPret();
+    await analyserDossier(dossier.id, new FauxClientIA({ erreur: new ErreurIA("ILLISIBLE", "x") }));
+    await analyserDossier(dossier.id, new FauxClientIA());
+    const anciennes = await prisma.photo.findMany({ where: { dossierId: dossier.id } });
+    await analyserDossier(dossier.id, new FauxClientIA());
+    const d = await prisma.dossier.findUniqueOrThrow({ where: { id: dossier.id }, include: { lignes: true, photos: true } });
+    expect(d.analyse).toBe("TERMINEE");
+    expect(d.erreurAnalyse).toBeNull();
+    expect(d.lignes).toHaveLength(5);
+    expect(d.photos).toHaveLength(9);
+    for (const p of anciennes) expect(existsSync(path.join(racine, p.cle))).toBe(false);
+    for (const p of d.photos) expect(existsSync(path.join(racine, p.cle))).toBe(true);
+  });
+
+  it("documents inversés : avertissement, durée non calculée", async () => {
+    const { dossier } = await dossierPret();
+    const ia = new FauxClientIA({
+      extraireEdl: async (e) => {
+        const base = JSON.parse(readFileSync(path.join(import.meta.dirname, `../fixtures/ia/edl-${e.role === "SORTIE" ? "sortie" : "entree"}.json`), "utf8")) as EdlExtrait;
+        return { ...base, dateEtatDesLieux: e.role === "SORTIE" ? "2020-01-01" : "2024-12-01" };
+      },
+    });
+    await analyserDossier(dossier.id, ia);
+    const d = await prisma.dossier.findUniqueOrThrow({ where: { id: dossier.id } });
+    expect(d.analyse).toBe("TERMINEE");
+    expect(d.avertissements).toContain("Les dates semblent inversées : vérifiez que les documents sont dans les bonnes zones");
+  });
+
+  it("date invalide : champ à vérifier ; dépôt déjà saisi conservé", async () => {
+    const { dossier } = await dossierPret();
+    await prisma.dossier.update({ where: { id: dossier.id }, data: { depotCentimes: 12300 } });
+    const ia = new FauxClientIA({
+      extraireEdl: async (e) => {
+        const base = JSON.parse(readFileSync(path.join(import.meta.dirname, `../fixtures/ia/edl-${e.role === "SORTIE" ? "sortie" : "entree"}.json`), "utf8")) as EdlExtrait;
+        return e.role === "SORTIE" ? { ...base, dateEtatDesLieux: "2024-13-45" } : base;
+      },
+    });
+    await analyserDossier(dossier.id, ia);
+    const d = await prisma.dossier.findUniqueOrThrow({ where: { id: dossier.id } });
+    expect(d.dateSortie).toBeNull();
+    expect(d.champsAVerifier).toContain("dateSortie");
+    expect(d.depotCentimes).toBe(12300);
+  });
+
+  it("plusieurs documents par rôle (PDF + image) : fusion et refs numérotées", async () => {
+    const agence = await creerAgenceTest();
+    const dossier = await prisma.dossier.create({ data: { agenceId: agence.id } });
+    const jpeg = await sharp({ create: { width: 400, height: 300, channels: 3, background: "#468" } }).jpeg().toBuffer();
+    await ajouterDoc(agence.id, dossier.id, "ENTREE", fixture("edl-entree.pdf"), "application/pdf");
+    await ajouterDoc(agence.id, dossier.id, "ENTREE", jpeg, "image/jpeg", "photo.jpg");
+    await ajouterDoc(agence.id, dossier.id, "SORTIE", fixture("edl-sortie.pdf"), "application/pdf");
+    const appels: { role: string; refs: string[]; image: boolean }[] = [];
+    const ia = new FauxClientIA({
+      extraireEdl: async (e) => {
+        appels.push({ role: e.role, refs: e.photos.map((p) => p.ref), image: !!e.image });
+        const base = JSON.parse(readFileSync(path.join(import.meta.dirname, `../fixtures/ia/edl-${e.role === "SORTIE" ? "sortie" : "entree"}.json`), "utf8")) as EdlExtrait;
+        return e.image ? { ...base, pieces: [{ nom: "Cave", elements: [] }], adresseLogement: "autre", dateEtatDesLieux: "1999-01-01", champsIncertains: ["x"] } : base;
+      },
+    });
+    await analyserDossier(dossier.id, ia);
+    expect(appels.filter((a) => a.role === "ENTREE").map((a) => a.refs)).toEqual([["E1", "E2", "E3"], ["E4"]]);
+    const d = await prisma.dossier.findUniqueOrThrow({ where: { id: dossier.id } });
+    expect(d.analyse).toBe("TERMINEE");
+    expect(d.adresseLogement).toBe("12 rue des Lilas, 44000 Nantes"); // premier non nul
+    expect(d.champsAVerifier).toContain("x");
+    const r = d.resultatIA as { entree: EdlExtrait };
+    expect(r.entree.pieces.map((p) => p.nom)).toContain("Cave");
+    expect(await prisma.photo.count({ where: { dossierId: dossier.id, refIA: "E4" } })).toBe(1);
+  });
+});
