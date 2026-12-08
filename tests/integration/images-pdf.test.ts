@@ -1,5 +1,4 @@
-import { readFileSync } from "node:fs";
-import { readdirSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import sharp from "sharp";
@@ -28,10 +27,31 @@ describe("extrairePhotosPdf", () => {
     expect(r.avertissement).toBe("110 photos trouvées, 90 conservées");
     const pages = r.photos.map((p) => p.page);
     expect(pages).toEqual([...pages].sort((a, b) => a - b));
+    // Les 20 écartées sont les plus petites (surfaces connues du générateur de fixture).
+    const attendues = Array.from({ length: 110 }, (_, i) => (220 + (i % 5) * 40) * (220 + (i % 3) * 40))
+      .sort((a, b) => b - a)
+      .slice(0, 90);
+    const obtenues: number[] = [];
+    for (const p of r.photos) {
+      const m = await sharp(p.data).metadata();
+      obtenues.push(m.width! * m.height!);
+    }
+    expect(obtenues.sort((a, b) => b - a)).toEqual(attendues);
+  });
+  it("ne compte pas le masque de transparence d'un PNG avec alpha", async () => {
+    const { PDFDocument } = await import("pdf-lib");
+    const rgba = await sharp({ create: { width: 400, height: 300, channels: 4, background: { r: 200, g: 40, b: 40, alpha: 0.5 } } }).png().toBuffer();
+    const doc = await PDFDocument.create();
+    doc.addPage().drawImage(await doc.embedPng(rgba), { x: 0, y: 0, width: 200, height: 150 });
+    const r = await extrairePhotosPdf(Buffer.from(await doc.save()));
+    expect(r.photos).toHaveLength(1);
+  });
+  it("refuse un PDF de plus de 50 Mo", async () => {
+    await expect(extrairePhotosPdf(Buffer.alloc(51 * 1024 * 1024))).rejects.toThrow(/50 Mo/);
   });
   it("PDF invalide : erreur en français, sans résidu temporaire", async () => {
     const avant = readdirSync(tmpdir()).filter((f) => f.startsWith("edl-img-")).length;
-    await expect(extrairePhotosPdf(Buffer.from("%PDF-1.4 pas un vrai pdf"))).rejects.toThrow(/PDF/);
+    await expect(extrairePhotosPdf(Buffer.from("%PDF-1.4 pas un vrai pdf"))).rejects.toThrow(/corrompu ou protégé/);
     expect(readdirSync(tmpdir()).filter((f) => f.startsWith("edl-img-")).length).toBe(avant);
   });
   it("réduit à 1600 px max", async () => {

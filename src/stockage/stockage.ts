@@ -7,6 +7,14 @@ import {
   S3Client,
 } from "@aws-sdk/client-s3";
 
+/** L'objet demandé n'existe pas dans le stockage. */
+export class FichierIntrouvable extends Error {
+  constructor(message = "Fichier introuvable") {
+    super(message);
+    this.name = "FichierIntrouvable";
+  }
+}
+
 export interface Stockage {
   ecrire(cle: string, data: Buffer, mime: string): Promise<void>;
   lire(cle: string): Promise<Buffer>;
@@ -44,7 +52,12 @@ export class StockageLocal implements Stockage {
     await writeFile(p, data);
   }
   async lire(cle: string): Promise<Buffer> {
-    return readFile(this.chemin(cle));
+    try {
+      return await readFile(this.chemin(cle));
+    } catch (e) {
+      if ((e as NodeJS.ErrnoException).code === "ENOENT") throw new FichierIntrouvable();
+      throw e;
+    }
   }
   async supprimer(cle: string): Promise<void> {
     await rm(this.chemin(cle), { force: true });
@@ -70,9 +83,14 @@ export class StockageS3 implements Stockage {
   }
   async lire(cle: string): Promise<Buffer> {
     verifierCle(cle);
-    const r = await this.client.send(new GetObjectCommand({ Bucket: this.bucket, Key: cle }));
-    if (!r.Body) throw new Error("Fichier introuvable");
-    return Buffer.from(await r.Body.transformToByteArray());
+    try {
+      const r = await this.client.send(new GetObjectCommand({ Bucket: this.bucket, Key: cle }));
+      if (!r.Body) throw new FichierIntrouvable();
+      return Buffer.from(await r.Body.transformToByteArray());
+    } catch (e) {
+      if ((e as { name?: string }).name === "NoSuchKey") throw new FichierIntrouvable();
+      throw e;
+    }
   }
   async supprimer(cle: string): Promise<void> {
     verifierCle(cle);
@@ -87,14 +105,16 @@ function exiger(nom: string): string {
 }
 
 /** Choisit l'implémentation selon STOCKAGE (« local » par défaut, ou « s3 »). */
+let instanceS3: StockageS3 | undefined;
+
 export function stockage(): Stockage {
   if ((process.env.STOCKAGE ?? "local") === "s3") {
-    return new StockageS3(exiger("S3_BUCKET"), {
+    return (instanceS3 ??= new StockageS3(exiger("S3_BUCKET"), {
       endpoint: process.env.S3_ENDPOINT,
       region: exiger("S3_REGION"),
       accessKeyId: exiger("S3_ACCESS_KEY_ID"),
       secretAccessKey: exiger("S3_SECRET_ACCESS_KEY"),
-    });
+    }));
   }
   return new StockageLocal(process.env.STOCKAGE_DIR ?? "./.donnees");
 }

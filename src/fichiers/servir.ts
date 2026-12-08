@@ -1,9 +1,13 @@
 import { prisma } from "@/src/db";
-import { stockage } from "@/src/stockage/stockage";
+import { FichierIntrouvable, stockage } from "@/src/stockage/stockage";
 
 const nonTrouve = () => new Response(JSON.stringify({ erreur: "Fichier introuvable." }), { status: 404, headers: { "Content-Type": "application/json" } });
 
-/** Sert une Photo ou un Document, uniquement si son dossier appartient à l'agence. */
+/**
+ * Sert une Photo ou un Document. Invariant : toute Photo stockée est un JPEG (ré-encodée via versJpeg
+ * à l'extraction comme à l'import), d'où le Content-Type fixe. Seul un fichier absent donne 404.
+ */
+// Uniquement si le dossier appartient à l'agence.
 export async function servirFichier(agenceId: string, id: string): Promise<Response> {
   const entetes: Record<string, string> = {
     "Cache-Control": "private, max-age=3600",
@@ -24,8 +28,10 @@ export async function servirFichier(agenceId: string, id: string): Promise<Respo
   let data: Buffer;
   try {
     data = await stockage().lire(cle);
-  } catch {
-    return nonTrouve();
+  } catch (e) {
+    if (e instanceof FichierIntrouvable) return nonTrouve();
+    console.error("Lecture du stockage impossible", e);
+    throw e;
   }
   return new Response(new Uint8Array(data), { status: 200, headers: entetes });
 }

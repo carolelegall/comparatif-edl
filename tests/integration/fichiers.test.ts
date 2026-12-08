@@ -53,6 +53,21 @@ describe("servirFichier", () => {
     expect((await servirFichier(autre.id, photo.id)).status).toBe(404);
     expect((await servirFichier(autre.id, doc.id)).status).toBe(404);
   });
+  it("404 si l'objet manque dans le stockage, 500 (exception) pour une autre erreur", async () => {
+    const { agence, photo } = await dossierAvecFichiers();
+    await stockage().supprimer((await prisma.photo.findUniqueOrThrow({ where: { id: photo.id } })).cle);
+    expect((await servirFichier(agence.id, photo.id)).status).toBe(404);
+    const b = await dossierAvecFichiers();
+    const ancien = process.env.STOCKAGE_DIR;
+    const spy = vi.spyOn(console, "error").mockImplementation(() => {});
+    process.env.STOCKAGE_DIR = path.join(import.meta.dirname, "helpers.ts"); // racine = un fichier -> ENOTDIR
+    try {
+      await expect(servirFichier(b.agence.id, b.doc.id)).rejects.toThrow();
+    } finally {
+      process.env.STOCKAGE_DIR = ancien;
+      spy.mockRestore();
+    }
+  });
   it("404 pour un identifiant inconnu", async () => {
     const autre = await creerAgenceTest();
     expect((await servirFichier(autre.id, "inconnu")).status).toBe(404);
