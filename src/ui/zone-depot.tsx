@@ -3,7 +3,7 @@
 import { FileText, UploadCloud, X } from "lucide-react";
 import { useId, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
-import { fichierAcceptable, formaterTaille, MAX_FICHIERS_ZONE, MSG_FORMAT_REFUSE } from "./fichiers-client";
+import { formaterTaille, MAX_FICHIERS_ZONE, refusFichier } from "./fichiers-client";
 
 type Props = {
   titre: string;
@@ -24,8 +24,8 @@ export function ZoneDepot({ titre, fichiers, onChange, erreurExterne, desactive 
   function ajouter(liste: FileList | File[] | null) {
     if (!liste || desactive) return;
     const recus = Array.from(liste);
-    const valides = recus.filter(fichierAcceptable);
-    let message = valides.length < recus.length ? MSG_FORMAT_REFUSE : "";
+    const valides = recus.filter((f) => refusFichier(f) === null);
+    let message = recus.map(refusFichier).find((m) => m !== null) ?? "";
     let suite = [...fichiers, ...valides];
     if (suite.length > MAX_FICHIERS_ZONE) {
       suite = suite.slice(0, MAX_FICHIERS_ZONE);

@@ -1,4 +1,7 @@
+import { createWriteStream } from "node:fs";
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import type { Readable } from "node:stream";
+import { pipeline } from "node:stream/promises";
 import path from "node:path";
 import {
   DeleteObjectCommand,
@@ -17,6 +20,8 @@ export class FichierIntrouvable extends Error {
 
 export interface Stockage {
   ecrire(cle: string, data: Buffer, mime: string): Promise<void>;
+  /** Écrit un flux ; la taille du flux doit être bornée par l'appelant (50 Mo) : S3 le met en mémoire. */
+  ecrireFlux(cle: string, flux: Readable, mime: string): Promise<void>;
   lire(cle: string): Promise<Buffer>;
   supprimer(cle: string): Promise<void>;
 }
@@ -51,6 +56,11 @@ export class StockageLocal implements Stockage {
     await mkdir(path.dirname(p), { recursive: true });
     await writeFile(p, data);
   }
+  async ecrireFlux(cle: string, flux: Readable): Promise<void> {
+    const p = this.chemin(cle);
+    await mkdir(path.dirname(p), { recursive: true });
+    await pipeline(flux, createWriteStream(p));
+  }
   async lire(cle: string): Promise<Buffer> {
     try {
       return await readFile(this.chemin(cle));
@@ -80,6 +90,11 @@ export class StockageS3 implements Stockage {
     await this.client.send(
       new PutObjectCommand({ Bucket: this.bucket, Key: cle, Body: data, ContentType: mime, ServerSideEncryption: "AES256" }),
     );
+  }
+  async ecrireFlux(cle: string, flux: Readable, mime: string): Promise<void> {
+    const morceaux: Buffer[] = [];
+    for await (const m of flux) morceaux.push(Buffer.from(m));
+    await this.ecrire(cle, Buffer.concat(morceaux), mime);
   }
   async lire(cle: string): Promise<Buffer> {
     verifierCle(cle);

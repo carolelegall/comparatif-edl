@@ -1,5 +1,6 @@
 import path from "node:path";
-import { readFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { prisma } from "@/src/db";
 import { cleFichier, stockage } from "@/src/stockage/stockage";
 import { test, expect } from "./fixtures";
@@ -7,6 +8,7 @@ import { test, expect } from "./fixtures";
 const fixture = (n: string) => path.resolve("tests/fixtures", n);
 const ENTREE = "État des lieux d'entrée";
 const SORTIE = "État des lieux de sortie";
+const TROP_GROS = "Fichier trop volumineux (plus de 50 Mo). Découpez le PDF en plusieurs parties : vous pouvez déposer jusqu'à 10 fichiers par zone.";
 const REFUS = "Format non accepté : PDF, JPEG ou PNG, 50 Mo maximum";
 
 test.describe("Création d'un dossier", () => {
@@ -38,8 +40,16 @@ test.describe("Création d'un dossier", () => {
   test("un fichier .txt est refusé, retrait d'un fichier, glisser-déposer réel", async ({ page, agence }) => {
     void agence; // session ouverte par la fixture
     await page.goto("/dossiers/nouveau");
+    // Fichier de plus de 50 Mo : refusé tout de suite côté navigateur, avec le message de découpage.
+    const enorme = path.join(mkdtempSync(path.join(tmpdir(), "edl-e2e-")), "enorme.pdf");
+    writeFileSync(enorme, Buffer.alloc(51 * 1024 * 1024, 65));
+    await page.getByLabel(SORTIE).setInputFiles(enorme);
+    const zoneSortie = page.locator("section", { has: page.getByLabel(SORTIE) });
+    await expect(zoneSortie.locator("p[role=alert]")).toHaveText(TROP_GROS);
+    await expect(page.getByText("enorme.pdf")).toHaveCount(0);
+
     await page.getByLabel(ENTREE).setInputFiles({ name: "notes.txt", mimeType: "text/plain", buffer: Buffer.from("bonjour") });
-    await expect(page.locator("p[role=alert]")).toHaveText(REFUS);
+    await expect(page.locator("section", { has: page.getByLabel(ENTREE) }).locator("p[role=alert]")).toHaveText(REFUS);
     await expect(page.getByText("notes.txt")).toHaveCount(0);
 
     // Glisser-déposer réel (DataTransfer) sur la zone de sortie.
@@ -157,7 +167,7 @@ test.describe("Création d'un dossier", () => {
     f.append("sortie", new Blob([new Uint8Array(octets)], { type: "application/pdf" }), "s.pdf");
     rep = await page.request.post("/api/dossiers", { multipart: f, timeout: 120_000 });
     expect(rep.status()).toBe(400);
-    expect((await rep.json()).erreur).toBe(REFUS);
+    expect((await rep.json()).erreur).toBe(TROP_GROS);
     expect(await prisma.dossier.count({ where: { agenceId: agence.id } })).toBe(0);
   });
 

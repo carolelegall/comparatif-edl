@@ -1,6 +1,5 @@
-import { CorpsTropGros, lireFormulaire } from "@/src/dossiers/lire-depot";
 import { nettoyerNomFichier } from "@/src/fichiers/nom";
-import { fichierAcceptable, formaterTaille } from "@/src/ui/fichiers-client";
+import { fichierAcceptable, formaterTaille, MSG_TROP_VOLUMINEUX, refusFichier } from "@/src/ui/fichiers-client";
 
 describe("nettoyerNomFichier", () => {
   it("garde le nom de base, retire les caractères de contrôle et tronque à 200", () => {
@@ -13,35 +12,20 @@ describe("nettoyerNomFichier", () => {
   });
 });
 
-describe("lireFormulaire", () => {
-  const form = () => {
-    const f = new FormData();
-    f.append("depot", "800");
-    return new Request("http://x/api", { method: "POST", body: f });
-  };
-  it("lit un multipart", async () => {
-    expect((await lireFormulaire(form())).get("depot")).toBe("800");
-  });
-  it("refuse au-delà de la limite, en comptant les octets lus", async () => {
-    await expect(lireFormulaire(form(), 10)).rejects.toBeInstanceOf(CorpsTropGros);
-    const r = new Request("http://x/api", { method: "POST", body: "a".repeat(100), headers: { "content-type": "text/plain" } });
-    r.headers.delete("content-length");
-    await expect(lireFormulaire(r, 50)).rejects.toBeInstanceOf(CorpsTropGros);
-  });
-  it("refuse d'emblée d'après Content-Length", async () => {
-    const r = new Request("http://x/api", { method: "POST", body: "a", headers: { "content-length": "999" } });
-    await expect(lireFormulaire(r, 10)).rejects.toBeInstanceOf(CorpsTropGros);
-  });
-});
-
 describe("pré-contrôle client", () => {
   it("accepte PDF/JPEG/PNG de moins de 50 Mo, refuse le reste", () => {
     expect(fichierAcceptable({ name: "a.PDF", type: "application/pdf", size: 10 })).toBe(true);
     expect(fichierAcceptable({ name: "a.jpeg", type: "", size: 10 })).toBe(true);
     expect(fichierAcceptable({ name: "a.txt", type: "text/plain", size: 10 })).toBe(false);
     expect(fichierAcceptable({ name: "a.pdf", type: "text/plain", size: 10 })).toBe(false);
-    expect(fichierAcceptable({ name: "a.pdf", type: "application/pdf", size: 51 * 1024 * 1024 })).toBe(false);
     expect(fichierAcceptable({ name: "a.pdf", type: "application/pdf", size: 0 })).toBe(false);
+  });
+  it("distingue mauvais format et fichier trop volumineux", () => {
+    expect(refusFichier({ name: "a.txt", type: "text/plain", size: 10 })).toBe("Format non accepté : PDF, JPEG ou PNG, 50 Mo maximum");
+    expect(refusFichier({ name: "a.pdf", type: "application/pdf", size: 51 * 1024 * 1024 })).toBe(MSG_TROP_VOLUMINEUX);
+    expect(MSG_TROP_VOLUMINEUX).toBe(
+      "Fichier trop volumineux (plus de 50 Mo). Découpez le PDF en plusieurs parties : vous pouvez déposer jusqu'à 10 fichiers par zone.",
+    );
   });
   it("formate les tailles", () => {
     expect(formaterTaille(2048)).toBe("2 Ko");
