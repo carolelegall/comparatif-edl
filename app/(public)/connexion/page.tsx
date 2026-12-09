@@ -1,10 +1,20 @@
 "use client";
 
-import { FormEvent, useState } from "react";
-import { useRouter } from "next/navigation";
+import { FormEvent, Suspense, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { MESSAGE_SESSION_PERDUE } from "@/src/ui/api-dossier";
 
 export default function Connexion() {
+  return (
+    <Suspense>
+      <FormulaireConnexion />
+    </Suspense>
+  );
+}
+
+function FormulaireConnexion() {
   const router = useRouter();
+  const sessionPerdue = useSearchParams().get("raison") === "session";
   const [erreur, setErreur] = useState("");
   const [envoi, setEnvoi] = useState(false);
 
@@ -28,6 +38,7 @@ export default function Connexion() {
     <main className="flex min-h-screen items-center justify-center bg-gray-50 p-4">
       <form onSubmit={soumettre} className="w-full max-w-sm space-y-4 rounded-lg border bg-white p-6 shadow-sm">
         <h1 className="text-xl font-semibold">Connexion</h1>
+        {sessionPerdue && <p role="status" data-testid="session-perdue" className="rounded bg-amber-50 p-3 text-sm text-amber-900">{MESSAGE_SESSION_PERDUE}</p>}
         <label className="block text-sm">
           Adresse e-mail
           <input name="email" type="email" required autoComplete="username" className="mt-1 w-full rounded border px-3 py-2" />

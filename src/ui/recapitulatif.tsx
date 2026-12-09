@@ -1,10 +1,18 @@
+"use client";
+
 import { Download, Loader2, Printer } from "lucide-react";
+import { useState } from "react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { formaterEuros } from "@/src/domain/nombres";
 import type { Recap } from "@/src/domain/recap";
+import { telechargerPdf } from "./telecharger-pdf";
 
-type Props = { dossierId: string; recap: Recap; depotRenseigne: boolean; valide: boolean; enCours: boolean; onBasculer: () => void };
+type Props = { dossierId: string; recap: Recap; depotRenseigne: boolean; valide: boolean; enCours: boolean; onBasculer: () => void;
+  /** Résolu quand plus aucun enregistrement n'est en cours d'envoi. */
+  avantPdf: () => Promise<void>;
+};
 
 function Ligne({ nom, libelle, valeur, fort, moins }: { nom: string; libelle: string; valeur: number; fort?: boolean; moins?: boolean }) {
   return (
@@ -16,7 +24,18 @@ function Ligne({ nom, libelle, valeur, fort, moins }: { nom: string; libelle: st
 }
 
 /** Récapitulatif : carte fixe à droite sur grand écran, en bas sinon. */
-export function Recapitulatif({ dossierId, recap: r, depotRenseigne, valide, enCours, onBasculer }: Props) {
+export function Recapitulatif({ dossierId, recap: r, depotRenseigne, valide, enCours, onBasculer, avantPdf }: Props) {
+  const [pdfEnCours, setPdfEnCours] = useState(false);
+  async function pdf() {
+    setPdfEnCours(true);
+    try {
+      await avantPdf();
+      const erreur = await telechargerPdf(dossierId);
+      if (erreur) toast.error(erreur);
+    } finally {
+      setPdfEnCours(false);
+    }
+  }
   const restitution = r.aRestituer > 0;
   return (
     <aside aria-label="Récapitulatif" className="space-y-4 rounded-xl border bg-card p-5 shadow-xs xl:sticky xl:top-6">
@@ -53,10 +72,9 @@ export function Recapitulatif({ dossierId, recap: r, depotRenseigne, valide, enC
             <Printer aria-hidden /> Imprimer
           </a>
         </Button>
-        <Button asChild variant="outline" size="sm">
-          <a href={`/api/dossiers/${dossierId}/pdf`} download>
-            <Download aria-hidden /> Télécharger le PDF
-          </a>
+        <Button variant="outline" size="sm" onClick={pdf} disabled={pdfEnCours}>
+          {pdfEnCours ? <Loader2 className="animate-spin" aria-hidden /> : <Download aria-hidden />}
+          {pdfEnCours ? "Préparation du PDF…" : "Télécharger le PDF"}
         </Button>
       </div>
     </aside>

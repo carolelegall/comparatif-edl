@@ -7,19 +7,25 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Input } from "@/components/ui/input";
 
 /** Suppression définitive du dossier, après confirmation par la saisie de « SUPPRIMER ». */
-export function SupprimerDossier({ supprimer }: { supprimer: () => Promise<void> }) {
+export function SupprimerDossier({ supprimer, discret = false }: { supprimer: () => Promise<void>; discret?: boolean }) {
   const [ouvert, setOuvert] = useState(false);
   const [saisie, setSaisie] = useState("");
   const [envoi, setEnvoi] = useState(false);
 
   return (
     <>
-      <div className="flex items-center justify-between gap-4 rounded-xl border border-destructive/20 p-4">
-        <p className="text-sm text-muted-foreground">La suppression efface le dossier, ses documents et ses photos.</p>
-        <Button variant="outline" className="shrink-0 text-destructive hover:bg-destructive/10 hover:text-destructive" onClick={() => { setSaisie(""); setOuvert(true); }}>
+      {discret ? (
+        <Button variant="ghost" size="sm" className="text-muted-foreground hover:text-destructive" onClick={() => { setSaisie(""); setOuvert(true); }}>
           <Trash2 aria-hidden /> Supprimer le dossier
         </Button>
-      </div>
+      ) : (
+        <div className="flex items-center justify-between gap-4 rounded-xl border border-destructive/20 p-4">
+          <p className="text-sm text-muted-foreground">La suppression efface le dossier, ses documents et ses photos.</p>
+          <Button variant="outline" className="shrink-0 text-destructive hover:bg-destructive/10 hover:text-destructive" onClick={() => { setSaisie(""); setOuvert(true); }}>
+            <Trash2 aria-hidden /> Supprimer le dossier
+          </Button>
+        </div>
+      )}
       <Dialog open={ouvert} onOpenChange={(o) => !envoi && setOuvert(o)}>
         <DialogContent className="max-w-md">
           <DialogHeader>

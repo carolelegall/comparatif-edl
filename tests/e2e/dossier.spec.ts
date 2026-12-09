@@ -382,6 +382,75 @@ test.describe("Écran du dossier", () => {
     await expect(page.getByRole("button", { name: "Relancer" })).toBeVisible();
   });
 
+  test("analyse en échec : suppression du dossier, retour à l'accueil, compteur décrémenté", async ({ page, agence }) => {
+    await agence.semer({ adresseLogement: "Bien normal", locataireNom: "N", statut: "A_TRAITER" });
+    const echec = await agence.semer({ adresseLogement: "Mauvais fichier", locataireNom: "C", statut: "A_TRAITER", analyse: "ECHEC" });
+    await page.goto("/");
+    await expect(page.getByRole("link", { name: /À traiter/ })).toContainText("2");
+    await page.goto(`/dossiers/${echec.id}`);
+    await expect(page.getByRole("heading", { name: "L'analyse n'a pas abouti" })).toBeVisible();
+    await page.getByRole("button", { name: "Supprimer le dossier" }).click();
+    const dialogue = page.getByRole("dialog", { name: "Supprimer ce dossier ?" });
+    await expect(dialogue.getByRole("button", { name: "Supprimer définitivement" })).toBeDisabled();
+    await dialogue.getByLabel(/Saisissez SUPPRIMER/).fill("SUPPRIMER");
+    await dialogue.getByRole("button", { name: "Supprimer définitivement" }).click();
+    await expect(page).toHaveURL(/\/$/);
+    await expect(page.getByRole("link", { name: /À traiter/ })).toContainText("1");
+    expect(await prisma.dossier.count({ where: { id: echec.id } })).toBe(0);
+  });
+
+  test("analyse en cours : suppression possible (discrète) ; le dossier supprimé n'existe plus pour l'écran de suivi", async ({ page, agence }) => {
+    const d = await agence.semer({ adresseLogement: "En cours", locataireNom: "E", analyse: "EN_COURS", analyseDebutLe: new Date() });
+    await page.goto(`/dossiers/${d.id}`);
+    await page.getByRole("button", { name: "Supprimer le dossier" }).click();
+    const dialogue = page.getByRole("dialog", { name: "Supprimer ce dossier ?" });
+    await dialogue.getByLabel(/Saisissez SUPPRIMER/).fill("SUPPRIMER");
+    await dialogue.getByRole("button", { name: "Supprimer définitivement" }).click();
+    await expect(page).toHaveURL(/\/$/);
+    expect(await prisma.dossier.count({ where: { id: d.id } })).toBe(0);
+  });
+
+  test("suivi : dossier supprimé ailleurs -> « Ce dossier n'existe plus. » avec lien vers l'accueil", async ({ page, agence }) => {
+    const d = await agence.semer({ adresseLogement: "Fantôme", locataireNom: "F", analyse: "EN_COURS", analyseDebutLe: new Date() });
+    await page.goto(`/dossiers/${d.id}`);
+    await expect(page.getByRole("heading", { name: "Analyse en cours…" })).toBeVisible();
+    await prisma.dossier.delete({ where: { id: d.id } });
+    await expect(page.getByRole("heading", { name: "Ce dossier n'existe plus." })).toBeVisible({ timeout: 15_000 });
+    await page.getByRole("link", { name: "Retour aux dossiers" }).click();
+    await expect(page).toHaveURL(/\/$/);
+  });
+
+  test("suivi : erreur serveur -> « Connexion au serveur perdue, nouvel essai… », puis reprise", async ({ page, agence }) => {
+    const d = await agence.semer({ adresseLogement: "Réseau", locataireNom: "R", analyse: "EN_COURS", analyseDebutLe: new Date() });
+    let panne = true;
+    await page.route("**/api/dossiers/*/etat", (route) => (panne ? route.fulfill({ status: 500, json: { erreur: "x" } }) : route.continue()));
+    await page.goto(`/dossiers/${d.id}`);
+    await expect(page.getByText("Connexion au serveur perdue, nouvel essai…")).toBeVisible();
+    panne = false;
+    await expect(page.getByText("Connexion au serveur perdue, nouvel essai…")).toBeHidden({ timeout: 15_000 });
+  });
+
+  test("suivi : session perdue -> redirection vers la connexion avec explication", async ({ page, agence }) => {
+    const d = await agence.semer({ adresseLogement: "Session", locataireNom: "S", analyse: "EN_COURS", analyseDebutLe: new Date() });
+    await page.goto(`/dossiers/${d.id}`);
+    await prisma.session.deleteMany({ where: { agenceId: agence.id } });
+    await expect(page).toHaveURL(/\/connexion\?raison=session/, { timeout: 15_000 });
+    await expect(page.getByTestId("session-perdue")).toHaveText("Votre session a été fermée, probablement par une connexion depuis un autre poste. Reconnectez-vous.");
+  });
+
+  test("session perdue pendant l'édition : la modification redirige vers la connexion avec explication", async ({ page, agence }) => {
+    const d = await agence.semerDetaille();
+    await page.goto(`/dossiers/${d.id}`);
+    await prisma.session.deleteMany({ where: { agenceId: agence.id } }); // connexion depuis un autre poste
+    const murs = ligne(page, "Murs");
+    await murs.getByRole("button", { name: /^Prix unitaire TTC/ }).click();
+    const champ = murs.getByRole("textbox", { name: "Prix unitaire TTC" });
+    await champ.fill("20,00");
+    await champ.press("Enter");
+    await expect(page).toHaveURL(/\/connexion\?raison=session/);
+    await expect(page.getByTestId("session-perdue")).toContainText("Votre session a été fermée");
+  });
+
   test("isolation : le dossier d'une autre agence répond 404", async ({ page, agence }) => {
     const autre = await prisma.agence.create({ data: { nom: "Autre", email: `autre-${Date.now()}@example.test`, motDePasseHash: "x" } });
     const dossier = await prisma.dossier.create({ data: { agenceId: autre.id, analyse: "TERMINEE" } });

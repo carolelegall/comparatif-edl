@@ -1,10 +1,15 @@
 "use client";
 
 import { AlertCircle, Check, Loader2 } from "lucide-react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { appelerApi, ErreurApi, sessionPerdue } from "./api-dossier";
+import { delaiInterrogation } from "./delai-interrogation";
+import { SupprimerDossier } from "./supprimer-dossier";
 
 type Etape = "LECTURE_ENTREE" | "LECTURE_SORTIE" | "COMPARAISON";
 type Etat = { etat: "EN_ATTENTE" | "EN_COURS" | "TERMINEE" | "ECHEC"; etape: Etape | null; erreur: string | null };
@@ -14,7 +19,6 @@ const ETAPES: { code: Etape; libelle: string }[] = [
   { code: "LECTURE_SORTIE", libelle: "Lecture de la sortie" },
   { code: "COMPARAISON", libelle: "Comparaison" },
 ];
-const INTERVALLE_MS = 3000;
 
 /** Écran de progression : interroge l'état toutes les 3 s et ouvre le dossier à la fin. */
 export function ProgressionAnalyse({ dossierId }: { dossierId: string }) {
@@ -23,25 +27,39 @@ export function ProgressionAnalyse({ dossierId }: { dossierId: string }) {
   const [relance, setRelance] = useState(0); // change à chaque relance pour redémarrer l'interrogation
   const [erreurRelance, setErreurRelance] = useState("");
   const [envoiRelance, setEnvoiRelance] = useState(false);
+  const [absent, setAbsent] = useState(false); // dossier supprimé (autre poste, autre onglet)
+  const [connexionPerdue, setConnexionPerdue] = useState(false);
+  const [supprime, setSupprime] = useState(false);
   const echec = etat.etat === "ECHEC";
 
   useEffect(() => {
     let actif = true;
     let minuteur: ReturnType<typeof setTimeout> | undefined;
+    let echecs = 0;
     async function interroger() {
       try {
         const rep = await fetch(`/api/dossiers/${dossierId}/etat`, { cache: "no-store" });
+        if (!actif) return;
+        if (rep.status === 401) return sessionPerdue();
+        if (rep.status === 404) return setAbsent(true); // plus d'interrogation : le dossier n'existe plus
         if (rep.ok) {
           const e: Etat = await rep.json();
           if (!actif) return;
+          echecs = 0;
+          setConnexionPerdue(false);
           setEtat(e);
           if (e.etat === "TERMINEE") return router.push(`/dossiers/${dossierId}`);
           if (e.etat === "ECHEC") return; // plus d'interrogation tant qu'on ne relance pas
+        } else {
+          echecs++;
+          setConnexionPerdue(true);
         }
       } catch {
-        // réseau indisponible : on réessaie au prochain tour
+        if (!actif) return;
+        echecs++;
+        setConnexionPerdue(true);
       }
-      if (actif) minuteur = setTimeout(interroger, INTERVALLE_MS);
+      if (actif) minuteur = setTimeout(interroger, delaiInterrogation(echecs));
     }
     void interroger();
     return () => {
@@ -49,6 +67,21 @@ export function ProgressionAnalyse({ dossierId }: { dossierId: string }) {
       clearTimeout(minuteur);
     };
   }, [dossierId, router, relance]);
+
+  async function supprimer() {
+    try {
+      await appelerApi(`/api/dossiers/${dossierId}`, { method: "DELETE" });
+    } catch (e) {
+      // Déjà supprimé ailleurs (404) : même résultat. Session perdue (401) : redirection déjà lancée.
+      if (!(e instanceof ErreurApi && e.status === 404)) {
+        if (!(e instanceof ErreurApi && e.status === 401)) toast.error(`La suppression a échoué. ${e instanceof Error ? e.message : ""}`.trim());
+        return;
+      }
+    }
+    setSupprime(true);
+    router.push("/");
+    router.refresh();
+  }
 
   async function relancer() {
     setErreurRelance("");
@@ -73,6 +106,15 @@ export function ProgressionAnalyse({ dossierId }: { dossierId: string }) {
     } finally {
       setEnvoiRelance(false);
     }
+  }
+
+  if (absent) {
+    return (
+      <div className="mx-auto w-full max-w-xl rounded-xl border bg-card p-8 shadow-xs" role="status">
+        <h1 className="text-xl font-semibold tracking-tight">Ce dossier n&apos;existe plus.</h1>
+        <Button asChild className="mt-6"><Link href="/">Retour aux dossiers</Link></Button>
+      </div>
+    );
   }
 
   const indexActif = echec ? -1 : etat.etat === "EN_COURS" && etat.etape ? ETAPES.findIndex((e) => e.code === etat.etape) : 0;
@@ -116,6 +158,12 @@ export function ProgressionAnalyse({ dossierId }: { dossierId: string }) {
         </ol>
       )}
 
+      {connexionPerdue && !echec && (
+        <p role="status" data-testid="connexion-perdue" className="mt-4 flex items-center gap-2 text-sm text-amber-800">
+          <Loader2 className="size-4 animate-spin" aria-hidden /> Connexion au serveur perdue, nouvel essai…
+        </p>
+      )}
+
       {echec && (
         <div className="mt-6 space-y-2">
           <Button onClick={relancer} disabled={envoiRelance}>
@@ -123,6 +171,12 @@ export function ProgressionAnalyse({ dossierId }: { dossierId: string }) {
             Relancer
           </Button>
           {erreurRelance && <p role="alert" className="text-sm text-destructive">{erreurRelance}</p>}
+        </div>
+      )}
+
+      {!supprime && (
+        <div className="mt-8">
+          <SupprimerDossier supprimer={supprimer} discret={!echec} />
         </div>
       )}
     </div>

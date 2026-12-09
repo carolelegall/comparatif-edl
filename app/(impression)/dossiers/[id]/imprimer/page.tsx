@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { cache } from "react";
 import { sessionCourante } from "@/src/auth/session";
 import { lireDonneesImpression } from "@/src/export/donnees-impression";
@@ -36,9 +36,11 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   return { title: `Imputations – ${donnees?.etat.dossier.adresseLogement ?? "dossier"}` };
 }
 
-/** Page d'impression d'un dossier ; 404 sans session ni jeton valable, sans rien révéler de l'existence du dossier. */
+/** Page d'impression d'un dossier ; 404 pour un jeton invalide ou un dossier d'une autre agence, sans rien révéler de l'existence du dossier. */
 export default async function PageImpression({ params, searchParams }: Props) {
   const { imprimer, jeton } = await searchParams;
+  // Sans jeton ni session valable (session fermée ailleurs, par exemple) : retour à la connexion plutôt qu'un 404.
+  if (jeton === undefined && !(await sessionCourante())) redirect("/connexion?raison=session");
   const donnees = await charger((await params).id, jeton);
   if (!donnees) notFound();
 

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { FormEvent, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { sessionPerdue } from "./api-dossier";
 import { ProgressionAnalyse } from "./progression-analyse";
 import { ZoneDepot } from "./zone-depot";
 
@@ -29,6 +30,7 @@ export function CreationDossier() {
     if (depot.trim()) corps.append("depot", depot.trim());
     try {
       const rep = await fetch("/api/dossiers", { method: "POST", body: corps });
+      if (rep.status === 401) return sessionPerdue();
       const json = await rep.json().catch(() => null);
       if (rep.ok && json?.id) return setDossierId(json.id);
       setErreur(json?.erreur ?? "Le dossier n'a pas pu être créé. Réessayez.");

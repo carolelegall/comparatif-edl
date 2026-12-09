@@ -53,7 +53,7 @@ test("parcours complet : connexion par code, dossier, analyse, prix, validation,
     // 6. PDF téléchargé.
     const [telechargement] = await Promise.all([
       page.waitForEvent("download", { timeout: 90_000 }),
-      page.getByRole("link", { name: "Télécharger le PDF" }).click(),
+      page.getByRole("button", { name: "Télécharger le PDF" }).click(),
     ]);
     const flux = await telechargement.createReadStream();
     const morceaux: Buffer[] = [];

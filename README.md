@@ -85,10 +85,20 @@ Les migrations s'appliquent au redémarrage de `app`. Faites une sauvegarde avan
 
 L'application écoute en HTTP ; **en production, placez-la derrière un reverse proxy qui gère HTTPS** (Caddy, Nginx, Traefik…) **installé sur la machine hôte** et qui transmet vers `http://127.0.0.1:3000`. Le docker-compose ne publie le port que sur `127.0.0.1` : l'application n'est pas joignable directement depuis Internet. **Ne changez pas cela en `3000:3000`** : Docker contourne le pare-feu de la machine (ufw, firewalld), le port serait alors ouvert en clair à tous, ce qui permettrait d'éviter le proxy et de falsifier `X-Forwarded-For`. Le port se change avec `PORT` dans `.env`. Les cookies de session sont marqués « Secure » : sans HTTPS, la connexion ne fonctionnera pas.
 
-Deux réglages importants :
+Trois réglages importants :
 
 1. **`TRUSTED_PROXY_HOPS`** : nombre de proxys de confiance devant l'application (1 s'il n'y en a qu'un). L'application s'en sert pour retrouver l'adresse IP réelle de l'internaute (limitation des tentatives de connexion).
 2. **Le proxy doit écraser les en-têtes `X-Forwarded-For` et `X-Real-IP`** (et non les compléter avec ce que le client a envoyé). Exemple Nginx : `proxy_set_header X-Forwarded-For $remote_addr;` et `proxy_set_header X-Real-IP $remote_addr;`. Sans cela, un attaquant peut contourner la limitation des tentatives.
+
+3. **Taille des envois et durée des réponses.** Un état des lieux fait souvent plus d'1 Mo, et la création d'un dossier peut envoyer jusqu'à 200 Mo ; la génération d'un PDF peut durer plusieurs dizaines de secondes. Avec Nginx, dont la limite par défaut est de 1 Mo (les envois plus gros reçoivent une erreur 413 et la création échoue), ajoutez dans le bloc `location` :
+
+   ```nginx
+   client_max_body_size 210m;    # 200 Mo de dépôt par dossier + marge ; sans cela : erreur 413 dès 1 Mo
+   proxy_request_buffering off;  # transmet l'envoi à l'application au fil de l'eau au lieu de le stocker d'abord sur le disque du proxy
+   proxy_read_timeout 120s;      # laisse le temps de générer un PDF (60 s par défaut, trop juste en cas de forte charge)
+   ```
+
+   Caddy et Traefik n'imposent pas de limite de taille par défaut : rien à ajouter.
 
 L'application envoie elle-même les en-têtes de sécurité (CSP stricte avec nonce, HSTS, `X-Frame-Options: DENY`, `Referrer-Policy: same-origin`, etc.) : le proxy n'a pas à les ajouter.
 

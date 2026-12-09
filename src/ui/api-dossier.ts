@@ -8,6 +8,14 @@ export class ErreurApi extends Error {
   }
 }
 
+export const MESSAGE_SESSION_PERDUE = "Votre session a été fermée, probablement par une connexion depuis un autre poste. Reconnectez-vous.";
+export const ADRESSE_SESSION_PERDUE = "/connexion?raison=session";
+
+/** Session révoquée (connexion depuis un autre poste, expiration) : retour à la connexion, avec explication. */
+export function sessionPerdue(): void {
+  window.location.assign(ADRESSE_SESSION_PERDUE);
+}
+
 /** Appelle l'API ; renvoie le JSON, ou lève une ErreurApi dont le message est destiné à l'utilisateur. */
 export async function appelerApi<T>(url: string, init: { method?: string; json?: unknown; formData?: FormData } = {}): Promise<T> {
   let rep: Response;
@@ -23,6 +31,10 @@ export async function appelerApi<T>(url: string, init: { method?: string; json?:
     });
   } catch {
     throw new ErreurApi("Connexion impossible. Vérifiez votre réseau.", 0);
+  }
+  if (rep.status === 401) {
+    sessionPerdue();
+    throw new ErreurApi(MESSAGE_SESSION_PERDUE, 401);
   }
   const corps = await rep.json().catch(() => null);
   if (!rep.ok) throw new ErreurApi(corps?.erreur ?? "Une erreur est survenue.", rep.status);

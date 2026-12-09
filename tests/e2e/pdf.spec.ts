@@ -71,12 +71,15 @@ test.describe("Impression et PDF", () => {
     }
   });
 
-  test("page d'impression : sans session ni jeton -> 404 ; jeton réutilisé, d'une autre agence ou d'un autre dossier -> 404", async ({ agence, playwright, baseURL }) => {
+  test("page d'impression : sans session ni jeton -> redirection vers la connexion ; jeton réutilisé, d'une autre agence ou d'un autre dossier -> 404", async ({ agence, playwright, baseURL }) => {
     const d = await agence.semerDetaille();
     const d2 = await agence.semer({ adresseLogement: "Autre dossier", locataireNom: "X" });
     const anonyme = await playwright.request.newContext({ baseURL: baseURL! });
     try {
-      expect((await anonyme.get(`/dossiers/${d.id}/imprimer`)).status()).toBe(404);
+      // Sans jeton ni session : retour à la connexion (session fermée ailleurs) ; un jeton invalide reste un 404.
+      const redirection = await anonyme.get(`/dossiers/${d.id}/imprimer`, { maxRedirects: 0 });
+      expect([307, 308]).toContain(redirection.status());
+      expect(redirection.headers()["location"]).toContain("/connexion?raison=session");
       expect((await anonyme.get(`/dossiers/${d.id}/imprimer?jeton=nimporte`)).status()).toBe(404);
 
       const jeton = await creerJetonImpression(agence.id, d.id);
@@ -153,12 +156,58 @@ test.describe("Impression et PDF", () => {
   test("écran du dossier : « Télécharger le PDF » déclenche un téléchargement, « Imprimer » ouvre la page d'impression", async ({ agence, page }) => {
     const d = await agence.semerDetaille();
     await page.goto(`/dossiers/${d.id}`);
-    const [telechargement] = await Promise.all([page.waitForEvent("download"), page.getByRole("link", { name: "Télécharger le PDF" }).click()]);
+    const [telechargement] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Télécharger le PDF" }).click()]);
     expect(telechargement.suggestedFilename()).toMatch(/^Imputations-12-rue-des-Lilas-44000-Nantes-\d{4}-\d{2}-\d{2}\.pdf$/);
 
     const lien = page.getByRole("link", { name: "Imprimer" });
     await expect(lien).toHaveAttribute("href", `/dossiers/${d.id}/imprimer?imprimer=1`);
     await expect(lien).toHaveAttribute("target", "_blank");
+  });
+
+  test("PDF : pendant la préparation, le bouton affiche « Préparation du PDF… » puis le fichier est téléchargé", async ({ agence, page }) => {
+    const d = await agence.semerDetaille();
+    await page.goto(`/dossiers/${d.id}`);
+    let liberer!: () => void;
+    const barriere = new Promise<void>((r) => (liberer = r));
+    await page.route(`**/api/dossiers/${d.id}/pdf`, async (route) => {
+      await barriere;
+      await route.continue();
+    });
+    const [telechargement] = await Promise.all([
+      page.waitForEvent("download"),
+      (async () => {
+        await page.getByRole("button", { name: "Télécharger le PDF" }).click();
+        await expect(page.getByRole("button", { name: "Préparation du PDF…" })).toBeDisabled();
+        liberer();
+      })(),
+    ]);
+    expect(telechargement.suggestedFilename()).toMatch(/^Imputations-12-rue-des-Lilas-44000-Nantes-\d{4}-\d{2}-\d{2}\.pdf$/);
+    await expect(page.getByRole("button", { name: "Télécharger le PDF" })).toBeEnabled();
+  });
+
+  test("PDF : les erreurs 503, 500 et 404 de la route s'affichent dans un message", async ({ agence, page }) => {
+    const d = await agence.semerDetaille();
+    await page.goto(`/dossiers/${d.id}`);
+    for (const [status, erreur] of [
+      [503, "La génération du PDF est momentanément indisponible, réessayez."],
+      [500, "Le PDF n'a pas pu être généré. Réessayez dans un instant."],
+      [404, "Dossier introuvable."],
+    ] as const) {
+      await page.route(`**/api/dossiers/${d.id}/pdf`, (route) => route.fulfill({ status, json: { erreur } }));
+      await page.getByRole("button", { name: "Télécharger le PDF" }).click();
+      await expect(page.getByText(erreur)).toBeVisible();
+      await expect(page.getByRole("button", { name: "Télécharger le PDF" })).toBeEnabled();
+      await page.unroute(`**/api/dossiers/${d.id}/pdf`);
+    }
+  });
+
+  test("PDF : session perdue -> redirection vers la connexion avec explication", async ({ agence, page }) => {
+    const d = await agence.semerDetaille();
+    await page.goto(`/dossiers/${d.id}`);
+    await prisma.session.deleteMany({ where: { agenceId: agence.id } });
+    await page.getByRole("button", { name: "Télécharger le PDF" }).click();
+    await expect(page).toHaveURL(/\/connexion\?raison=session/);
+    await expect(page.getByTestId("session-perdue")).toContainText("Votre session a été fermée");
   });
 
   test("identité de l'agence : logo, nom commercial et pied de page sur chaque page ; route du logo signée", async ({ agence, playwright, baseURL }) => {

@@ -175,7 +175,7 @@ test.describe("Création d'un dossier", () => {
 
   test("EN_ATTENTE jamais prise en charge : ECHEC « n'a pas pu démarrer », puis relançable", async ({ page, agence }) => {
     const bloque = await prisma.dossier.create({
-      data: { agenceId: agence.id, analyse: "EN_ATTENTE", analyseDemandeeLe: new Date(Date.now() - 20 * 60_000) },
+      data: { agenceId: agence.id, analyse: "EN_ATTENTE", analyseDemandeeLe: new Date(Date.now() - 40 * 60_000) },
     });
     const etat = await (await page.request.get(`/api/dossiers/${bloque.id}/etat`)).json();
     expect(etat).toEqual({ etat: "ECHEC", etape: null, erreur: "L'analyse n'a pas pu démarrer. Relancez-la." });

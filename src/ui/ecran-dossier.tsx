@@ -58,7 +58,17 @@ export function EcranDossier({ initial }: { initial: EtatDossierVue }) {
     return [...base, ...nouvelles.values()];
   }, [lignes, initial.photos]);
 
+  // Enregistrements en vol (compteur synchrone, lisible hors rendu) : le PDF attend qu'ils soient terminés.
+  const envol = useRef(0);
+  const auRepos = useRef<(() => void)[]>([]);
+  const attendreEnregistrements = async () => {
+    await new Promise((r) => setTimeout(r, 0)); // laisse partir l'enregistrement d'une valeur validée par ce même clic
+    if (envol.current === 0) return;
+    await new Promise<void>((r) => auRepos.current.push(r));
+  };
+
   const executer: Executer = async (action, silencieux = false) => {
+    envol.current++;
     setEnCours((n) => n + 1);
     try {
       const valeur = await action();
@@ -66,10 +76,11 @@ export function EcranDossier({ initial }: { initial: EtatDossierVue }) {
       return { ok: true, valeur };
     } catch (e) {
       const message = e instanceof ErreurApi ? e.message : "Une erreur est survenue.";
-      if (!silencieux) toast.error(`L'enregistrement a échoué. ${message}`);
+      if (!silencieux && !(e instanceof ErreurApi && e.status === 401)) toast.error(`L'enregistrement a échoué. ${message}`);
       return { ok: false, message };
     } finally {
       setEnCours((n) => n - 1);
+      if (--envol.current === 0) auRepos.current.splice(0).forEach((r) => r());
     }
   };
 
@@ -165,7 +176,7 @@ export function EcranDossier({ initial }: { initial: EtatDossierVue }) {
           <AutresRetenues retenues={retenues} ajouter={ajouterRetenue} supprimer={supprimerRetenue} />
           <SupprimerDossier supprimer={supprimerDossier} />
         </div>
-        <Recapitulatif dossierId={dossier.id} recap={recap} depotRenseigne={dossier.depotCentimes !== null} valide={dossier.statut === "VALIDE"} enCours={enCours > 0} onBasculer={basculerValidation} />
+        <Recapitulatif dossierId={dossier.id} recap={recap} depotRenseigne={dossier.depotCentimes !== null} valide={dossier.statut === "VALIDE"} enCours={enCours > 0} onBasculer={basculerValidation} avantPdf={attendreEnregistrements} />
       </div>
     </div>
   );
