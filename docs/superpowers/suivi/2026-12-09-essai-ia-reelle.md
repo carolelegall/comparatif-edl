@@ -25,7 +25,7 @@ Tarifs : 4 $ / million de jetons en entrée, 20 $ / million en sortie. Aucun cac
 
 ## À améliorer
 
-1. **Bibliothèque de prix** : à revoir (montants trop élevés). Un exemple : la taille des 12 arbustes, à 12 × 180 € = 2 160 €.
+1. **Bibliothèque de prix** : à revoir (montants trop élevés). Sur les 13 911 € brut, seuls 1 601 € venaient de la bibliothèque (33 lignes). Les 12 310 € restants (21 lignes) sont des prix estimés par l'IA, faute de poste : jardin (taille des 12 arbustes à 12 × 180 € = 2 160 €), literie, mobilier, vaisselle, poubelles, chaudière… Il faut donc à la fois ajouter ces postes et corriger les prix. Un tableur à remplir a été remis à l'administratrice : 68 postes à corriger, plus 16 postes proposés à l'ajout.
 2. **Objets repris par le propriétaire** : garder la ligne, la marquer « à vérifier », et la mettre à 0 % pour le locataire par défaut au lieu d'imputer le montant.
 3. **États de sortie** : presque tous lus comme « Non constaté » ; les codes d'état du logiciel de sortie ne sont pas reconnus. Les états d'entrée, eux, sont lus (« Neuf »…).
 4. **Dépôt de garantie** non trouvé : à vérifier s'il figure dans les documents.
