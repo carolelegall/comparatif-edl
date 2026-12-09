@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
+import sharp from "sharp";
 import { prisma } from "@/src/db";
 import { servirFichier } from "@/src/fichiers/servir";
 import { stockage } from "@/src/stockage/stockage";
@@ -30,6 +31,17 @@ async function dossierAvecFichiers() {
 }
 
 describe("servirFichier", () => {
+  it("miniature d'une photo : JPEG de 360 px au plus ; sans effet sur un document", async () => {
+    const { agence, doc, photo } = await dossierAvecFichiers();
+    const grande = await sharp({ create: { width: 1200, height: 800, channels: 3, background: "#369" } }).jpeg().toBuffer();
+    await stockage().ecrire(photo.cle, grande, "image/jpeg");
+    const r = await servirFichier(agence.id, photo.id, { miniature: true });
+    const m = await sharp(Buffer.from(await r.arrayBuffer())).metadata();
+    expect([m.format, m.width, m.height]).toEqual(["jpeg", 360, 240]);
+    const d = await servirFichier(agence.id, doc.id, { miniature: true });
+    expect(d.headers.get("Content-Type")).toBe("application/pdf");
+  });
+
   it("sert un document de l'agence avec les bons en-têtes", async () => {
     const { agence, doc } = await dossierAvecFichiers();
     const r = await servirFichier(agence.id, doc.id);

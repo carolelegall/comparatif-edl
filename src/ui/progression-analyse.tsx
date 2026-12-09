@@ -108,7 +108,7 @@ export function ProgressionAnalyse({ dossierId }: { dossierId: string }) {
                 >
                   {fait ? <Check className="size-4" aria-hidden /> : courant ? <Loader2 className="size-4 animate-spin" aria-hidden /> : i + 1}
                 </span>
-                <span className={cn(!fait && !courant && "text-muted-foreground", courant && "font-medium")}>{e.libelle}</span>
+                <span className={cn(!fait && !courant && "text-muted-foreground", courant && "font-medium")}>{i === 0 && etat.etat === "EN_ATTENTE" ? "En attente…" : e.libelle}</span>
                 {fait && <span className="sr-only">(terminée)</span>}
               </li>
             );

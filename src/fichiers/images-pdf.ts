@@ -10,17 +10,17 @@ const execFileAsync = promisify(execFile);
 
 const COTE_MIN = 200;
 const MAX_PHOTOS = 90;
-const COTE_MAX = 1600;
+const COTE_MAX = 2048;
 const DELAI_PDFIMAGES_MS = 120_000;
 const VOLUME_MAX_OCTETS = 500 * 1024 * 1024;
 const PIXELS_MAX = 100_000_000;
 
-/** Ré-encode une image en JPEG q80, 1600 px max, orientation EXIF appliquée. Toute Photo stockée est un JPEG. */
+/** Ré-encode une image en JPEG q85, 2048 px max (jamais agrandie), orientation EXIF appliquée. Toute Photo stockée est un JPEG. */
 export async function versJpeg(data: Buffer): Promise<Buffer> {
   return sharp(data, { limitInputPixels: PIXELS_MAX })
     .rotate()
     .resize({ width: COTE_MAX, height: COTE_MAX, fit: "inside", withoutEnlargement: true })
-    .jpeg({ quality: 80 })
+    .jpeg({ quality: 85 })
     .toBuffer();
 }
 
@@ -38,7 +38,7 @@ async function pdfimages(args: string[], cwd: string): Promise<string> {
 
 type Candidate = { page: number; num: number; fichier: string; surface: number };
 
-/** Extrait les photos d'un PDF (hors logos/signatures < 200 px), au plus 90, en JPEG q80 de 1600 px max. */
+/** Extrait les photos d'un PDF (hors logos/signatures < 200 px), au plus 90, en JPEG q85 de 2048 px max. */
 export async function extrairePhotosPdf(
   pdf: Buffer,
 ): Promise<{ photos: { page: number; data: Buffer }[]; avertissement: string | null }> {

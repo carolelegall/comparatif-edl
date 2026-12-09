@@ -18,7 +18,7 @@ export function Entete({ agenceNom }: { agenceNom: string }) {
 
   return (
     <header className="border-b bg-card">
-      <div className="mx-auto flex h-16 w-full max-w-5xl items-center justify-between px-6">
+      <div className="mx-auto flex h-16 w-full max-w-5xl items-center group-has-[[data-pleine-largeur]]/app:max-w-[88rem] justify-between px-6">
         <Link href="/" className="flex items-center gap-2.5 font-semibold tracking-tight">
           <span className="flex size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
             <FileCheck2 className="size-4" aria-hidden />

@@ -1,22 +1,28 @@
 import { notFound } from "next/navigation";
 import { sessionCourante } from "@/src/auth/session";
-import { lireDossier } from "@/src/dossiers/depot";
+import { majDossier } from "@/src/dossiers/depot";
+import { lireEtatDossier } from "@/src/dossiers/vue-serveur";
+import { prisma } from "@/src/db";
+import { etatAnalyseEffectif, statutApresOuverture } from "@/src/domain/statuts";
+import { EcranDossier } from "@/src/ui/ecran-dossier";
+import { ProgressionAnalyse } from "@/src/ui/progression-analyse";
 
-// Page provisoire : remplacée par la fiche complète (tâche 11).
 export default async function PageDossier({ params }: { params: Promise<{ id: string }> }) {
-  const session = await sessionCourante();
+  const session = await sessionCourante(); // déjà garanti par le layout
   if (!session) return null;
   const { id } = await params;
-  const dossier = await lireDossier(session.agenceId, id);
-  if (!dossier) notFound();
-  const pieces = [...new Set(dossier.lignes.map((l) => l.piece))];
-  return (
-    <div className="space-y-4">
-      <h1 className="text-2xl font-semibold tracking-tight">{dossier.adresseLogement ?? "Dossier"}</h1>
-      <p data-testid="nb-lignes">{dossier.lignes.length} lignes</p>
-      <ul className="list-disc pl-5 text-sm">
-        {pieces.map((p) => <li key={p}>{p}</li>)}
-      </ul>
-    </div>
-  );
+  const brut = await prisma.dossier.findFirst({
+    where: { id, agenceId: session.agenceId },
+    select: { statut: true, analyse: true, erreurAnalyse: true, analyseDebutLe: true, analyseDemandeeLe: true },
+  });
+  if (!brut) notFound();
+  if (etatAnalyseEffectif(brut).analyse !== "TERMINEE") return <ProgressionAnalyse dossierId={id} />;
+
+  // À l'ouverture d'un dossier analysé, « à traiter » passe « en cours » (enregistré côté serveur).
+  const statut = statutApresOuverture(brut.statut, brut.analyse);
+  if (statut !== brut.statut) await majDossier(session.agenceId, id, { statut });
+
+  const etat = await lireEtatDossier(session.agenceId, id);
+  if (!etat) notFound();
+  return <EcranDossier initial={etat} />;
 }

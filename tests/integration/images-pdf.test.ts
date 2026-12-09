@@ -14,7 +14,7 @@ describe("extrairePhotosPdf", () => {
     for (const p of r.photos) {
       const m = await sharp(p.data).metadata();
       expect(m.format).toBe("jpeg");
-      expect(Math.max(m.width!, m.height!)).toBeLessThanOrEqual(1600);
+      expect(Math.max(m.width!, m.height!)).toBeLessThanOrEqual(2048);
     }
   });
   it("edl-entree : 3 photos (logo ignoré)", async () => {
@@ -54,15 +54,15 @@ describe("extrairePhotosPdf", () => {
     await expect(extrairePhotosPdf(Buffer.from("%PDF-1.4 pas un vrai pdf"))).rejects.toThrow(/corrompu ou protégé/);
     expect(readdirSync(tmpdir()).filter((f) => f.startsWith("edl-img-")).length).toBe(avant);
   });
-  it("réduit à 1600 px max", async () => {
+  it("réduit à 2048 px max", async () => {
     // Génère un PDF avec une grande image.
     const { PDFDocument } = await import("pdf-lib");
-    const grand = await sharp({ create: { width: 2400, height: 1200, channels: 3, background: "#468" } }).jpeg().toBuffer();
+    const grand = await sharp({ create: { width: 3000, height: 1500, channels: 3, background: "#468" } }).jpeg().toBuffer();
     const doc = await PDFDocument.create();
     const page = doc.addPage();
     page.drawImage(await doc.embedJpg(grand), { x: 0, y: 0, width: 400, height: 200 });
     const r = await extrairePhotosPdf(Buffer.from(await doc.save()));
     const m = await sharp(r.photos[0].data).metadata();
-    expect([m.width, m.height]).toEqual([1600, 800]);
+    expect([m.width, m.height]).toEqual([2048, 1024]);
   });
 });

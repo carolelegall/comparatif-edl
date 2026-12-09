@@ -7,13 +7,22 @@ describe("versJpeg", () => {
     const out = await versJpeg(png);
     expect([...out.subarray(0, 3)]).toEqual([0xff, 0xd8, 0xff]);
   });
-  it("réduit à 1600 px max sans agrandir", async () => {
-    const grand = await sharp({ create: { width: 3200, height: 1600, channels: 3, background: "#369" } }).jpeg().toBuffer();
+  it("réduit à 2048 px max sans agrandir", async () => {
+    const grand = await sharp({ create: { width: 4096, height: 2048, channels: 3, background: "#369" } }).jpeg().toBuffer();
     const m = await sharp(await versJpeg(grand)).metadata();
-    expect([m.width, m.height]).toEqual([1600, 800]);
+    expect([m.width, m.height]).toEqual([2048, 1024]);
     const petit = await sharp({ create: { width: 300, height: 200, channels: 3, background: "#369" } }).png().toBuffer();
     const mp = await sharp(await versJpeg(petit)).metadata();
     expect([mp.width, mp.height]).toEqual([300, 200]);
+  });
+  it("ne ré-encode pas en dessous de 2048 px : 1800 px conservés, qualité 85", async () => {
+    const img = await sharp({ create: { width: 1800, height: 1200, channels: 3, background: "#369" } }).jpeg().toBuffer();
+    const m = await sharp(await versJpeg(img)).metadata();
+    expect([m.width, m.height]).toEqual([1800, 1200]);
+    const bruit = await sharp(Buffer.from(Array.from({ length: 600 * 400 * 3 }, (_, i) => (i * 7919) % 256)), { raw: { width: 600, height: 400, channels: 3 } }).png().toBuffer();
+    const q85 = (await versJpeg(bruit)).length;
+    const q80 = (await sharp(bruit).jpeg({ quality: 80 }).toBuffer()).length;
+    expect(q85).toBeGreaterThan(q80);
   });
   it("applique l'orientation EXIF", async () => {
     const tourne = await sharp({ create: { width: 400, height: 200, channels: 3, background: "#963" } }).jpeg().withMetadata({ orientation: 6 }).toBuffer();

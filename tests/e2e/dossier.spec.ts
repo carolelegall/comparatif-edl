@@ -1,0 +1,370 @@
+import path from "node:path";
+import sharp from "sharp";
+import { prisma } from "@/src/db";
+import { test, expect } from "./fixtures";
+import type { Page } from "@playwright/test";
+
+const ligne = (page: Page, element: string) => page.getByTestId("ligne").filter({ hasText: element });
+const groupe = (page: Page, piece: string) => page.getByTestId(`groupe-${piece}`);
+const recap = (page: Page, nom: string) => page.getByTestId(`recap-${nom}`);
+const euros = (montant: string) => new RegExp(`${montant.replace(" ", "\\s")}\\s€`);
+
+test.describe("Écran du dossier", () => {
+  test("ouverture : statut En cours, pièces, sous-totaux, récapitulatif, à vérifier", async ({ page, agence }) => {
+    const d = await agence.semerDetaille();
+    await page.goto(`/dossiers/${d.id}`);
+
+    await expect(page.getByRole("heading", { name: "12 rue des Lilas, 44000 Nantes" })).toBeVisible();
+    await expect(page.getByTestId("statut")).toHaveText("En cours"); // « à traiter » passe « en cours » à l'ouverture
+    await expect(page.getByRole("button", { name: /^Locataire/ })).toContainText("M. Durand");
+    await expect(page.getByTestId("duree")).toHaveText(/3 ans/);
+    await expect(page.getByText("2 photos écartées : trop petites")).toBeVisible();
+    await expect(page.getByTestId("champ-dateEntree").getByText("à vérifier")).toBeVisible();
+    await expect(page.getByTestId("champ-locataireNom").getByText("à vérifier")).toHaveCount(0);
+
+    await expect(groupe(page, "Salon").getByTestId("sous-total")).toHaveText(euros("27,00"));
+    await expect(groupe(page, "Cuisine").getByTestId("sous-total")).toHaveText(euros("90,00"));
+    await expect(ligne(page, "Murs")).toContainText("Bibliothèque");
+    await expect(ligne(page, "Plaque de cuisson")).toContainText("Estimé IA");
+    await expect(ligne(page, "Plaque de cuisson").getByTestId("a-verifier")).toBeVisible();
+    await expect(ligne(page, "Murs").getByTestId("a-verifier")).toHaveCount(0);
+
+    await expect(recap(page, "depot")).toHaveText(euros("800,00"));
+    await expect(recap(page, "brut")).toHaveText(euros("140,00"));
+    await expect(recap(page, "vetuste")).toHaveText(euros("23,00"));
+    await expect(recap(page, "net-imputations")).toHaveText(euros("117,00"));
+    await expect(recap(page, "autres")).toHaveText(euros("50,00"));
+    await expect(recap(page, "net-retenu")).toHaveText(euros("167,00"));
+    await expect(page.getByTestId("recap-resultat")).toContainText("Somme à restituer");
+    await expect(page.getByTestId("recap-resultat")).toContainText(euros("633,00"));
+
+    await page.reload();
+    await expect(page.getByTestId("statut")).toHaveText("En cours");
+    await page.goto("/");
+    await expect(page.getByRole("link", { name: /En cours/ })).toContainText("1");
+  });
+
+  test("un prix modifié met à jour le sous-total de la pièce et le récapitulatif, et persiste", async ({ page, agence }) => {
+    const d = await agence.semerDetaille();
+    await page.goto(`/dossiers/${d.id}`);
+    const murs = ligne(page, "Murs");
+
+    await murs.getByRole("button", { name: /^Prix unitaire TTC/ }).click();
+    const champ = murs.getByRole("textbox", { name: "Prix unitaire TTC" });
+    await champ.fill("20,00");
+    await champ.press("Enter");
+
+    await expect(murs.getByRole("button", { name: /^Prix unitaire TTC/ })).toContainText(euros("20,00"));
+    await expect(murs).toContainText("Modifié");
+    await expect(groupe(page, "Salon").getByTestId("sous-total")).toHaveText(euros("39,00"));
+    await expect(recap(page, "net-imputations")).toHaveText(euros("129,00"));
+    await expect(recap(page, "net-retenu")).toHaveText(euros("179,00"));
+    await expect(page.getByTestId("recap-resultat")).toContainText(euros("621,00"));
+
+    await page.reload(); // le serveur reste la source de vérité
+    await expect(groupe(page, "Salon").getByTestId("sous-total")).toHaveText(euros("39,00"));
+    await expect(ligne(page, "Murs")).toContainText("Modifié");
+  });
+
+  test("clavier : Entrée ouvre, Échap annule, Tab valide et passe à la cellule suivante", async ({ page, agence }) => {
+    const d = await agence.semerDetaille();
+    await page.goto(`/dossiers/${d.id}`);
+    const murs = ligne(page, "Murs");
+    const qte = murs.getByRole("button", { name: /^Quantité/ });
+
+    await qte.focus();
+    await page.keyboard.press("Enter");
+    const champ = murs.getByRole("textbox", { name: "Quantité" });
+    await expect(champ).toBeFocused();
+    await champ.fill("9");
+    await page.keyboard.press("Escape");
+    await expect(qte).toContainText("2");
+    await expect(qte).toBeFocused();
+
+    await qte.focus();
+    await page.keyboard.press("F2");
+    await murs.getByRole("textbox", { name: "Quantité" }).fill("3");
+    await page.keyboard.press("Tab");
+    await expect(qte).toContainText("3");
+    await expect(murs.getByRole("button", { name: /^Unité/ })).toBeFocused();
+    await expect(groupe(page, "Salon").getByTestId("sous-total")).toHaveText(euros("33,00")); // 3 × 10 € × 60 % + 15 €
+  });
+
+  test("saisie invalide : bordure rouge et message, valeur inchangée, rien n'est envoyé", async ({ page, agence }) => {
+    const d = await agence.semerDetaille();
+    const envois: string[] = [];
+    page.on("request", (r) => r.method() !== "GET" && r.url().includes("/api/") && envois.push(r.url()));
+    await page.goto(`/dossiers/${d.id}`);
+    const murs = ligne(page, "Murs");
+
+    await murs.getByRole("button", { name: /^Prix unitaire TTC/ }).click();
+    const champ = murs.getByRole("textbox", { name: "Prix unitaire TTC" });
+    await champ.fill("abc");
+    await champ.press("Enter");
+    await expect(murs.getByRole("alert")).toHaveText(/Montant invalide/);
+    await expect(champ).toHaveAttribute("aria-invalid", "true");
+    await expect(champ).toHaveClass(/border-destructive/);
+    expect(envois).toEqual([]);
+
+    await champ.press("Escape");
+    await expect(murs.getByRole("button", { name: /^Prix unitaire TTC/ })).toContainText(euros("10,00"));
+    await expect(groupe(page, "Salon").getByTestId("sous-total")).toHaveText(euros("27,00"));
+
+    // Pourcentage hors bornes
+    await murs.getByRole("button", { name: /^Vétusté/ }).click();
+    await murs.getByRole("textbox", { name: "Vétusté" }).fill("150");
+    await page.keyboard.press("Enter");
+    await expect(murs.getByRole("alert")).toBeVisible();
+    expect(envois).toEqual([]);
+  });
+
+  test("passer une ligne sur devis, saisir le montant, revenir au prix", async ({ page, agence }) => {
+    const d = await agence.semerDetaille();
+    await page.goto(`/dossiers/${d.id}`);
+    const robinet = ligne(page, "Robinet");
+
+    await robinet.getByRole("button", { name: "Actions de la ligne" }).click();
+    await page.getByRole("menuitem", { name: "Passer sur devis" }).click();
+    await expect(robinet).toContainText("Sur devis");
+    await expect(robinet).toContainText("montant manquant");
+    await expect(page.getByTestId("recap-incompletes")).toContainText("1 ligne incomplète");
+    await expect(recap(page, "net-imputations")).toHaveText(euros("77,00"));
+
+    await robinet.getByRole("button", { name: /^Montant du devis/ }).click();
+    await robinet.getByRole("textbox", { name: "Montant du devis" }).fill("450");
+    await page.keyboard.press("Enter");
+    await expect(robinet).not.toContainText("montant manquant");
+    await expect(robinet).toContainText(euros("450,00"));
+    await expect(page.getByTestId("recap-incompletes")).toHaveCount(0);
+    await expect(recap(page, "net-imputations")).toHaveText(euros("527,00"));
+
+    await robinet.getByRole("button", { name: "Actions de la ligne" }).click();
+    await page.getByRole("menuitem", { name: "Joindre le devis" }).click();
+    await page.getByLabel("Fichier du devis").setInputFiles({ name: "devis-plomberie.pdf", mimeType: "application/pdf", buffer: Buffer.from("%PDF-1.4\n% devis\n") });
+    const lien = robinet.getByRole("link", { name: /devis-plomberie\.pdf/ });
+    await expect(lien).toBeVisible();
+    await expect(lien).toHaveAttribute("href", /\/api\/fichiers\//);
+
+    await page.reload();
+    await expect(ligne(page, "Robinet").getByRole("link", { name: /devis-plomberie\.pdf/ })).toBeVisible();
+    await ligne(page, "Robinet").getByRole("button", { name: "Actions de la ligne" }).click();
+    await page.getByRole("menuitem", { name: "Revenir au prix" }).click();
+    await expect(ligne(page, "Robinet")).toContainText(euros("40,00"));
+    await expect(recap(page, "net-imputations")).toHaveText(euros("117,00"));
+  });
+
+  test("photos : agrandissement avec la photo d'entrée, import, choix parmi les EDL", async ({ page, agence }) => {
+    const d = await agence.semerDetaille();
+    await page.goto(`/dossiers/${d.id}`);
+
+    // Murs : une photo d'entrée et une de sortie, côte à côte dans la visionneuse.
+    await ligne(page, "Murs").getByRole("button", { name: /^Agrandir la photo/ }).first().click();
+    const visionneuse = page.getByRole("dialog", { name: /Photos/ });
+    await expect(visionneuse.getByRole("img")).toHaveCount(2);
+    await expect(visionneuse.getByText("À l'entrée")).toBeVisible();
+    await expect(visionneuse.getByText("À la sortie")).toBeVisible();
+    await page.keyboard.press("Escape");
+
+    // Import sur le parquet (aucune photo).
+    const parquet = ligne(page, "Parquet");
+    await expect(parquet.getByRole("img")).toHaveCount(0);
+    await parquet.getByRole("button", { name: "Changer / ajouter une photo" }).click();
+    const dialogue = page.getByRole("dialog", { name: "Changer / ajouter une photo" });
+    await dialogue.getByRole("tab", { name: "Importer" }).click();
+    const image = await sharp({ create: { width: 800, height: 600, channels: 3, background: "#d66" } }).png().toBuffer();
+    await dialogue.getByLabel("Choisir une photo").setInputFiles({ name: "parquet.png", mimeType: "image/png", buffer: image });
+    await expect(parquet.getByRole("img")).toHaveCount(1);
+    await expect(dialogue).toBeHidden();
+
+    // Refus d'un fichier qui n'est pas une image.
+    await parquet.getByRole("button", { name: "Changer / ajouter une photo" }).click();
+    await page.getByRole("tab", { name: "Importer" }).click();
+    await page.getByLabel("Choisir une photo").setInputFiles({ name: "x.png", mimeType: "image/png", buffer: Buffer.from("pas une image") });
+    await expect(page.getByRole("dialog").getByRole("alert")).toContainText(/JPEG ou PNG/);
+
+    // Choix parmi les photos du dossier (3 extraites + 1 importée).
+    await page.getByRole("tab", { name: "Choisir dans les EDL" }).click();
+    const choix = page.getByRole("dialog").getByRole("checkbox");
+    await expect(choix).toHaveCount(4);
+    await choix.first().check();
+    await page.getByRole("dialog").getByRole("button", { name: "Enregistrer" }).click();
+    await expect(parquet.getByRole("img")).toHaveCount(2);
+
+    await page.reload();
+    await expect(ligne(page, "Parquet").getByRole("img")).toHaveCount(2);
+  });
+
+  test("autre retenue : « Loyer impayé 300 € » augmente le net retenu", async ({ page, agence }) => {
+    const d = await agence.semerDetaille();
+    await page.goto(`/dossiers/${d.id}`);
+    await expect(recap(page, "net-retenu")).toHaveText(euros("167,00"));
+
+    const zone = page.getByTestId("autres-retenues");
+    await zone.getByLabel("Libellé").fill("Loyer impayé");
+    await zone.getByLabel("Montant").fill("abc");
+    await zone.getByRole("button", { name: "Ajouter" }).click();
+    await expect(zone.getByRole("alert")).toContainText(/Montant invalide/);
+    await zone.getByLabel("Montant").fill("300");
+    await zone.getByRole("button", { name: "Ajouter" }).click();
+
+    await expect(zone.getByText("Loyer impayé")).toBeVisible();
+    await expect(recap(page, "autres")).toHaveText(euros("350,00"));
+    await expect(recap(page, "net-retenu")).toHaveText(euros("467,00"));
+    await page.reload();
+    await expect(recap(page, "net-retenu")).toHaveText(euros("467,00"));
+
+    await zone.getByRole("button", { name: /Supprimer .*Loyer impayé/ }).click();
+    await expect(zone.getByText("Loyer impayé")).toHaveCount(0);
+    await expect(recap(page, "net-retenu")).toHaveText(euros("167,00"));
+  });
+
+  test("total dû par le locataire quand le net dépasse le dépôt", async ({ page, agence }) => {
+    const d = await agence.semerDetaille();
+    await page.goto(`/dossiers/${d.id}`);
+    const zone = page.getByTestId("autres-retenues");
+    await zone.getByLabel("Libellé").fill("Loyers impayés");
+    await zone.getByLabel("Montant").fill("1 000,00 €");
+    await zone.getByRole("button", { name: "Ajouter" }).click();
+    await expect(page.getByTestId("recap-resultat")).toContainText("Total dû par le locataire");
+    await expect(page.getByTestId("recap-resultat")).toContainText(euros("367,00"));
+  });
+
+  test("valider le dossier : statut Validé, édition toujours possible, repasser en cours", async ({ page, agence }) => {
+    const d = await agence.semerDetaille();
+    await page.goto(`/dossiers/${d.id}`);
+    await page.getByRole("button", { name: "Valider le dossier" }).click();
+    await expect(page.getByTestId("statut")).toHaveText("Validé");
+    await expect(page.getByRole("button", { name: "Repasser en cours" })).toBeVisible();
+
+    await ligne(page, "Murs").getByRole("button", { name: /^Quantité/ }).click();
+    await ligne(page, "Murs").getByRole("textbox", { name: "Quantité" }).fill("4");
+    await page.keyboard.press("Enter");
+    await expect(ligne(page, "Murs").getByRole("button", { name: /^Quantité/ })).toContainText("4");
+    await expect(page.getByTestId("statut")).toHaveText("Validé");
+
+    await page.reload();
+    await expect(page.getByTestId("statut")).toHaveText("Validé");
+    await page.getByRole("button", { name: "Repasser en cours" }).click();
+    await expect(page.getByTestId("statut")).toHaveText("En cours");
+  });
+
+  test("en-tête : changer la date d'entrée recalcule la vétusté (sauf lignes modifiées à la main)", async ({ page, agence }) => {
+    const d = await agence.semerDetaille();
+    await prisma.ligne.update({ where: { id: d.lignes.Parquet }, data: { pctModifie: true } });
+    await page.goto(`/dossiers/${d.id}`);
+    await expect(ligne(page, "Murs").getByRole("button", { name: /^Vétusté/ })).toContainText("40 %"); // 60 % à charge du locataire
+
+    await page.getByRole("button", { name: /^Date d'entrée/ }).click();
+    await page.getByLabel("Date d'entrée", { exact: true }).fill("2018-01-01");
+    await page.keyboard.press("Enter");
+    await expect(page.getByTestId("duree")).toHaveText(/5 ans/);
+    await expect(ligne(page, "Murs").getByRole("button", { name: /^Vétusté/ })).toContainText("60 %");
+    await expect(ligne(page, "Parquet").getByRole("button", { name: /^Vétusté/ })).toContainText("50 %");
+    await expect(page.getByTestId("champ-dateEntree").getByText("à vérifier")).toHaveCount(0);
+
+    // Dates inversées : alerte, vétusté conservée.
+    await page.getByRole("button", { name: /^Date de sortie/ }).click();
+    await page.getByLabel("Date de sortie", { exact: true }).fill("2017-01-01");
+    await page.keyboard.press("Enter");
+    await expect(page.getByRole("alert").filter({ hasText: "antérieure" })).toBeVisible();
+    await expect(ligne(page, "Murs").getByRole("button", { name: /^Vétusté/ })).toContainText("60 %");
+
+    await page.reload();
+    await expect(page.getByRole("alert").filter({ hasText: "antérieure" })).toBeVisible();
+  });
+
+  test("ajouter une ligne et une pièce, supprimer une ligne, replier une pièce", async ({ page, agence }) => {
+    const d = await agence.semerDetaille();
+    await page.goto(`/dossiers/${d.id}`);
+
+    await groupe(page, "Salon").getByRole("button", { name: "+ Ajouter une ligne" }).click();
+    await expect(page.getByTestId("ligne")).toHaveCount(5);
+    await page.getByRole("button", { name: "+ Ajouter une pièce" }).click();
+    await page.getByLabel("Nom de la pièce").fill("Chambre 1");
+    await page.getByRole("button", { name: "Créer la pièce" }).click();
+    await expect(groupe(page, "Chambre 1")).toBeVisible();
+    await expect(page.getByTestId("ligne")).toHaveCount(6);
+    await page.reload();
+    await expect(page.getByTestId("ligne")).toHaveCount(6);
+
+    await ligne(page, "Robinet").getByRole("button", { name: "Actions de la ligne" }).click();
+    await page.getByRole("menuitem", { name: "Supprimer" }).click();
+    await expect(ligne(page, "Robinet")).toHaveCount(0);
+    await expect(groupe(page, "Cuisine").getByTestId("sous-total")).toHaveText(euros("50,00"));
+
+    await groupe(page, "Salon").getByRole("button", { name: /^Replier/ }).click();
+    await expect(ligne(page, "Murs")).toHaveCount(0);
+    await expect(groupe(page, "Salon").getByTestId("sous-total")).toHaveText(euros("27,00"));
+    await groupe(page, "Salon").getByRole("button", { name: /^Déplier/ }).click();
+    await expect(ligne(page, "Murs")).toBeVisible();
+  });
+
+  test("erreur serveur : message, valeur rétablie", async ({ page, agence }) => {
+    const d = await agence.semerDetaille();
+    await page.goto(`/dossiers/${d.id}`);
+    await page.route("**/api/lignes/*", (r) => (r.request().method() === "PATCH" ? r.fulfill({ status: 500, json: { erreur: "Panne" } }) : r.continue()));
+    const murs = ligne(page, "Murs");
+    await murs.getByRole("button", { name: /^Prix unitaire TTC/ }).click();
+    await murs.getByRole("textbox", { name: "Prix unitaire TTC" }).fill("99");
+    await page.keyboard.press("Enter");
+    await expect(page.getByText("L'enregistrement a échoué")).toBeVisible();
+    await expect(murs.getByRole("button", { name: /^Prix unitaire TTC/ })).toContainText(euros("10,00"));
+    await expect(groupe(page, "Salon").getByTestId("sous-total")).toHaveText(euros("27,00"));
+  });
+
+  test("suppression du dossier : confirmation « SUPPRIMER », retour à l'accueil, compteurs à jour", async ({ page, agence }) => {
+    const d = await agence.semerDetaille();
+    await agence.semer({ adresseLogement: "Autre bien", locataireNom: "Mme Autre", statut: "VALIDE" });
+    await page.goto(`/dossiers/${d.id}`);
+    await page.getByRole("button", { name: "Supprimer le dossier" }).click();
+    const dialogue = page.getByRole("dialog", { name: "Supprimer ce dossier ?" });
+    const confirmer = dialogue.getByRole("button", { name: "Supprimer définitivement" });
+    await expect(confirmer).toBeDisabled();
+    await dialogue.getByLabel(/Saisissez SUPPRIMER/).fill("supprimer");
+    await expect(confirmer).toBeDisabled();
+    await dialogue.getByLabel(/Saisissez SUPPRIMER/).fill("SUPPRIMER");
+    await confirmer.click();
+
+    await expect(page).toHaveURL(/\/$/);
+    await expect(page.getByRole("link", { name: /En cours/ })).toContainText("0");
+    await expect(page.getByRole("link", { name: /Validés/ })).toContainText("1");
+    expect(await prisma.dossier.count({ where: { id: d.id } })).toBe(0);
+  });
+
+  test("analyse non terminée : écran de progression à la place du tableau", async ({ page, agence }) => {
+    const enCours = await agence.semer({ adresseLogement: "1 rue A", locataireNom: "A", analyse: "EN_COURS", analyseDebutLe: new Date() });
+    await page.goto(`/dossiers/${enCours.id}`);
+    await expect(page.getByRole("heading", { name: "Analyse en cours…" })).toBeVisible();
+    await expect(page.getByTestId("ligne")).toHaveCount(0);
+
+    const attente = await agence.semer({ adresseLogement: "2 rue B", locataireNom: "B", analyse: "EN_ATTENTE" });
+    await page.goto(`/dossiers/${attente.id}`);
+    await expect(page.getByText("En attente…")).toBeVisible();
+
+    const echec = await agence.semer({ adresseLogement: "3 rue C", locataireNom: "C", analyse: "ECHEC" });
+    await page.goto(`/dossiers/${echec.id}`);
+    await expect(page.getByRole("button", { name: "Relancer" })).toBeVisible();
+  });
+
+  test("isolation : le dossier d'une autre agence répond 404", async ({ page, agence }) => {
+    const autre = await prisma.agence.create({ data: { nom: "Autre", email: `autre-${Date.now()}@example.test`, motDePasseHash: "x" } });
+    const dossier = await prisma.dossier.create({ data: { agenceId: autre.id, analyse: "TERMINEE" } });
+    expect(agence.id).not.toBe(autre.id);
+    const rep = await page.goto(`/dossiers/${dossier.id}`);
+    expect(rep?.status()).toBe(404);
+    await prisma.agence.delete({ where: { id: autre.id } });
+  });
+
+  // Capture pour la revue visuelle : CAPTURE_DOSSIER=/chemin/dossier.png npm run test:e2e -- tests/e2e/dossier.spec.ts -g capture
+  test("capture de l'écran (revue visuelle)", async ({ page, agence }) => {
+    test.skip(!process.env.CAPTURE_DOSSIER, "variable CAPTURE_DOSSIER absente");
+    const d = await agence.semerDetaille();
+    await prisma.ligne.update({ where: { id: d.lignes.Robinet }, data: { surDevis: true, montantDevisCentimes: 45000, origine: "SUR_DEVIS" } });
+    await prisma.autreRetenue.create({ data: { dossierId: d.id, libelle: "Provision de 20 % en attente de régularisation des charges", montantCentimes: 12000 } });
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(`/dossiers/${d.id}`);
+    await expect(page.getByTestId("ligne")).toHaveCount(4);
+    await page.waitForLoadState("networkidle");
+    await page.screenshot({ path: path.resolve(process.env.CAPTURE_DOSSIER!), fullPage: true });
+  });
+});

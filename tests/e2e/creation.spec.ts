@@ -27,9 +27,9 @@ test.describe("Création d'un dossier", () => {
     await expect(lancer).toBeEnabled();
     await lancer.click();
 
-    await expect(page.getByText("Lecture de l'entrée")).toBeVisible();
+    await expect(page.getByText("Lecture de la sortie")).toBeVisible(); // écran de progression
     await page.waitForURL(/\/dossiers\/(?!nouveau)[^/]+$/, { timeout: 60_000 });
-    await expect(page.getByTestId("nb-lignes")).toHaveText(/^[1-9]\d* lignes$/);
+    await expect(page.getByTestId("ligne").first()).toBeVisible();
 
     const id = page.url().split("/").pop()!;
     const d = await prisma.dossier.findUniqueOrThrow({ where: { id }, include: { documents: true } });
@@ -117,7 +117,7 @@ test.describe("Création d'un dossier", () => {
       .poll(async () => (await (await page.request.get(`/api/dossiers/${d.id}/etat`)).json()).etat, { timeout: 60_000 })
       .toBe("TERMINEE");
     await page.goto(`/dossiers/${d.id}`);
-    await expect(page.getByTestId("nb-lignes")).toHaveText(/^[1-9]\d* lignes$/);
+    await expect(page.getByTestId("ligne").first()).toBeVisible();
   });
 
   test("écran de progression en échec : message, Relancer, reprise puis ouverture du dossier", async ({ page, agence }) => {
@@ -139,7 +139,7 @@ test.describe("Création d'un dossier", () => {
     await expect(page.getByText("Le document n'a pas pu être lu.")).toBeVisible();
     await page.getByRole("button", { name: "Relancer" }).click();
     await page.waitForURL(/\/dossiers\/(?!nouveau)[^/]+$/, { timeout: 60_000 });
-    await expect(page.getByTestId("nb-lignes")).toHaveText(/^[1-9]\d* lignes$/);
+    await expect(page.getByTestId("ligne").first()).toBeVisible();
   });
 
   test("API : validations du dépôt (zone vide, dépôt invalide, trop de fichiers ; la limite de 200 Mo est couverte en test unitaire)", async ({ page, agence }) => {

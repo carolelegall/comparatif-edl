@@ -1,0 +1,169 @@
+import type { Etat, Prisma } from "@prisma/client";
+import { prisma } from "@/src/db";
+import { dureeOccupationAnnees } from "@/src/domain/duree";
+import { pctLocataire } from "@/src/domain/vetuste";
+import { ajouterLigne, majLigne, NonTrouve, type DonneesLigne } from "./depot";
+import type { DossierVue, LigneVue } from "./vue";
+import { dossierVue, inclureLigne, ligneVue, lireLigneVue } from "./vue-serveur";
+
+const arrondi2 = (x: number) => Math.round(x * 100) / 100;
+
+export type ModificationLigne = {
+  element?: string;
+  travaux?: string;
+  domaine?: string;
+  unite?: string;
+  etatEntree?: Etat;
+  etatSortie?: Etat;
+  /** Prix unitaire TTC en centimes. */
+  prix?: number | null;
+  quantite?: number;
+  /** Part locataire en %. */
+  pct?: number;
+  surDevis?: boolean;
+  montantDevis?: number | null;
+  aVerifier?: boolean;
+};
+
+/** Applique les règles métier d'une modification de ligne (origine du prix, vétusté) puis renvoie la ligne à jour. */
+export async function modifierLigne(agenceId: string, ligneId: string, m: ModificationLigne): Promise<LigneVue> {
+  const l = await prisma.ligne.findFirst({
+    where: { id: ligneId, dossier: { agenceId } },
+    include: { categorie: true, poste: true, dossier: { select: { dateEntree: true, dateSortie: true } } },
+  });
+  if (!l) throw new NonTrouve("Ligne introuvable");
+
+  const data: DonneesLigne = {};
+  if (m.element !== undefined) data.element = m.element;
+  if (m.travaux !== undefined) data.travaux = m.travaux;
+  if (m.domaine !== undefined) data.domaine = m.domaine;
+  if (m.unite !== undefined) data.unite = m.unite;
+  if (m.etatSortie !== undefined) data.etatSortie = m.etatSortie;
+  if (m.etatEntree !== undefined) data.etatEntree = m.etatEntree;
+  if (m.aVerifier !== undefined) data.aVerifier = m.aVerifier;
+  if (m.montantDevis !== undefined) data.montantDevisCentimes = m.montantDevis;
+
+  const surDevis = m.surDevis ?? l.surDevis;
+  if (m.prix !== undefined) {
+    data.prixUnitaireCentimes = m.prix;
+    if (!surDevis) data.origine = "MODIFIE";
+  }
+  if (m.quantite !== undefined) {
+    data.quantite = m.quantite;
+    if (!surDevis) data.origine = "MODIFIE";
+  }
+  if (m.surDevis !== undefined && m.surDevis !== l.surDevis) {
+    data.surDevis = m.surDevis;
+    if (m.surDevis) {
+      data.origine = "SUR_DEVIS";
+    } else {
+      // Retour au prix : le prix de la bibliothèque est repris s'il n'y en a plus.
+      let prix = data.prixUnitaireCentimes ?? l.prixUnitaireCentimes;
+      if (prix === null && l.poste && !l.poste.surDevisParDefaut) prix = l.poste.prixCentimes;
+      data.prixUnitaireCentimes = prix;
+      data.origine = l.poste && prix === l.poste.prixCentimes ? "BIBLIOTHEQUE" : "MODIFIE";
+    }
+  }
+
+  if (m.pct !== undefined) {
+    data.pctLocataire = arrondi2(m.pct);
+    data.pctModifie = true;
+  } else if (m.etatEntree !== undefined && !l.pctModifie) {
+    const { annees } = dureeOccupationAnnees(l.dossier.dateEntree, l.dossier.dateSortie);
+    const pct = pctLocataire(l.categorie, m.etatEntree, annees);
+    if (pct !== null) data.pctLocataire = pct;
+  }
+
+  await majLigne(agenceId, ligneId, data);
+  const vue = await lireLigneVue(agenceId, ligneId);
+  if (!vue) throw new NonTrouve("Ligne introuvable");
+  return vue;
+}
+
+/** Ajoute une ligne vierge à la fin d'une pièce (la pièce est créée si elle n'existe pas). */
+export async function ajouterLigneVierge(agenceId: string, dossierId: string, piece: string): Promise<LigneVue> {
+  const dossier = await prisma.dossier.findFirst({
+    where: { id: dossierId, agenceId },
+    select: { dateEntree: true, dateSortie: true, lignes: { select: { piece: true, ordrePiece: true, ordre: true } } },
+  });
+  if (!dossier) throw new NonTrouve("Dossier introuvable");
+  const dansPiece = dossier.lignes.filter((x) => x.piece === piece);
+  const ordrePiece = dansPiece[0]?.ordrePiece ?? Math.max(-1, ...dossier.lignes.map((x) => x.ordrePiece)) + 1;
+  const ordre = Math.max(-1, ...dansPiece.map((x) => x.ordre)) + 1;
+  const categorie = await prisma.categorieVetuste.findUnique({ where: { code: "DEFAUT" } });
+  if (!categorie) throw new Error("Catégorie de vétusté par défaut introuvable");
+  const { annees } = dureeOccupationAnnees(dossier.dateEntree, dossier.dateSortie);
+  const creee = await ajouterLigne(agenceId, dossierId, {
+    piece, ordrePiece, ordre, element: "Nouvel élément", etatEntree: "BE", etatSortie: "ME",
+    travaux: "À préciser", domaine: "Divers", categorieId: categorie.id, quantite: 1, unite: "u", origine: "MODIFIE",
+    pctLocataire: pctLocataire(categorie, "BE", annees),
+  });
+  const vue = await lireLigneVue(agenceId, creee.id);
+  if (!vue) throw new NonTrouve("Ligne introuvable");
+  return vue;
+}
+
+export type ModificationEntete = {
+  adresseLogement?: string | null;
+  locataireNom?: string | null;
+  nouvelleAdresse?: string | null;
+  dateEntree?: Date | null;
+  dateSortie?: Date | null;
+  depot?: number | null;
+};
+
+const CHAMP_A_VERIFIER: Record<keyof ModificationEntete, string> = {
+  adresseLogement: "adresseLogement", locataireNom: "locataireNom", nouvelleAdresse: "nouvelleAdresse",
+  dateEntree: "dateEntree", dateSortie: "dateSortie", depot: "depotCentimes",
+};
+
+/**
+ * Modifie l'en-tête. Un champ corrigé n'est plus « à vérifier ». Si une date change, la part locataire des
+ * lignes non modifiées à la main est recalculée (même transaction) ; si la durée est invalide, elle est conservée.
+ */
+export async function modifierEntete(
+  agenceId: string,
+  id: string,
+  m: ModificationEntete,
+): Promise<{ dossier: DossierVue; lignes: LigneVue[] }> {
+  const modifiees = await prisma.$transaction(async (tx) => {
+    const d = await tx.dossier.findFirst({ where: { id, agenceId } });
+    if (!d) throw new NonTrouve("Dossier introuvable");
+    const data: Prisma.DossierUpdateInput = {};
+    if (m.adresseLogement !== undefined) data.adresseLogement = m.adresseLogement;
+    if (m.locataireNom !== undefined) data.locataireNom = m.locataireNom;
+    if (m.nouvelleAdresse !== undefined) data.nouvelleAdresse = m.nouvelleAdresse;
+    if (m.dateEntree !== undefined) data.dateEntree = m.dateEntree;
+    if (m.dateSortie !== undefined) data.dateSortie = m.dateSortie;
+    if (m.depot !== undefined) data.depotCentimes = m.depot;
+    const corriges = (Object.keys(m) as (keyof ModificationEntete)[]).map((k) => CHAMP_A_VERIFIER[k]);
+    const anciens = Array.isArray(d.champsAVerifier) ? (d.champsAVerifier as string[]) : [];
+    data.champsAVerifier = anciens.filter((c) => !corriges.includes(c));
+    await tx.dossier.update({ where: { id }, data });
+
+    const ids: string[] = [];
+    if (m.dateEntree !== undefined || m.dateSortie !== undefined) {
+      const { annees, erreur } = dureeOccupationAnnees(
+        m.dateEntree !== undefined ? m.dateEntree : d.dateEntree,
+        m.dateSortie !== undefined ? m.dateSortie : d.dateSortie,
+      );
+      if (!erreur) {
+        const lignes = await tx.ligne.findMany({ where: { dossierId: id, pctModifie: false }, include: { categorie: true } });
+        for (const l of lignes) {
+          const pct = pctLocataire(l.categorie, l.etatEntree, annees);
+          if (pct !== null && pct !== l.pctLocataire) {
+            await tx.ligne.update({ where: { id: l.id }, data: { pctLocataire: pct } });
+            ids.push(l.id);
+          }
+        }
+      }
+    }
+    return ids;
+  });
+
+  const d = await prisma.dossier.findFirstOrThrow({ where: { id, agenceId } });
+  const lignes = modifiees.length
+    ? await prisma.ligne.findMany({ where: { id: { in: modifiees } }, include: inclureLigne })
+    : [];
+  return { dossier: dossierVue(d), lignes: lignes.map(ligneVue) };
+}

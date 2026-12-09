@@ -1,0 +1,24 @@
+import type { LigneVue } from "@/src/dossiers/vue";
+
+export const formaterPct = (n: number) => `${n.toLocaleString("fr-FR", { maximumFractionDigits: 2 })} %`;
+
+export function formaterDuree(annees: number): string {
+  return `${annees.toLocaleString("fr-FR", { maximumFractionDigits: 2 })} ${annees < 2 ? "an" : "ans"}`;
+}
+
+/** Montant envoyé à l'API (« 12.50 » : accepté par le même analyseur que les saisies françaises). */
+export const centimesVersTexte = (centimes: number) => (centimes / 100).toFixed(2);
+/** Montant tel qu'on le propose à la saisie : « 12,50 ». */
+export const centimesVersSaisie = (centimes: number) => centimesVersTexte(centimes).replace(".", ",");
+export const nombreVersSaisie = (n: number) => String(n).replace(".", ",");
+
+/** Pourquoi une ligne est « à vérifier » (la base ne garde pas la cause : on la déduit de la ligne). */
+export function raisonsAVerifier(l: LigneVue): string[] {
+  const r: string[] = [];
+  if (l.etatEntree === "NC") r.push("L'état d'entrée n'a pas été constaté : la vétusté est calculée comme pour un bon état.");
+  if (l.origine === "ESTIME_IA") r.push("Prix estimé par l'IA : ce poste n'est pas dans la bibliothèque.");
+  if (!l.surDevis && l.prixUnitaireCentimes === null) r.push("Prix à renseigner.");
+  if (l.categorieCode === "DEFAUT") r.push("Catégorie de vétusté par défaut (durée de vie de 10 ans).");
+  if (r.length === 0) r.push("Lecture incertaine de l'état des lieux : contrôlez cette ligne.");
+  return r;
+}

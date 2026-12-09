@@ -1,3 +1,4 @@
+import sharp from "sharp";
 import { prisma } from "@/src/db";
 import { FichierIntrouvable, stockage } from "@/src/stockage/stockage";
 
@@ -8,7 +9,7 @@ const nonTrouve = () => new Response(JSON.stringify({ erreur: "Fichier introuvab
  * à l'extraction comme à l'import), d'où le Content-Type fixe. Seul un fichier absent donne 404.
  */
 // Uniquement si le dossier appartient à l'agence.
-export async function servirFichier(agenceId: string, id: string): Promise<Response> {
+export async function servirFichier(agenceId: string, id: string, options: { miniature?: boolean } = {}): Promise<Response> {
   const entetes: Record<string, string> = {
     "Cache-Control": "private, max-age=3600",
     "X-Content-Type-Options": "nosniff",
@@ -32,6 +33,10 @@ export async function servirFichier(agenceId: string, id: string): Promise<Respo
     if (e instanceof FichierIntrouvable) return nonTrouve();
     console.error("Lecture du stockage impossible", e);
     throw e;
+  }
+  if (options.miniature && entetes["Content-Type"] === "image/jpeg") {
+    // Aperçu léger pour les vignettes et les grilles (la photo d'origine reste inchangée en stockage).
+    data = await sharp(data).rotate().resize({ width: 360, height: 360, fit: "inside", withoutEnlargement: true }).jpeg({ quality: 75 }).toBuffer();
   }
   return new Response(new Uint8Array(data), { status: 200, headers: entetes });
 }

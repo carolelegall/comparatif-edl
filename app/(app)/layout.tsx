@@ -8,9 +8,9 @@ export default async function LayoutApp({ children }: { children: React.ReactNod
   const session = await sessionCourante();
   if (!session) redirect("/connexion");
   return (
-    <div className="min-h-screen">
+    <div className="group/app min-h-screen">
       <Entete agenceNom={session.agenceNom} />
-      <main className="mx-auto w-full max-w-5xl px-6 py-10">{children}</main>
+      <main className="mx-auto w-full max-w-5xl px-6 py-10 group-has-[[data-pleine-largeur]]/app:max-w-[88rem]">{children}</main>
     </div>
   );
 }
