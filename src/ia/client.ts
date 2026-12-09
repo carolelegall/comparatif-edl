@@ -7,6 +7,7 @@ import { fileURLToPath } from "node:url";
 import type { z } from "zod";
 import { Comparaison, EdlExtrait, type EntreeComparaison } from "./schemas";
 import { ajusterTaille } from "./taille";
+import { TIMEOUT_APPEL_IA_MS } from "@/src/taches/limites";
 import { SYSTEM_COMPARAISON, SYSTEM_EXTRACTION, instructionComparaison, instructionExtraction } from "./prompts";
 
 export type Role = "ENTREE" | "SORTIE";
@@ -19,9 +20,12 @@ export type EntreeExtraction = {
   role: Role;
 };
 
+/** `signal` : annulation de l'appel (tâche expirée ou budget d'analyse épuisé). */
+export type OptionsAppel = { signal?: AbortSignal };
+
 export interface ClientIA {
-  extraireEdl(e: EntreeExtraction): Promise<EdlExtrait>;
-  comparer(e: EntreeComparaison): Promise<Comparaison>;
+  extraireEdl(e: EntreeExtraction, options?: OptionsAppel): Promise<EdlExtrait>;
+  comparer(e: EntreeComparaison, options?: OptionsAppel): Promise<Comparaison>;
   /** Refs des photos retirées (volume) lors du dernier appel à `extraireEdl`, si le client le sait. */
   refsRetireesDernierAppel?(): string[];
 }
@@ -59,8 +63,8 @@ function fixtureComparaison(): Comparaison {
 export class FauxClientIA implements ClientIA {
   constructor(
     private options: {
-      extraireEdl?: (e: EntreeExtraction) => Promise<EdlExtrait>;
-      comparer?: (e: EntreeComparaison) => Promise<Comparaison>;
+      extraireEdl?: (e: EntreeExtraction, options?: OptionsAppel) => Promise<EdlExtrait>;
+      comparer?: (e: EntreeComparaison, options?: OptionsAppel) => Promise<Comparaison>;
       erreur?: Error;
       refsRetirees?: string[];
     } = {},
@@ -70,16 +74,18 @@ export class FauxClientIA implements ClientIA {
     return this.options.refsRetirees ?? [];
   }
 
-  async comparer(e: EntreeComparaison): Promise<Comparaison> {
+  async comparer(e: EntreeComparaison, options: OptionsAppel = {}): Promise<Comparaison> {
+    options.signal?.throwIfAborted();
     if (this.options.erreur) throw this.options.erreur;
-    if (this.options.comparer) return this.options.comparer(e);
+    if (this.options.comparer) return this.options.comparer(e, options);
     return fixtureComparaison();
   }
 
-  async extraireEdl(e: EntreeExtraction): Promise<EdlExtrait> {
+  async extraireEdl(e: EntreeExtraction, options: OptionsAppel = {}): Promise<EdlExtrait> {
     verifierEntree(e);
+    options.signal?.throwIfAborted();
     if (this.options.erreur) throw this.options.erreur;
-    if (this.options.extraireEdl) return this.options.extraireEdl(e);
+    if (this.options.extraireEdl) return this.options.extraireEdl(e, options);
     return fixture(e.role);
   }
 }
@@ -102,7 +108,7 @@ export class ClientClaude implements ClientIA {
     return this.dernieresRefsRetirees;
   }
 
-  async extraireEdl(e: EntreeExtraction): Promise<EdlExtrait> {
+  async extraireEdl(e: EntreeExtraction, options: OptionsAppel = {}): Promise<EdlExtrait> {
     verifierEntree(e);
     const doc = e.pdf ?? e.image!.data;
     const ajuste = await ajusterTaille(doc.length, !e.pdf, e.photos);
@@ -120,11 +126,11 @@ export class ClientClaude implements ClientIA {
       contenu.push({ type: "image", source: { type: "base64", media_type: "image/jpeg", data: p.jpeg.toString("base64") } });
     }
     contenu.push({ type: "text", text: instructionExtraction(e.role) });
-    return this.appelerStructure(EdlExtrait, SYSTEM_EXTRACTION, contenu);
+    return this.appelerStructure(EdlExtrait, SYSTEM_EXTRACTION, contenu, options.signal);
   }
 
-  async comparer(e: EntreeComparaison): Promise<Comparaison> {
-    return this.appelerStructure(Comparaison, SYSTEM_COMPARAISON, [{ type: "text", text: instructionComparaison(e) }]);
+  async comparer(e: EntreeComparaison, options: OptionsAppel = {}): Promise<Comparaison> {
+    return this.appelerStructure(Comparaison, SYSTEM_COMPARAISON, [{ type: "text", text: instructionComparaison(e) }], options.signal);
   }
 
   /** Appel en sortie structurée : requête en streaming, correspondance des erreurs, validation du schéma. */
@@ -132,11 +138,13 @@ export class ClientClaude implements ClientIA {
     schema: S,
     system: string,
     content: Anthropic.Beta.BetaContentBlockParam[],
+    signal?: AbortSignal,
   ): Promise<z.infer<S>> {
     let message;
     try {
       // Streaming obligatoire pour max_tokens élevé (le SDK refuse sinon la requête non diffusée).
-      const flux = this.sdk.beta.messages.stream({
+      const flux = this.sdk.beta.messages.stream(
+        {
         model: envOuDefaut("IA_MODELE", "claude-opus-5-5"),
         max_tokens: 32000,
         system,
@@ -144,7 +152,10 @@ export class ClientClaude implements ClientIA {
         fallbacks: "default",
         output_config: { format: zodOutputFormat(schema), effort: effort() },
         messages: [{ role: "user", content }],
-      });
+        },
+        // Délai par appel ; `maxRetries` du SDK (2 par défaut) reste dans le budget global de l'analyse.
+        { timeout: TIMEOUT_APPEL_IA_MS, signal },
+      );
       message = await flux.finalMessage();
     } catch (err) {
       // Le flux interprète lui-même la sortie structurée : un JSON/schéma invalide arrive en AnthropicError simple.

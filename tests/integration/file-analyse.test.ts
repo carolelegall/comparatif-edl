@@ -1,3 +1,4 @@
+import { EXPIRATION_TACHE_S } from "@/src/taches/limites";
 import { prisma } from "@/src/db";
 import { arreterFile, planifierAnalyse } from "@/src/taches/file";
 
@@ -15,7 +16,7 @@ describe("planifierAnalyse", () => {
     );
     expect(lignes).toHaveLength(1);
     expect(lignes[0].retry_limit).toBe(1);
-    expect(lignes[0].expire_seconds).toBe(600);
+    expect(lignes[0].expire_seconds).toBe(EXPIRATION_TACHE_S);
   });
 
   it("une seule tâche en attente par dossier", async () => {

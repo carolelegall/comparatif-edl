@@ -1,9 +1,11 @@
 import { randomUUID } from "node:crypto";
-import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import sharp from "sharp";
 import { prisma } from "@/src/db";
+import { DELAI_ANALYSE_PERIMEE_MS } from "@/src/domain/statuts";
+import { supprimerDossierComplet } from "@/src/dossiers/pieces-jointes";
 import { ErreurIA, FauxClientIA } from "@/src/ia/client";
 import type { EdlExtrait } from "@/src/ia/schemas";
 import { analyserDossier } from "@/src/taches/analyser-dossier";
@@ -168,6 +170,7 @@ describe("analyserDossier", () => {
     await analyserDossier(dossier.id, new FauxClientIA({ erreur: new ErreurIA("TECHNIQUE", "x") }));
     expect((await prisma.dossier.findUniqueOrThrow({ where: { id: dossier.id } })).erreurAnalyse).toBe(msg);
     const spy = vi.spyOn(console, "error").mockImplementation(() => {});
+    await prisma.dossier.update({ where: { id: dossier.id }, data: { analyse: "EN_ATTENTE" } }); // relance
     await analyserDossier(dossier.id, new FauxClientIA({ erreur: new Error("boom") }));
     expect(spy).toHaveBeenCalled();
     spy.mockRestore();
@@ -184,9 +187,13 @@ describe("analyserDossier", () => {
 
   it("relance après échec puis après succès : pas de doublons, anciens fichiers supprimés", async () => {
     const { dossier } = await dossierPret();
+    const relancer = () => prisma.dossier.update({ where: { id: dossier.id }, data: { analyse: "EN_ATTENTE", analyseDemandeeLe: new Date() } });
     await analyserDossier(dossier.id, new FauxClientIA({ erreur: new ErreurIA("ILLISIBLE", "x") }));
+    expect((await prisma.dossier.findUniqueOrThrow({ where: { id: dossier.id } })).analyse).toBe("ECHEC");
+    await relancer(); // ce que fait la route « relancer »
     await analyserDossier(dossier.id, new FauxClientIA());
     const anciennes = await prisma.photo.findMany({ where: { dossierId: dossier.id } });
+    await relancer();
     await analyserDossier(dossier.id, new FauxClientIA());
     const d = await prisma.dossier.findUniqueOrThrow({ where: { id: dossier.id }, include: { lignes: true, photos: true } });
     expect(d.analyse).toBe("TERMINEE");
@@ -195,6 +202,92 @@ describe("analyserDossier", () => {
     expect(d.photos).toHaveLength(9);
     for (const p of anciennes) expect(existsSync(path.join(racine, p.cle))).toBe(false);
     for (const p of d.photos) expect(existsSync(path.join(racine, p.cle))).toBe(true);
+  });
+
+  it("réclamation : un dossier TERMINEE n'est jamais ré-analysé (ni IA, ni lignes, ni statut touchés)", async () => {
+    const { dossier } = await dossierPret();
+    await analyserDossier(dossier.id, new FauxClientIA());
+    const ligne = await prisma.ligne.findFirstOrThrow({ where: { dossierId: dossier.id } });
+    await prisma.ligne.update({ where: { id: ligne.id }, data: { travaux: "modifié par l'agence" } });
+    await prisma.dossier.update({ where: { id: dossier.id }, data: { statut: "EN_COURS" } });
+    const avant = await prisma.dossier.findUniqueOrThrow({ where: { id: dossier.id }, include: { lignes: { orderBy: { id: "asc" } } } });
+    const appels: string[] = [];
+    const ia = new FauxClientIA({
+      extraireEdl: async () => { appels.push("extraire"); throw new Error("ne doit pas être appelé"); },
+      comparer: async () => { appels.push("comparer"); throw new Error("ne doit pas être appelé"); },
+    });
+
+    // Tentative tardive de la file (tâche expirée puis relancée) : sans effet, sans demande de nouvelle tentative.
+    expect(await analyserDossier(dossier.id, ia, { derniereTentative: false })).toEqual({ reessayer: false });
+
+    const apres = await prisma.dossier.findUniqueOrThrow({ where: { id: dossier.id }, include: { lignes: { orderBy: { id: "asc" } } } });
+    expect(appels).toEqual([]);
+    expect(apres.analyse).toBe("TERMINEE");
+    expect(apres.statut).toBe("EN_COURS");
+    expect(apres.analyseDebutLe).toEqual(avant.analyseDebutLe);
+    expect(apres.lignes).toEqual(avant.lignes);
+    expect(apres.lignes.find((l) => l.id === ligne.id)?.travaux).toBe("modifié par l'agence");
+  });
+
+  it("réclamation : ECHEC n'est pas repris sans relance ; EN_COURS récent non plus, EN_COURS périmé oui", async () => {
+    const { dossier } = await dossierPret();
+    const ia = new FauxClientIA({ extraireEdl: async () => { throw new Error("ne doit pas être appelé"); } });
+    await prisma.dossier.update({ where: { id: dossier.id }, data: { analyse: "ECHEC", erreurAnalyse: "x" } });
+    expect(await analyserDossier(dossier.id, ia)).toEqual({ reessayer: false });
+    expect((await prisma.dossier.findUniqueOrThrow({ where: { id: dossier.id } })).analyse).toBe("ECHEC");
+
+    await prisma.dossier.update({ where: { id: dossier.id }, data: { analyse: "EN_COURS", analyseDebutLe: new Date(Date.now() - 60_000) } });
+    expect(await analyserDossier(dossier.id, ia)).toEqual({ reessayer: false });
+    expect((await prisma.dossier.findUniqueOrThrow({ where: { id: dossier.id } })).analyse).toBe("EN_COURS");
+
+    await prisma.dossier.update({ where: { id: dossier.id }, data: { analyseDebutLe: new Date(Date.now() - DELAI_ANALYSE_PERIMEE_MS - 1000) } });
+    await analyserDossier(dossier.id, new FauxClientIA());
+    expect((await prisma.dossier.findUniqueOrThrow({ where: { id: dossier.id } })).analyse).toBe("TERMINEE");
+  });
+
+  it("dossier supprimé pendant l'analyse : pas d'erreur, pas de relance, aucun fichier orphelin", async () => {
+    const { agence, dossier } = await dossierPret();
+    const ia = new FauxClientIA({
+      comparer: async () => {
+        await supprimerDossierComplet(agence.id, dossier.id); // l'agence supprime pendant la comparaison
+        return JSON.parse(readFileSync(path.join(import.meta.dirname, "../fixtures/ia/comparaison.json"), "utf8"));
+      },
+    });
+    const dossiersFichiers = () => {
+      const dir = path.join(racine, agence.id, dossier.id);
+      return existsSync(dir) ? readdirSync(dir) : [];
+    };
+    expect(await analyserDossier(dossier.id, ia, { derniereTentative: false })).toEqual({ reessayer: false });
+    expect(await prisma.dossier.findUnique({ where: { id: dossier.id } })).toBeNull();
+    expect(await prisma.ligne.count({ where: { dossierId: dossier.id } })).toBe(0);
+    expect(await prisma.photo.count({ where: { dossierId: dossier.id } })).toBe(0);
+    expect(dossiersFichiers()).toEqual([]);
+  });
+
+  it("signal annulé : l'appel IA est interrompu, la tâche repasse en attente (non définitive) ou échoue (dernière tentative)", async () => {
+    const lancer = async (derniereTentative: boolean) => {
+      const { dossier } = await dossierPret();
+      const ctrl = new AbortController();
+      let signalVu: AbortSignal | undefined;
+      const ia = new FauxClientIA({
+        extraireEdl: (_e, o) =>
+          new Promise((_ok, ko) => {
+            signalVu = o?.signal;
+            o?.signal?.addEventListener("abort", () => ko(new ErreurIA("TECHNIQUE", "annulé")));
+            setTimeout(() => ctrl.abort(), 20); // la file expire la tâche
+          }),
+      });
+      const r = await analyserDossier(dossier.id, ia, { derniereTentative, signal: ctrl.signal });
+      const d = await prisma.dossier.findUniqueOrThrow({ where: { id: dossier.id } });
+      return { r, d, signalVu };
+    };
+    const premiere = await lancer(false);
+    expect(premiere.signalVu).toBeDefined();
+    expect(premiere.signalVu?.aborted).toBe(true);
+    expect(premiere.r.reessayer).toBe(true);
+    expect(premiere.d.analyse).toBe("EN_ATTENTE");
+    const derniere = await lancer(true);
+    expect(derniere.d.analyse).toBe("ECHEC");
   });
 
   it("documents inversés : avertissement, durée non calculée", async () => {
@@ -315,9 +408,9 @@ describe("analyserDossier", () => {
     expect(d.lignes).toHaveLength(0);
   });
 
-  it("analyse bloquée EN_COURS depuis 20 min : reprise et terminée", async () => {
+  it("analyse bloquée EN_COURS depuis 40 min : reprise et terminée", async () => {
     const { dossier } = await dossierPret();
-    await prisma.dossier.update({ where: { id: dossier.id }, data: { analyse: "EN_COURS", analyseDebutLe: new Date(Date.now() - 20 * 60_000) } });
+    await prisma.dossier.update({ where: { id: dossier.id }, data: { analyse: "EN_COURS", analyseDebutLe: new Date(Date.now() - 40 * 60_000) } });
     await analyserDossier(dossier.id, new FauxClientIA());
     const d = await prisma.dossier.findUniqueOrThrow({ where: { id: dossier.id }, include: { lignes: true } });
     expect(d.analyse).toBe("TERMINEE");

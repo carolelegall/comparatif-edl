@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 
 export const POST = avecSession(async (session, _req: Request, ctx: { params: Promise<{ id: string }> }) => {
   const { id } = await ctx.params;
-  // Atomique : seule une analyse en échec (ou interrompue depuis plus de 15 min) peut être relancée.
+  // Atomique : seule une analyse en échec (ou interrompue depuis plus de DELAI_ANALYSE_PERIMEE_MS, voir src/taches/limites.ts) peut être relancée.
   const peremption = new Date(Date.now() - DELAI_ANALYSE_PERIMEE_MS);
   const { count } = await prisma.dossier.updateMany({
     where: {

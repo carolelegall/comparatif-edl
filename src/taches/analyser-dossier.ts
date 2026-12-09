@@ -4,6 +4,7 @@ import { prisma } from "@/src/db";
 import { construireLignes } from "@/src/dossiers/construire-lignes";
 import { dureeOccupationAnnees } from "@/src/domain/duree";
 import { DELAI_ANALYSE_PERIMEE_MS } from "@/src/domain/statuts";
+import { BUDGET_ANALYSE_MS } from "./limites";
 import { extrairePhotosPdf, versJpeg } from "@/src/fichiers/images-pdf";
 import { ErreurIA, type ClientIA, type Role } from "@/src/ia/client";
 import type { EdlExtrait } from "@/src/ia/schemas";
@@ -70,6 +71,7 @@ async function lireRole(
   dossierId: string,
   ia: ClientIA,
   ecrites: string[],
+  signal: AbortSignal,
 ): Promise<LectureRole> {
   const prefixe = role === "ENTREE" ? "E" : "S";
   const edls: EdlExtrait[] = [];
@@ -79,6 +81,7 @@ async function lireRole(
   let n = 0;
 
   for (const doc of docs) {
+    signal.throwIfAborted();
     const data = await stockage().lire(doc.cle);
     const estPdf = doc.mime === "application/pdf";
     let extraites: { page: number; data: Buffer }[];
@@ -114,7 +117,7 @@ async function lireRole(
         pdf: estPdf ? data : null,
         image: estPdf ? null : { data, mime: doc.mime === "image/png" ? "image/png" : "image/jpeg" },
         photos: pourIA,
-      }),
+      }, { signal }),
     );
     refsRetirees += ia.refsRetireesDernierAppel?.().length ?? 0;
   }
@@ -140,28 +143,32 @@ function messageUtilisateur(err: unknown): string {
 export async function analyserDossier(
   dossierId: string,
   ia: ClientIA,
-  { derniereTentative = true }: { derniereTentative?: boolean } = {},
+  { derniereTentative = true, signal: signalTache }: { derniereTentative?: boolean; signal?: AbortSignal } = {},
 ): Promise<{ reessayer: boolean }> {
   const debut = new Date();
+  // Interrompue par la file (tâche expirée ou arrêt du travailleur) ou par le budget global de l'analyse.
+  const budget = AbortSignal.timeout(BUDGET_ANALYSE_MS);
+  const signal = signalTache ? AbortSignal.any([signalTache, budget]) : budget;
   const ecrites: string[] = []; // fichiers écrits par cette exécution (nettoyés en cas d'échec)
   let reclame = false;
   try {
-    // Réclamation : une seule exécution à la fois ; une analyse EN_COURS de plus de 15 min est reprise.
+    // Réclamation : une seule exécution à la fois, et seulement d'une analyse demandée (EN_ATTENTE : création, relance,
+    // nouvelle tentative) ou d'une analyse EN_COURS périmée / sans date de début (exécution disparue).
+    // Jamais TERMINEE (une tentative tardive effacerait le travail de l'agence) ni ECHEC (il faut passer par « Relancer »).
     const { count } = await prisma.dossier.updateMany({
       where: {
         id: dossierId,
         OR: [
-          { analyse: { not: "EN_COURS" } },
-          { analyseDebutLe: null },
-          { analyseDebutLe: { lt: new Date(debut.getTime() - DELAI_ANALYSE_PERIMEE_MS) } },
+          { analyse: "EN_ATTENTE" },
+          { analyse: "EN_COURS", analyseDebutLe: null },
+          { analyse: "EN_COURS", analyseDebutLe: { lt: new Date(debut.getTime() - DELAI_ANALYSE_PERIMEE_MS) } },
         ],
       },
       data: { analyse: "EN_COURS", erreurAnalyse: null, analyseDebutLe: debut, analyseEtape: null, analyseDemandeeLe: null },
     });
     if (count === 0) {
-      const existe = await prisma.dossier.findUnique({ where: { id: dossierId }, select: { id: true } });
-      if (!existe) throw new Error(`Dossier introuvable : ${dossierId}`);
-      return { reessayer: false }; // une autre exécution est en cours
+      // Dossier supprimé, déjà analysé ou analyse déjà en cours ailleurs : rien à faire, rien à réessayer.
+      return { reessayer: false };
     }
     reclame = true;
 
@@ -177,7 +184,7 @@ export async function analyserDossier(
     const etape = async (e: EtapeAnalyse) => {
       await prisma.dossier.updateMany({ where: { id: dossierId, analyseDebutLe: debut, analyse: "EN_COURS" }, data: { analyseEtape: e } });
     };
-    const lire = (role: Role) => lireRole(role, docsDe(role), dossier.agenceId, dossierId, ia, ecrites);
+    const lire = (role: Role) => lireRole(role, docsDe(role), dossier.agenceId, dossierId, ia, ecrites, signal);
     // Un client qui garde un état par appel (refs retirées) ne tolère pas deux lectures simultanées.
     await etape("LECTURE_ENTREE");
     let entree: LectureRole;
@@ -221,12 +228,13 @@ export async function analyserDossier(
 
     const [postes, categories] = await Promise.all([prisma.poste.findMany(), prisma.categorieVetuste.findMany()]);
     await etape("COMPARAISON");
+    signal.throwIfAborted();
     const comparaison = await ia.comparer({
       entree: entree.edl,
       sortie: sortie.edl,
       postes: postes.map((p) => ({ code: p.code, libelle: p.libelle, unite: p.unite, domaine: p.domaine })),
       categories: categories.map((c) => ({ code: c.code, libelle: c.libelle })),
-    });
+    }, { signal });
     const { lignes, horsTableau } = construireLignes(comparaison, { postes, categories, dureeAnnees: duree.annees });
 
     const depotEuros = entree.edl.depotGarantieEuros ?? sortie.edl.depotGarantieEuros;
@@ -279,6 +287,10 @@ export async function analyserDossier(
   } catch (err) {
     for (const cle of ecrites) await stockage().supprimer(cle).catch(() => {});
     if (err instanceof AnalyseReprise) return { reessayer: false };
+    // Dossier supprimé pendant l'analyse : plus personne à informer, et rien à réessayer.
+    if (reclame && !(await prisma.dossier.findUnique({ where: { id: dossierId }, select: { id: true } }).catch(() => ({ id: dossierId })))) {
+      return { reessayer: false };
+    }
     const message = messageUtilisateur(err);
     const reessayer = !(err instanceof ErreurAnalyse) && !(err instanceof ErreurIA && err.code !== "TECHNIQUE");
     if (reclame) {

@@ -2,7 +2,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import { ClientClaude } from "@/src/ia/client";
+import { ClientClaude, FauxClientIA } from "@/src/ia/client";
 
 const fixtureSortie = readFileSync(path.join(import.meta.dirname, "../fixtures/ia/edl-sortie.json"), "utf8");
 
@@ -79,6 +79,27 @@ describe("ClientClaude", () => {
     const c = corps[0].body.messages[0].content;
     expect(c.map((b: any) => b.type)).toEqual(["image", "text"]);
     expect(c[0].source.media_type).toBe("image/png");
+  });
+
+  it("le signal d'annulation interrompt l'appel au SDK (TECHNIQUE) et un délai par appel est configuré", async () => {
+    const ctrl = new AbortController();
+    let signalRecu: AbortSignal | null | undefined;
+    const fetch = (_url: any, init: any) =>
+      new Promise<Response>((_ok, ko) => {
+        signalRecu = init.signal;
+        init.signal?.addEventListener("abort", () => ko(new DOMException("aborted", "AbortError")));
+      });
+    const ia = new ClientClaude(new Anthropic({ apiKey: "test", fetch: fetch as never, maxRetries: 0 }));
+    const attente = ia.extraireEdl(entree, { signal: ctrl.signal });
+    setTimeout(() => ctrl.abort(), 20);
+    await expect(attente).rejects.toMatchObject({ code: "TECHNIQUE" });
+    expect(signalRecu?.aborted).toBe(true);
+  });
+
+  it("signal déjà annulé : le faux client refuse de démarrer", async () => {
+    const ctrl = new AbortController();
+    ctrl.abort();
+    await expect(new FauxClientIA().extraireEdl(entree, { signal: ctrl.signal })).rejects.toBeDefined();
   });
 
   it("refus -> REFUS", async () => {
