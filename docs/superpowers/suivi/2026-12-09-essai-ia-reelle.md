@@ -89,3 +89,14 @@ Constats :
 
 - **Détartrage au forfait** selon le nombre total d'éléments entartrés dans le logement : 1 à 2 éléments, 20 € ; 3 éléments et plus, 40 €. Deux postes de bibliothèque (`DETARTRAGE_FORFAIT_1_A_2_ELEMENTS`, `DETARTRAGE_FORFAIT_3_ELEMENTS_ET_PLUS`). L'IA compte les éléments par pièce ; le code fait le total et choisit le forfait. Un seul élément : 20 € aussi (confirmé). Le poste « Détartrage WC » de la grille n'est plus proposé par les règles : tout le tartre passe par le forfait.
 - **Temps de ménage de référence**, au quart d'heure et **par élément concerné** (fenêtre, porte, mur, placard…), quel que soit le nombre de salissures sur cet élément : adhésifs 0,25 h (4 crochets adhésifs sur une fenêtre = la fenêtre à nettoyer = 0,25 h) ; traces 0,25 h à 0,5 h selon leur importance ; taches 0,25 h.
+
+## Vérification des nouvelles règles sur le 2e dossier (comparaison seule, 9 décembre, soir)
+
+Coût : 24 169 jetons en entrée et 15 614 en sortie, soit 0,41 $ (≈ 0,36 €) ; 2 min 49.
+
+- Une ligne par nature de travail : refixations (main-d'œuvre), ménage et détartrage sont bien séparés.
+- **Ménage** : une ligne, 6,25 h, soit 343,75 €, avec le détail par pièce et par élément.
+- **Détartrage** : 4 éléments, forfait de 40 €.
+- **Porte de garage** : indemnité de 50 €. **Débarras du garage** : sur devis. **Clé sécurisée** : 60 €.
+- 33 lignes, dont 8 sur devis. Total net : 863,88 € avec 4 forfaits de déplacement ; 698,88 € si l'agence ne garde que la ligne commune.
+- Points soumis à l'administratrice : les refixations sont chiffrées en main-d'œuvre (0,25 à 0,5 h à 55 €/h) sans vétusté ; 24 € d'ampoules déclenchent un forfait électricité de 55 € ; la clé de garage et les clés des chambres, relevées au 1er passage, n'apparaissent plus (lecture incertaine du nombre de clés sur l'entrée manuscrite).
