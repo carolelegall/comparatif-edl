@@ -156,7 +156,14 @@ export class ClientClaude implements ClientIA {
         // Délai par appel ; `maxRetries` du SDK (2 par défaut) reste dans le budget global de l'analyse.
         { timeout: TIMEOUT_APPEL_IA_MS, signal },
       );
+      const debut = Date.now();
       message = await flux.finalMessage();
+      // Suivi de la consommation (durée, jetons) dans les journaux du travailleur ; aucun contenu de document.
+      const u = message.usage;
+      console.info(
+        `[ia] ${schema === (EdlExtrait as unknown) ? "extraction" : "comparaison"} modele=${message.model} duree_ms=${Date.now() - debut} ` +
+          `jetons_entree=${u.input_tokens} jetons_sortie=${u.output_tokens} cache_lecture=${u.cache_read_input_tokens ?? 0} cache_ecriture=${u.cache_creation_input_tokens ?? 0}`,
+      );
     } catch (err) {
       // Le flux interprète lui-même la sortie structurée : un JSON/schéma invalide arrive en AnthropicError simple.
       if (err instanceof Anthropic.AnthropicError && !(err instanceof Anthropic.APIError) && /structured output/i.test(err.message)) {
