@@ -39,3 +39,9 @@ Tarifs : 4 $ / million de jetons en entrée, 20 $ / million en sortie. Aucun cac
 4. **Durée annoncée** : « 5 à 15 minutes selon la taille des documents ».
 
 Vérification : seule la comparaison a été relancée sur les deux lectures de l'essai (2 appels, environ 1,30 $ au total). Résultat : 54 lignes, dont 6 « repris par le propriétaire » à 0 € et 2 « sur devis ». Total net : environ 4 096 € (contre 11 526 €). Il reste les prix trop élevés, à commencer par les 12 arbustes à 2 160 €, en attente de la bibliothèque corrigée.
+
+## Règles de prix données par l'administratrice (9 décembre)
+
+- **Extérieurs : sur devis.** Nouveau poste `EXTERIEURS` (jardin, arbustes, haies, arbres, tonte, feuilles, allées, terrasse), sur devis par défaut. L'IA doit l'utiliser pour tout constat d'entretien extérieur au lieu d'estimer un prix.
+- **Ménage : 55 €/h.** Les 6 postes de nettoyage passent à l'heure (unité « h », 55 €). L'IA estime le nombre d'heures, par demi-heure. L'agence peut toujours passer une ligne sur devis (menu de la ligne, « Passer sur devis », déjà disponible).
+- **Seed** : un poste encore « à valider » en base prend désormais le prix du fichier `postes.json` au re-seed. Un prix déjà validé (aValider = false) n'est jamais écrasé. C'est ce qui permettra d'intégrer le tableur de prix de l'administratrice.

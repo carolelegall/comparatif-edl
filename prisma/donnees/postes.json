@@ -471,63 +471,63 @@
   },
   {
     "code": "NETTOYAGE_PIECE",
-    "libelle": "Nettoyage d'une pièce (par pièce)",
+    "libelle": "Nettoyage d'une pièce (à l'heure)",
     "domaine": "Nettoyage",
-    "unite": "u",
-    "prixCentimes": 6000,
+    "unite": "h",
+    "prixCentimes": 5500,
     "surDevisParDefaut": false,
     "categorie": "SANS",
-    "aValider": true
+    "aValider": false
   },
   {
     "code": "NETTOYAGE_CUISINE",
-    "libelle": "Nettoyage de la cuisine (dégraissage)",
+    "libelle": "Nettoyage de la cuisine, dégraissage (à l'heure)",
     "domaine": "Nettoyage",
-    "unite": "u",
-    "prixCentimes": 9000,
+    "unite": "h",
+    "prixCentimes": 5500,
     "surDevisParDefaut": false,
     "categorie": "SANS",
-    "aValider": true
+    "aValider": false
   },
   {
     "code": "NETTOYAGE_SDB",
-    "libelle": "Nettoyage de la salle de bains / WC",
+    "libelle": "Nettoyage de la salle de bains / WC (à l'heure)",
     "domaine": "Nettoyage",
-    "unite": "u",
-    "prixCentimes": 7000,
+    "unite": "h",
+    "prixCentimes": 5500,
     "surDevisParDefaut": false,
     "categorie": "SANS",
-    "aValider": true
+    "aValider": false
   },
   {
     "code": "NETTOYAGE_VITRES",
-    "libelle": "Nettoyage des vitres",
+    "libelle": "Nettoyage des vitres (à l'heure)",
     "domaine": "Nettoyage",
-    "unite": "u",
-    "prixCentimes": 5000,
+    "unite": "h",
+    "prixCentimes": 5500,
     "surDevisParDefaut": false,
     "categorie": "SANS",
-    "aValider": true
+    "aValider": false
   },
   {
     "code": "NETTOYAGE_FOUR",
-    "libelle": "Nettoyage du four ou des plaques de cuisson",
+    "libelle": "Nettoyage du four ou des plaques de cuisson (à l'heure)",
     "domaine": "Nettoyage",
-    "unite": "u",
-    "prixCentimes": 4500,
+    "unite": "h",
+    "prixCentimes": 5500,
     "surDevisParDefaut": false,
     "categorie": "SANS",
-    "aValider": true
+    "aValider": false
   },
   {
     "code": "NETTOYAGE_LOGEMENT",
-    "libelle": "Nettoyage complet du logement",
+    "libelle": "Nettoyage complet du logement (à l'heure)",
     "domaine": "Nettoyage",
-    "unite": "u",
-    "prixCentimes": 25000,
+    "unite": "h",
+    "prixCentimes": 5500,
     "surDevisParDefaut": false,
     "categorie": "SANS",
-    "aValider": true
+    "aValider": false
   },
   {
     "code": "DEBARRAS",
@@ -678,5 +678,15 @@
     "surDevisParDefaut": true,
     "categorie": "DEFAUT",
     "aValider": true
+  },
+  {
+    "code": "EXTERIEURS",
+    "libelle": "Entretien des extérieurs : jardin, taille d'arbustes et de haies, élagage, tonte, feuilles, allées, terrasse",
+    "domaine": "Extérieurs",
+    "unite": "u",
+    "prixCentimes": 0,
+    "surDevisParDefaut": true,
+    "categorie": "SANS",
+    "aValider": false
   }
 ]

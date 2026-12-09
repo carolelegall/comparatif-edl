@@ -18,10 +18,13 @@ async function main() {
     const categorieId = ids.get(p.categorie);
     if (!categorieId) throw new Error(`Catégorie inconnue : ${p.categorie} (poste ${p.code})`);
     const { categorie: _categorie, ...champs } = p; void _categorie;
-    // Les prix déjà contrôlés par l'administratrice ne sont pas écrasés au re-seed.
+    // Les prix déjà contrôlés par l'administratrice (aValider = false en base) ne sont pas écrasés au re-seed ;
+    // un poste encore « à valider » prend le prix du fichier (et son statut de validation).
+    const existant = await prisma.poste.findUnique({ where: { code: p.code }, select: { aValider: true } });
+    const prix = existant?.aValider ? { prixCentimes: p.prixCentimes, aValider: p.aValider } : {};
     await prisma.poste.upsert({
       where: { code: p.code },
-      update: { libelle: p.libelle, domaine: p.domaine, unite: p.unite, surDevisParDefaut: p.surDevisParDefaut, categorieId },
+      update: { libelle: p.libelle, domaine: p.domaine, unite: p.unite, surDevisParDefaut: p.surDevisParDefaut, categorieId, ...prix },
       create: { ...champs, categorieId },
     });
   }
