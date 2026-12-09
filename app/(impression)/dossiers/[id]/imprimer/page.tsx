@@ -1,8 +1,9 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { cache } from "react";
 import { sessionCourante } from "@/src/auth/session";
 import { lireDonneesImpression } from "@/src/export/donnees-impression";
 import { consommerJetonImpression } from "@/src/export/jeton-impression";
-import { nomFichierPdf } from "@/src/export/nom-fichier";
 import { formaterDate } from "@/src/ui/dates";
 import { DeclencheurImpression } from "@/src/ui/declencheur-impression";
 import { DocumentImputations } from "@/src/ui/document-imputations";
@@ -15,28 +16,34 @@ type Props = {
 };
 
 /**
- * Page d'impression d'un dossier. Accès : session d'une agence propriétaire du dossier, ou jeton interne à usage
- * unique (génération du PDF par le navigateur sans tête). Sinon 404, sans rien révéler de l'existence du dossier.
+ * Accès : session d'une agence propriétaire du dossier, ou jeton interne à usage unique (génération du PDF par le
+ * navigateur sans tête). Un jeton présent est le seul sésame accepté : invalide, il ne retombe pas sur la session.
+ * `cache` : metadata et page partagent un seul calcul par requête (le jeton ne peut être consommé qu'une fois).
  */
-export default async function PageImpression({ params, searchParams }: Props) {
-  const { id } = await params;
-  const { jeton, imprimer } = await searchParams;
-
+const charger = cache(async (id: string, jeton: string | string[] | undefined) => {
   let agenceId: string | null = null;
   if (jeton !== undefined) {
-    // Un jeton présent est le seul sésame accepté : invalide, il ne retombe pas sur la session.
     if (typeof jeton === "string") agenceId = (await consommerJetonImpression(jeton, id))?.agenceId ?? null;
   } else {
     agenceId = (await sessionCourante())?.agenceId ?? null;
   }
-  if (!agenceId) notFound();
+  return agenceId ? lireDonneesImpression(agenceId, id) : null;
+});
 
-  const donnees = await lireDonneesImpression(agenceId, id);
+/** Titre du document : proposé comme nom de fichier par « Enregistrer au format PDF » et repris dans les métadonnées du PDF. */
+export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
+  const donnees = await charger((await params).id, (await searchParams).jeton);
+  return { title: `Imputations – ${donnees?.etat.dossier.adresseLogement ?? "dossier"}` };
+}
+
+/** Page d'impression d'un dossier ; 404 sans session ni jeton valable, sans rien révéler de l'existence du dossier. */
+export default async function PageImpression({ params, searchParams }: Props) {
+  const { imprimer, jeton } = await searchParams;
+  const donnees = await charger((await params).id, jeton);
   if (!donnees) notFound();
 
   return (
     <>
-      <title>{nomFichierPdf(donnees.etat.dossier.adresseLogement).replace(/\.pdf$/, "")}</title>
       <DeclencheurImpression automatique={imprimer === "1"} />
       <div className="feuille">
         <DocumentImputations agenceNom={donnees.agenceNom} etat={donnees.etat} images={donnees.images} editeLe={formaterDate(new Date())} />

@@ -6,6 +6,7 @@ import sharp from "sharp";
 import { prisma } from "@/src/db";
 import { creerJetonImpression } from "@/src/export/jeton-impression";
 import { genererPdf } from "@/src/export/pdf";
+import { urlPhotoImpression } from "@/src/export/photo-impression";
 import { NonTrouve } from "@/src/dossiers/depot";
 import { StockageLocal } from "@/src/stockage/stockage";
 import { test, expect } from "./fixtures";
@@ -14,6 +15,19 @@ import { test, expect } from "./fixtures";
  * Ces tests tournent côté Playwright (et non vitest) car `genererPdf` charge la page d'impression dans Chromium :
  * il faut un serveur Next réel, celui du harnais e2e (voir playwright.config.ts : APP_URL_INTERNE).
  */
+
+function infosPdf(pdf: Buffer): string {
+  const dir = mkdtempSync(path.join(tmpdir(), "edl-pdf-"));
+  const f = path.join(dir, "d.pdf");
+  writeFileSync(f, pdf);
+  return execFileSync("pdfinfo", [f], { encoding: "utf8" });
+}
+function nombreImages(pdf: Buffer): number {
+  const dir = mkdtempSync(path.join(tmpdir(), "edl-pdf-"));
+  const f = path.join(dir, "d.pdf");
+  writeFileSync(f, pdf);
+  return execFileSync("pdfimages", ["-list", f], { encoding: "utf8" }).split("\n").slice(2).filter((l) => /\simage\s/.test(l)).length;
+}
 
 /** Texte du PDF (pdftotext), espaces insécables normalisés. */
 function texteDuPdf(pdf: Buffer): string {
@@ -35,6 +49,13 @@ test.describe("Impression et PDF", () => {
     expect(texte).toContain("12 rue des Lilas, 44000 Nantes");
     expect(texte).toContain("Document établi sur la base des états des lieux fournis ; montants proposés, vérifiés et validés par l'agence.");
     expect(texte).toMatch(/Page 1 \/ \d/);
+    // A4 portrait, titre du document = adresse du logement.
+    const infos = infosPdf(pdf);
+    expect(infos).toMatch(/Page size:\s+59[45]\.\d+ x 84[12]\.\d+ pts \(A4\)/);
+    expect(infos).toMatch(/Title:\s+Imputations – 12 rue des Lilas, 44000 Nantes/);
+    expect(nombreImages(pdf)).toBe(2); // les deux photos de la ligne « Murs »
+    expect(texte).toContain("Entrée : BE");
+    expect(texte).toContain("Sortie : ME");
   });
 
   test("genererPdf : dossier d'une autre agence -> NonTrouve", async ({ agence }) => {
@@ -70,6 +91,25 @@ test.describe("Impression et PDF", () => {
       } finally {
         await prisma.agence.delete({ where: { id: autre.id } });
       }
+    } finally {
+      await anonyme.dispose();
+    }
+  });
+
+  test("route des photos : adresse signée valide seulement ; altérée, expirée, autre photo -> 404", async ({ agence, playwright, baseURL }) => {
+    const d = await agence.semerDetaille();
+    const photo = await prisma.photo.findFirstOrThrow({ where: { dossierId: d.id } });
+    const autre = await prisma.photo.findFirstOrThrow({ where: { dossierId: d.id, id: { not: photo.id } } });
+    const anonyme = await playwright.request.newContext({ baseURL: baseURL! });
+    try {
+      const url = urlPhotoImpression(d.id, photo.id);
+      const ok = await anonyme.get(url);
+      expect(ok.status()).toBe(200);
+      expect(ok.headers()["content-type"]).toBe("image/jpeg");
+      expect((await anonyme.get(`/dossiers/${d.id}/imprimer/photo/${photo.id}`)).status()).toBe(404);
+      expect((await anonyme.get(url.replace(photo.id, autre.id))).status()).toBe(404);
+      expect((await anonyme.get(url.replace(/sig=./, "sig=0"))).status()).toBe(404);
+      expect((await anonyme.get(urlPhotoImpression(d.id, photo.id, Date.now() - 10 * 60_000))).status()).toBe(404);
     } finally {
       await anonyme.dispose();
     }
@@ -140,11 +180,18 @@ test.describe("Impression et PDF", () => {
     await prisma.lignePhoto.create({ data: { ligneId: ligne.id, photoId: photo.id } });
     // Une photo dont le fichier est absent ne doit pas faire échouer le document.
     const fantome = await prisma.photo.create({ data: { dossierId: d.id, documentId: doc.id, cle: `agences/${agence.id}/dossiers/${d.id}/absente.jpg`, source: "EXTRAITE", page: 5 } });
-    await prisma.lignePhoto.create({ data: { ligneId: ligne.id, photoId: fantome.id } });
+    const volet = await prisma.ligne.findFirstOrThrow({ where: { dossierId: d.id, element: "Volet" } });
+    await prisma.lignePhoto.create({ data: { ligneId: volet.id, photoId: fantome.id } });
     await prisma.dossier.update({ where: { id: d.id }, data: { depotCentimes: 30000 } }); // net retenu 652 € > dépôt : somme due
+    // Une photo dont le fichier est corrompu non plus.
+    const cleCorrompue = `agences/${agence.id}/dossiers/${d.id}/corrompue.jpg`;
+    await stock.ecrire(cleCorrompue, Buffer.from("ceci n'est pas une image"));
+    const corrompue = await prisma.photo.create({ data: { dossierId: d.id, documentId: doc.id, cle: cleCorrompue, source: "EXTRAITE", page: 6 } });
+    await prisma.lignePhoto.create({ data: { ligneId: volet.id, photoId: corrompue.id } });
     await prisma.autreRetenue.create({ data: { dossierId: d.id, libelle: "Remplacement des clés", montantCentimes: 3500 } });
 
     const pdf = await genererPdf(agence.id, d.id);
+    expect(nombreImages(pdf)).toBe(3); // 2 (Murs) + 1 (Porte) ; la photo au fichier absent et la photo corrompue sont retirées
     const texte = texteDuPdf(pdf);
     for (const attendu of ["Chambre", "Porte de placard", "450,00 €", "Sur devis", "montant manquant", "Autres retenues", "Ménage", "Remplacement des clés", "1 ligne incomplète", "Total dû par le locataire 352,00 €"]) {
       expect(texte, attendu).toContain(attendu);

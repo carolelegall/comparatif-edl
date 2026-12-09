@@ -1,11 +1,13 @@
 import { defineConfig, devices } from "@playwright/test";
 
 const PORT = 3100;
+const APP_SECRET = "secret-de-test-e2e-0123456789abcdef0123456789";
 const DATABASE_URL = "postgresql://edl:edl@localhost:5432/edl_e2e";
 
 // Les workers de test (fixtures, seed) et le serveur partagent la même base e2e.
 process.env.DATABASE_URL = DATABASE_URL;
 // genererPdf (appelé depuis les tests) rappelle le serveur e2e.
+process.env.APP_SECRET = APP_SECRET; // les tests signent des adresses de photos comme le serveur
 process.env.APP_URL_INTERNE = `http://127.0.0.1:${PORT}`;
 
 /**
@@ -35,7 +37,7 @@ export default defineConfig({
     env: {
       DATABASE_URL,
       IA_FAUSSE: "1",
-      APP_SECRET: "secret-de-test-e2e-0123456789abcdef0123456789",
+      APP_SECRET,
       STOCKAGE: "local",
       STOCKAGE_DIR: "./.donnees-e2e",
       APP_URL_INTERNE: `http://127.0.0.1:${PORT}`, // le PDF est généré par un Chromium qui rappelle le serveur

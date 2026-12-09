@@ -5,7 +5,7 @@ import type { EtatDossierVue, LigneVue } from "@/src/dossiers/vue";
 import { formaterDate } from "./dates";
 import { formaterDuree, formaterPct } from "./formats";
 
-/** Photo prête à imprimer : image en data URI (le navigateur sans tête n'a pas de session). */
+/** Photo à imprimer : `src` est l'adresse signée de la route d'image (le navigateur sans tête n'a pas de session). */
 export type ImageImpression = { role: "ENTREE" | "SORTIE"; src: string };
 
 type Props = {
@@ -17,14 +17,10 @@ type Props = {
   editeLe: string;
 };
 
-/** Ordre et libellés identiques à ceux de l'écran du dossier (sans la colonne d'actions). */
+/** Sept colonnes (A4 portrait) ; photos en sous-ligne sous chaque ligne qui en a. */
 const COLONNES = [
-  { nom: "Élément", classe: "c-element" },
-  { nom: "Entrée", classe: "c-etat" },
-  { nom: "Sortie", classe: "c-etat" },
-  { nom: "Photo", classe: "c-photo" },
+  { nom: "Élément / constat", classe: "c-element" },
   { nom: "Travaux", classe: "c-travaux" },
-  { nom: "Domaine", classe: "c-domaine" },
   { nom: "Qté", classe: "c-nombre" },
   { nom: "Unité", classe: "c-unite" },
   { nom: "PU TTC", classe: "c-montant c-pu" },
@@ -35,12 +31,12 @@ const COLONNES = [
 const dateDe = (iso: string | null) => (iso ? new Date(`${iso}T12:00:00Z`) : null);
 const LIBELLE_ROLE = { ENTREE: "Entrée", SORTIE: "Sortie" } as const;
 
-function Etat({ code, obs }: { code: string; obs: string | null }) {
+function Constat({ role, code, obs }: { role: "Entrée" | "Sortie"; code: string; obs: string | null }) {
   return (
-    <>
-      <span className="etat">{code}</span>
+    <div className="constat">
+      <span className="constat-ligne">{role} : <span className="etat">{code}</span></span>
       {obs && <span className="obs">{obs}</span>}
-    </>
+    </div>
   );
 }
 
@@ -80,31 +76,39 @@ function CelluleTotal({ l }: { l: LigneVue }) {
 
 function LigneImpression({ l, images }: { l: LigneVue; images: ImageImpression[] }) {
   return (
-    <tr className="ligne">
-      <td className="c-element"><strong>{l.element}</strong></td>
-      <td className="c-etat"><Etat code={l.etatEntree} obs={l.obsEntree} /></td>
-      <td className="c-etat"><Etat code={l.etatSortie} obs={l.obsSortie} /></td>
-      <td className="c-photo">
-        {images.length > 0 && (
-          <div className="photos">
-            {images.map((im, i) => (
-              <figure key={i}>
-                {/* eslint-disable-next-line @next/next/no-img-element -- data URI générée côté serveur pour l'impression */}
-                <img src={im.src} alt={`Photo ${LIBELLE_ROLE[im.role].toLowerCase()}`} />
-                <figcaption>{LIBELLE_ROLE[im.role]}</figcaption>
-              </figure>
-            ))}
-          </div>
-        )}
-      </td>
-      <td className="c-travaux">{l.travaux}</td>
-      <td className="c-domaine">{l.domaine}</td>
-      <td className="c-nombre">{l.quantite.toLocaleString("fr-FR")}</td>
-      <td className="c-unite">{l.unite}</td>
-      <td className="c-montant"><CelluleUnitaire l={l} /></td>
-      <td className="c-montant"><CellulePart l={l} /></td>
-      <td className="c-montant"><CelluleTotal l={l} /></td>
-    </tr>
+    <tbody className="ligne">
+      <tr>
+        <td className="c-element">
+          <strong className="element">{l.element}</strong>
+          <Constat role="Entrée" code={l.etatEntree} obs={l.obsEntree} />
+          <Constat role="Sortie" code={l.etatSortie} obs={l.obsSortie} />
+        </td>
+        <td className="c-travaux">
+          {l.travaux}
+          <span className="domaine">{l.domaine}</span>
+        </td>
+        <td className="c-nombre">{l.quantite.toLocaleString("fr-FR")}</td>
+        <td className="c-unite">{l.unite}</td>
+        <td className="c-montant"><CelluleUnitaire l={l} /></td>
+        <td className="c-montant"><CellulePart l={l} /></td>
+        <td className="c-montant"><CelluleTotal l={l} /></td>
+      </tr>
+      {images.length > 0 && (
+        <tr className="photos-ligne">
+          <td colSpan={COLONNES.length}>
+            <div className="photos">
+              {images.map((im, i) => (
+                <figure key={i}>
+                  {/* eslint-disable-next-line @next/next/no-img-element -- image d'impression servie par notre route signée */}
+                  <img src={im.src} alt={`Photo ${LIBELLE_ROLE[im.role].toLowerCase()}`} />
+                  <figcaption>{LIBELLE_ROLE[im.role]}</figcaption>
+                </figure>
+              ))}
+            </div>
+          </td>
+        </tr>
+      )}
+    </tbody>
   );
 }
 
@@ -167,9 +171,7 @@ export function DocumentImputations({ agenceNom, etat, images, editeLe }: Props)
                   {COLONNES.map((c, i) => <th key={i} scope="col" className={c.classe}>{c.nom}</th>)}
                 </tr>
               </thead>
-              <tbody>
-                {items.map((l) => <LigneImpression key={l.id} l={l} images={images[l.id] ?? []} />)}
-              </tbody>
+              {items.map((l) => <LigneImpression key={l.id} l={l} images={images[l.id] ?? []} />)}
             </table>
           );
         })}

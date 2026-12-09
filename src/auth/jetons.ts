@@ -13,3 +13,6 @@ function secret(): string {
 
 /** Empreinte HMAC d'un code à 6 chiffres (la base seule ne permet pas de le retrouver). */
 export const hashCode = (code: string): string => createHmac("sha256", secret()).update(code).digest("hex");
+
+/** Signature HMAC (hex) d'une valeur : prouve qu'elle a été émise par l'application. */
+export const signer = (valeur: string): string => createHmac("sha256", secret()).update(valeur).digest("hex");
