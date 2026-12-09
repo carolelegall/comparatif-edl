@@ -22,7 +22,7 @@ const pool = creerPool<Page>({
   delaiMs: DELAI_MS,
   lancer: async () => {
     // launchServer + connect : le processus du navigateur est à nous, on peut le tuer (SIGKILL) s'il ne répond plus.
-    const serveur = await chromium.launchServer({ executablePath: cheminChromium(), args: ["--no-sandbox", "--disable-dev-shm-usage"], timeout: DELAI_MS });
+    const serveur = await chromium.launchServer({ host: "127.0.0.1", executablePath: cheminChromium(), args: ["--no-sandbox", "--disable-dev-shm-usage"], timeout: DELAI_MS });
     let b: Browser;
     try {
       b = await chromium.connect(serveur.wsEndpoint(), { timeout: DELAI_MS });

@@ -7,6 +7,7 @@ import { prisma } from "@/src/db";
 import { creerJetonImpression } from "@/src/export/jeton-impression";
 import { genererPdf } from "@/src/export/pdf";
 import { urlPhotoImpression } from "@/src/export/photo-impression";
+import { urlLogoImpression } from "@/src/agence/logo-impression";
 import { NonTrouve } from "@/src/dossiers/depot";
 import { StockageLocal } from "@/src/stockage/stockage";
 import { test, expect } from "./fixtures";
@@ -156,6 +157,73 @@ test.describe("Impression et PDF", () => {
     const lien = page.getByRole("link", { name: "Imprimer" });
     await expect(lien).toHaveAttribute("href", `/dossiers/${d.id}/imprimer?imprimer=1`);
     await expect(lien).toHaveAttribute("target", "_blank");
+  });
+
+  test("identité de l'agence : logo, nom commercial et pied de page sur chaque page ; route du logo signée", async ({ agence, playwright, baseURL }) => {
+    const d = await agence.semerDetaille();
+    const stock = new StockageLocal("./.donnees-e2e");
+    const cle = `agences/${agence.id}/logo/test-logo.png`;
+    const maison = '<svg xmlns="http://www.w3.org/2000/svg" width="480" height="160"><rect x="4" y="4" width="152" height="152" rx="26" fill="#0f5e6c"/><path d="M30 86 80 40l50 46h-14v38H44V86z" fill="#fff"/><rect x="176" y="48" width="280" height="22" rx="5" fill="#0f5e6c"/><rect x="176" y="86" width="190" height="16" rx="4" fill="#9aa5ab"/></svg>';
+    await stock.ecrire(cle, await sharp(Buffer.from(maison)).png().toBuffer()); // PNG transparent, 3:1
+    await prisma.agence.update({
+      where: { id: agence.id },
+      data: {
+        logoCle: cle, logoMime: "image/png", nomCommercial: "Les Lilas Immobilier", raisonSociale: "Immobilière des Lilas SAS",
+        formeJuridique: "SAS", capital: "10 000 €", adresse: "12 rue des Lilas\n44000 Nantes", telephone: "02 40 00 00 00",
+        emailContact: "contact@lilas.test", rcsVille: "Nantes", rcsNumero: "B 732 829 320", siren: "732829320",
+        mentions: "Carte professionnelle CPI 4401 2020 000 000 001 délivrée par la CCI de Nantes.",
+      },
+    });
+    const pdf = await genererPdf(agence.id, d.id);
+    if (process.env.EXEMPLE_IDENTITE) writeFileSync(process.env.EXEMPLE_IDENTITE, pdf);
+    const texte = texteDuPdf(pdf);
+    expect(texte).toContain("Les Lilas Immobilier");
+    expect(texte).toContain("Immobilière des Lilas SAS");
+    expect(texte).toContain("au capital de 10 000 €");
+    expect(texte).toContain("12 rue des Lilas, 44000 Nantes");
+    expect(texte).toContain("RCS Nantes B 732 829 320");
+    expect(texte).toContain("SIREN 732 829 320");
+    expect(texte).toContain("Carte professionnelle CPI 4401 2020 000 000 001");
+    expect(texte).toContain("Document établi sur la base des états des lieux fournis");
+    expect(nombreImages(pdf)).toBeGreaterThan(2); // 2 photos + le logo (un PNG transparent compte aussi pour son masque)
+    // Le pied d'identité est répété sur chaque page.
+    const dir = mkdtempSync(path.join(tmpdir(), "edl-pdf-"));
+    const f = path.join(dir, "d.pdf");
+    writeFileSync(f, pdf);
+    const pages = Number(/Pages:\s+(\d+)/.exec(infosPdf(pdf))![1]);
+    for (let p = 1; p <= pages; p++) {
+      expect(execFileSync("pdftotext", ["-f", String(p), "-l", String(p), f, "-"], { encoding: "utf8" })).toContain("SIREN 732 829 320");
+    }
+
+    // Route du logo : signée, liée à l'agence et au fichier courant ; jamais de session.
+    const anonyme = await playwright.request.newContext({ baseURL: baseURL! });
+    try {
+      const url = urlLogoImpression(agence.id, cle)!;
+      const ok = await anonyme.get(url);
+      expect(ok.status()).toBe(200);
+      expect(ok.headers()["content-type"]).toBe("image/png");
+      expect(ok.headers()["cache-control"]).toMatch(/private/);
+      expect((await anonyme.get(`/logo-agence/${agence.id}`)).status()).toBe(404);
+      expect((await anonyme.get(url.replace(/sig=./, "sig=0"))).status()).toBe(404);
+      expect((await anonyme.get(url.replace(agence.id, "autre-agence"))).status()).toBe(404);
+      expect((await anonyme.get(urlLogoImpression(agence.id, cle, Date.now() - 3600_000)!)).status()).toBe(404);
+      // Logo remplacé : l'ancienne adresse ne sert plus rien.
+      await prisma.agence.update({ where: { id: agence.id }, data: { logoCle: `agences/${agence.id}/logo/autre.png` } });
+      expect((await anonyme.get(url)).status()).toBe(404);
+    } finally {
+      await anonyme.dispose();
+    }
+  });
+
+  test("identité vide : le PDF s'imprime comme avant (nom de l'agence, aucun pied d'identité)", async ({ agence }) => {
+    const d = await agence.semerDetaille();
+    const pdf = await genererPdf(agence.id, d.id);
+    const texte = texteDuPdf(pdf);
+    expect(texte).toContain(agence.nom);
+    expect(texte).not.toContain("SIREN");
+    expect(texte).not.toContain("RCS");
+    expect(texte).toContain("Document établi sur la base des états des lieux fournis");
+    expect(nombreImages(pdf)).toBe(2);
   });
 
   test("devis, montant manquant, avertissement de lignes incomplètes, retenues ; exemple enregistré si EXEMPLE_PDF", async ({ agence }) => {

@@ -33,6 +33,9 @@ export function Entete({ agenceNom }: { agenceNom: string }) {
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
+            <DropdownMenuItem asChild>
+              <Link href="/parametres">Paramètres de l&apos;agence</Link>
+            </DropdownMenuItem>
             <DropdownMenuItem onSelect={seDeconnecter}>Déconnexion</DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>

@@ -46,7 +46,7 @@ export default async function PageImpression({ params, searchParams }: Props) {
     <>
       <DeclencheurImpression automatique={imprimer === "1"} />
       <div className="feuille">
-        <DocumentImputations agenceNom={donnees.agenceNom} etat={donnees.etat} images={donnees.images} editeLe={formaterDate(new Date())} />
+        <DocumentImputations agenceNom={donnees.agenceNom} logoSrc={donnees.logoSrc} identite={donnees.identite} etat={donnees.etat} images={donnees.images} editeLe={formaterDate(new Date())} />
       </div>
     </>
   );

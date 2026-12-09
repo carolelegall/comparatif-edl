@@ -8,8 +8,15 @@ import { formaterDuree, formaterPct } from "./formats";
 /** Photo à imprimer : `src` est l'adresse signée de la route d'image (le navigateur sans tête n'a pas de session). */
 export type ImageImpression = { role: "ENTREE" | "SORTIE"; src: string };
 
+/** Pied de page d'identité : éléments non vides (joints par « · ») puis mentions complémentaires. */
+export type IdentiteImpression = { elements: string[]; mentions: string | null };
+
 type Props = {
+  /** Nom commercial (ou, à défaut, nom de l'agence). */
   agenceNom: string;
+  /** Adresse signée du logo, s'il y en a un. */
+  logoSrc: string | null;
+  identite: IdentiteImpression;
   etat: EtatDossierVue;
   /** Photos à imprimer par ligne (2 au plus, sortie d'abord). */
   images: Record<string, ImageImpression[]>;
@@ -121,8 +128,40 @@ function Info({ libelle, children }: { libelle: string; children: React.ReactNod
   );
 }
 
+/** Texte de pied de page de l'impression (identique à celui de la feuille de style : le pied d'identité le reprend). */
+const TEXTE_BAS_DE_PAGE = "Document établi sur la base des états des lieux fournis ; montants proposés, vérifiés et validés par l'agence.";
+/** Environ 120 signes par ligne dans la boîte de marge (7,5 pt sur ~145 mm). */
+const SIGNES_PAR_LIGNE = 120;
+const HAUTEUR_LIGNE_MM = 3.4;
+
+const nbLignes = (texte: string) => texte.split("\n").reduce((n, l) => n + Math.max(1, Math.ceil(l.length / SIGNES_PAR_LIGNE)), 0);
+/** Chaîne CSS : guillemets, barres obliques et sauts de ligne échappés. */
+const chaineCss = (t: string) => `"${t.replace(/[\\"]/g, "\\$&").replace(/\r?\n/g, "\\a ")}"`;
+
+/**
+ * Identité de l'agence en pied de chaque page. À l'impression, elle prend place dans la boîte de marge basse
+ * (la seule zone répétée sur chaque page sans recouvrir le contenu) : le texte est repris dans une règle @page
+ * propre au document, avec une marge basse agrandie à la mesure du texte. À l'écran, c'est un simple bloc sous le document.
+ */
+function PiedIdentite({ identite }: { identite: IdentiteImpression }) {
+  const ligne = identite.elements.join(" · ");
+  if (!ligne && !identite.mentions) return null;
+  const texte = [ligne, identite.mentions].filter(Boolean).join("\n");
+  const hauteur = Math.ceil((nbLignes(texte) + 1) * HAUTEUR_LIGNE_MM); // + ligne du texte de bas de page
+  const css = `@page { margin-bottom: ${15 + hauteur + 2}mm; @bottom-left { content: ${chaineCss(`${texte}\n${TEXTE_BAS_DE_PAGE}`)}; white-space: pre-wrap; line-height: 1.35; } @bottom-right { padding-top: 3mm; } }`;
+  return (
+    <>
+      <style>{css}</style>
+      <footer className="pied-identite" aria-label="Identité de l'agence">
+        {ligne && <p>{ligne}</p>}
+        {identite.mentions && <p className="mentions">{identite.mentions}</p>}
+      </footer>
+    </>
+  );
+}
+
 /** Document imprimable (A4) d'un dossier : en-tête, imputations par pièce, autres retenues, récapitulatif. */
-export function DocumentImputations({ agenceNom, etat, images, editeLe }: Props) {
+export function DocumentImputations({ agenceNom, logoSrc, identite, etat, images, editeLe }: Props) {
   const { dossier, lignes, retenues } = etat;
   const recap = calculerRecap({ lignes, autresRetenuesCentimes: retenues.map((r) => r.montantCentimes), depotCentimes: dossier.depotCentimes });
   const entree = dateDe(dossier.dateEntree);
@@ -136,7 +175,13 @@ export function DocumentImputations({ agenceNom, etat, images, editeLe }: Props)
     <article className="document">
       <header className="entete">
         <div className="entete-haut">
-          <p className="agence">{agenceNom}</p>
+          <div className="marque">
+            {logoSrc && (
+              // eslint-disable-next-line @next/next/no-img-element -- logo servi par notre route signée (le navigateur d'impression n'a pas de session)
+              <img src={logoSrc} alt="" className="logo" data-logo />
+            )}
+            <p className="agence">{agenceNom}</p>
+          </div>
           <div className="titre">
             <h1>Imputations locatives</h1>
             <p>Établi le {editeLe}</p>
@@ -210,6 +255,8 @@ export function DocumentImputations({ agenceNom, etat, images, editeLe }: Props)
           )}
         </section>
       </div>
+
+      <PiedIdentite identite={identite} />
     </article>
   );
 }

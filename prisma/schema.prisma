@@ -66,6 +66,20 @@ model Agence {
   echecsOtp       Int       @default(0)
   echecsOtpDepuis DateTime?
   creeLe          DateTime  @default(now())
+  // Identité affichée sur les documents (tout est facultatif).
+  logoCle         String?
+  logoMime        String?
+  nomCommercial   String?
+  raisonSociale   String?
+  formeJuridique  String?
+  capital         String?
+  adresse         String?
+  telephone       String?
+  emailContact    String?
+  rcsVille        String?
+  rcsNumero       String?
+  siren           String?
+  mentions        String?
   sessions        Session[]
   codesOtp        CodeOtp[]
   dossiers        Dossier[]

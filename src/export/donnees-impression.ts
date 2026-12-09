@@ -1,6 +1,8 @@
 import { prisma } from "@/src/db";
 import { lireEtatDossier } from "@/src/dossiers/vue-serveur";
 import type { EtatDossierVue } from "@/src/dossiers/vue";
+import { ligneIdentite } from "@/src/agence/identite";
+import { urlLogoImpression } from "@/src/agence/logo-impression";
 import { urlPhotoImpression } from "./photo-impression";
 import type { ImageImpression } from "@/src/ui/document-imputations";
 
@@ -8,6 +10,10 @@ const PHOTOS_PAR_LIGNE = 2;
 
 export type DonneesImpression = {
   agenceNom: string;
+  /** Adresse signée du logo (absente si l'agence n'en a pas). */
+  logoSrc: string | null;
+  /** Pied de page : éléments d'identité non vides, puis mentions complémentaires. */
+  identite: { elements: string[]; mentions: string | null };
   etat: EtatDossierVue;
   images: Record<string, ImageImpression[]>;
 };
@@ -16,7 +22,7 @@ export type DonneesImpression = {
 export async function lireDonneesImpression(agenceId: string, dossierId: string): Promise<DonneesImpression | null> {
   const [etat, agence] = await Promise.all([
     lireEtatDossier(agenceId, dossierId),
-    prisma.agence.findUnique({ where: { id: agenceId }, select: { nom: true } }),
+    prisma.agence.findUnique({ where: { id: agenceId } }),
   ]);
   if (!etat || !agence) return null;
 
@@ -28,5 +34,11 @@ export async function lireDonneesImpression(agenceId: string, dossierId: string)
   for (const [ligneId, liste] of choisies) {
     if (liste.length > 0) images[ligneId] = liste.map((p) => ({ role: p.role, src: urlPhotoImpression(dossierId, p.id) }));
   }
-  return { agenceNom: agence.nom, etat, images };
+  return {
+    agenceNom: agence.nomCommercial || agence.nom,
+    logoSrc: urlLogoImpression(agenceId, agence.logoCle),
+    identite: ligneIdentite(agence),
+    etat,
+    images,
+  };
 }

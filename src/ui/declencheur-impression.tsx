@@ -22,7 +22,8 @@ export function DeclencheurImpression({ automatique }: { automatique: boolean })
       await Promise.all(images.map(chargee));
       for (const img of images) {
         if (img.naturalWidth > 0) continue;
-        img.closest("figure")?.remove();
+        if (img.dataset.logo !== undefined) img.remove(); // logo illisible : le nom de l'agence reste
+        else img.closest("figure")?.remove();
       }
       for (const bloc of document.querySelectorAll(".photos")) if (!bloc.querySelector("figure")) bloc.closest("tr")?.remove();
       document.documentElement.dataset.impressionPrete = "1";
