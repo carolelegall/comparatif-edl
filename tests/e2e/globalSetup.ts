@@ -1,6 +1,8 @@
 import { execSync, spawn } from "node:child_process";
 import path from "node:path";
+import { SMTPServer } from "smtp-server";
 import { PrismaClient } from "@prisma/client";
+import { enregistrerMailCapture, PORT_SMTP_E2E, viderMailsCaptures } from "./mails";
 
 const URL_E2E = "postgresql://edl:edl@localhost:5432/edl_e2e";
 
@@ -29,7 +31,38 @@ export default async function globalSetup(): Promise<() => Promise<void>> {
   execSync("npx prisma migrate deploy", { env, stdio: "pipe" });
   execSync("npx prisma db seed", { env, stdio: "pipe" });
 
-  return demarrerTravailleur(env);
+  const arreterTravailleur = await demarrerTravailleur(env);
+  const arreterSmtp = await demarrerSmtp();
+  return async () => {
+    await arreterTravailleur();
+    await arreterSmtp();
+  };
+}
+
+/**
+ * Serveur SMTP local qui capture les courriels envoyés par l'application (code de connexion) dans un fichier lu par les tests.
+ * Sans authentification obligatoire ni STARTTLS : l'application tourne en production et ne peut pas utiliser le transport mémoire.
+ */
+async function demarrerSmtp(): Promise<() => Promise<void>> {
+  viderMailsCaptures();
+  const serveur = new SMTPServer({
+    authOptional: true,
+    disabledCommands: ["STARTTLS", "AUTH"],
+    logger: false,
+    onData(flux, session, fin) {
+      const morceaux: Buffer[] = [];
+      flux.on("data", (m: Buffer) => morceaux.push(m));
+      flux.on("end", () => {
+        enregistrerMailCapture({ a: session.envelope.rcptTo.map((r) => r.address.toLowerCase()), brut: Buffer.concat(morceaux).toString("utf8") });
+        fin();
+      });
+    },
+  });
+  await new Promise<void>((resolve, reject) => {
+    serveur.once("error", reject);
+    serveur.listen(PORT_SMTP_E2E, "127.0.0.1", resolve);
+  });
+  return () => new Promise<void>((resolve) => serveur.close(() => resolve()));
 }
 
 /** Lance le travailleur d'analyse (IA simulée) sur la base e2e ; attend qu'il soit prêt. Retourne l'arrêt. */

@@ -49,3 +49,6 @@ next-env.d.ts
 /test-results/
 /playwright-report/
 /.donnees-e2e/
+
+# sauvegardes du docker-compose
+/sauvegardes/

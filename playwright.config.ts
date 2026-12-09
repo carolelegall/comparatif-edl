@@ -1,5 +1,7 @@
 import { defineConfig, devices } from "@playwright/test";
 
+import { PORT_SMTP_E2E } from "./tests/e2e/mails";
+
 const PORT = 3100;
 const APP_SECRET = "secret-de-test-e2e-0123456789abcdef0123456789";
 const DATABASE_URL = "postgresql://edl:edl@localhost:5432/edl_e2e";
@@ -12,8 +14,9 @@ process.env.APP_URL_INTERNE = `http://127.0.0.1:${PORT}`;
 
 /**
  * Le serveur est lancé en production (`next build` + `next start`) : plus proche du réel.
- * Conséquence : MAIL_TRANSPORT=memoire est interdit ; les tests e2e ouvrent donc la session
- * directement en base (voir tests/e2e/fixtures.ts) au lieu de passer par la connexion par code.
+ * Conséquence : MAIL_TRANSPORT=memoire est interdit ; les courriels partent donc par SMTP vers un serveur local
+ * de capture (globalSetup.ts). Seul parcours-complet.spec.ts se connecte par l'interface ; les autres tests
+ * ouvrent la session directement en base (voir tests/e2e/fixtures.ts).
  */
 export default defineConfig({
   testDir: "tests/e2e",
@@ -38,6 +41,10 @@ export default defineConfig({
       DATABASE_URL,
       IA_FAUSSE: "1",
       APP_SECRET,
+      // Connexion réelle : le code part par SMTP vers le serveur de capture démarré dans globalSetup.ts.
+      SMTP_HOST: "127.0.0.1",
+      SMTP_PORT: String(PORT_SMTP_E2E),
+      SMTP_FROM: "no-reply@e2e.test",
       STOCKAGE: "local",
       STOCKAGE_DIR: "./.donnees-e2e",
       APP_URL_INTERNE: `http://127.0.0.1:${PORT}`, // le PDF est généré par un Chromium qui rappelle le serveur

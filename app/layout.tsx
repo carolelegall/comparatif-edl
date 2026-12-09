@@ -18,6 +18,10 @@ export const metadata: Metadata = {
   description: "Comparez les états des lieux d'entrée et de sortie et préparez la restitution du dépôt de garantie.",
 };
 
+// Le nonce de la CSP (middleware.ts) change à chaque requête : aucune page ne peut être prérendue au build,
+// sinon ses <script> n'auraient pas de nonce et seraient bloqués.
+export const dynamic = "force-dynamic";
+
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="fr" className={inter.variable}>

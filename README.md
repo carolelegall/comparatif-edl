@@ -1,36 +1,117 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Comparatif EDL
 
-## Getting Started
+Application web pour agences immobilières : on dépose l'état des lieux d'entrée et l'état des lieux de sortie (PDF ou photos), l'IA les lit et les compare, l'agence vérifie et ajuste les imputations (prix, vétusté, quote-part du locataire, autres retenues), puis valide le dossier et télécharge un PDF récapitulatif pour restituer le dépôt de garantie.
 
-First, run the development server:
+**Étape actuelle : phase de test.** Pas d'inscription publique ni de paiement : les comptes sont créés par un administrateur avec une commande (voir plus bas). Aucun e-mail ni document n'est envoyé au locataire par l'application.
+
+## Ce qu'il faut avoir
+
+- Un serveur (ou un ordinateur) avec **Docker** et **Docker Compose** (version 2). Pour la production, un hébergement situé **dans l'Union européenne**.
+- Un **serveur d'envoi d'e-mails (SMTP)** : la connexion utilise un code reçu par e-mail (voir « Connexion »). Sans SMTP, personne ne peut se connecter en production.
+- Une **clé d'API Anthropic** (console.anthropic.com) pour l'analyse par IA. L'organisation Anthropic doit être configurée en « rétention zéro » (démarche à faire par l'administratrice).
+- Pour la production : un nom de domaine et un **reverse proxy HTTPS** (voir « HTTPS »).
+
+## Premier démarrage
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+cp .env.example .env
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Éditez `.env` (chaque variable y est expliquée) et renseignez au minimum :
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Variable | Valeur |
+| --- | --- |
+| `POSTGRES_PASSWORD` | un mot de passe long, au hasard |
+| `APP_SECRET` | généré avec `openssl rand -base64 48` |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM` | les paramètres de votre serveur d'e-mails |
+| `ANTHROPIC_API_KEY` | votre clé d'API (ou `IA_FAUSSE=1` pour une démonstration, voir plus bas) |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Puis :
 
-## Learn More
+```bash
+docker compose up -d --build          # construit l'image et démarre base, application, travailleur, sauvegarde
+docker compose exec app npm run seed  # charge la bibliothèque de prix et les catégories de vétusté (une fois ; sans danger si répété)
+docker compose exec app npm run creer-compte -- --nom "Agence Exemple" --email contact@agence-exemple.fr
+```
 
-To learn more about Next.js, take a look at the following resources:
+La dernière commande affiche un **mot de passe généré, une seule fois** : transmettez-le en main propre à l'utilisatrice. L'application répond ensuite sur `http://localhost:3000`.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Les migrations de la base sont appliquées automatiquement à chaque démarrage de l'application.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Services : `db` (PostgreSQL 16, non exposé à l'extérieur), `app` (le site, port 3000), `worker` (l'analyse en arrière-plan : sans lui, les dossiers restent « en attente »), `sauvegarde` (voir plus bas).
 
-## Deploy on Vercel
+## Connexion
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+La connexion se fait en deux temps : **adresse e-mail + mot de passe**, puis **code à 6 chiffres envoyé par e-mail** (valable 10 minutes, 5 essais). Le serveur SMTP doit donc être correctement configuré ; en cas de problème, regardez les journaux : `docker compose logs app`.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Le compte se crée uniquement avec la commande `creer-compte` ci-dessus. L'identité de l'agence (nom commercial, logo, coordonnées figurant sur le PDF) se règle ensuite depuis « Paramètres de l'agence ».
+
+## Sauvegarde et restauration
+
+Le service `sauvegarde` écrit **chaque jour**, dans le dossier `./sauvegardes` de la machine :
+
+- `base_AAAA-MM-JJ_HHMM.dump` : la base de données (format `pg_dump`) ;
+- `fichiers_AAAA-MM-JJ_HHMM.tar.gz` : les documents et photos déposés.
+
+Les sauvegardes de plus de 14 jours sont supprimées. **Copiez régulièrement `./sauvegardes` hors de la machine** (autre serveur, stockage chiffré dans l'UE) : une sauvegarde sur le même disque ne protège pas d'une panne du disque. Pour vérifier qu'elle tourne : `docker compose logs sauvegarde`.
+
+**Restauration** (sur une installation neuve ou après incident) :
+
+```bash
+docker compose up -d db
+# 1. la base (remplace le contenu actuel)
+docker compose exec -T db pg_restore -U edl -d edl --clean --if-exists --no-owner < sauvegardes/base_AAAA-MM-JJ_HHMM.dump
+# 2. les fichiers
+docker compose run --rm --no-deps -v "$PWD/sauvegardes:/sauvegardes:ro" --entrypoint sh app -c "tar -xzf /sauvegardes/fichiers_AAAA-MM-JJ_HHMM.tar.gz -C /donnees"
+docker compose up -d
+```
+
+Faites un essai de restauration sur une machine de test avant d'en avoir besoin.
+
+## Mise à jour
+
+```bash
+git pull
+docker compose up -d --build
+```
+
+Les migrations s'appliquent au redémarrage de `app`. Faites une sauvegarde avant : `docker compose restart sauvegarde` en déclenche une immédiatement (vérifiez-la avec `docker compose logs sauvegarde`).
+
+## HTTPS et reverse proxy
+
+L'application écoute en HTTP sur le port 3000 ; **en production, placez-la derrière un reverse proxy qui gère HTTPS** (Caddy, Nginx, Traefik, ou celui de l'hébergeur) et ne publiez pas d'autre port. Les cookies de session sont marqués « Secure » : sans HTTPS, la connexion ne fonctionnera pas.
+
+Deux réglages importants :
+
+1. **`TRUSTED_PROXY_HOPS`** : nombre de proxys de confiance devant l'application (1 s'il n'y en a qu'un). L'application s'en sert pour retrouver l'adresse IP réelle de l'internaute (limitation des tentatives de connexion).
+2. **Le proxy doit écraser les en-têtes `X-Forwarded-For` et `X-Real-IP`** (et non les compléter avec ce que le client a envoyé). Exemple Nginx : `proxy_set_header X-Forwarded-For $remote_addr;` et `proxy_set_header X-Real-IP $remote_addr;`. Sans cela, un attaquant peut contourner la limitation des tentatives.
+
+L'application envoie elle-même les en-têtes de sécurité (CSP stricte avec nonce, HSTS, `X-Frame-Options: DENY`, `Referrer-Policy: same-origin`, etc.) : le proxy n'a pas à les ajouter.
+
+## Intelligence artificielle
+
+- `ANTHROPIC_API_KEY` : clé d'API.
+- `IA_MODELE` : modèle utilisé ; par défaut `claude-opus-5-5`.
+- `IA_EFFORT` : `low`, `medium` (défaut) ou `high`.
+- `IA_FAUSSE=1` : **mode démonstration**. L'IA est remplacée par des réponses fictives toujours identiques ; aucun appel à l'API, aucun coût. Les dossiers créés contiennent alors des lignes d'exemple, sans rapport avec les documents déposés. À ne jamais utiliser avec de vrais dossiers.
+
+## Tests (pour les développeurs)
+
+Prérequis : Node 22, PostgreSQL local (`DATABASE_URL_TEST` dans `.env`), poppler-utils, un Chromium.
+
+```bash
+npm install
+npm test           # tests unitaires et d'intégration (vitest)
+npm run test:e2e   # parcours complet dans un navigateur (Playwright) : construit l'application, démarre un serveur d'e-mails local de capture et l'IA simulée
+```
+
+Le test e2e `parcours-complet.spec.ts` rejoue toute la chaîne : connexion avec le code reçu par e-mail, création d'un dossier avec deux états des lieux, analyse, modification d'un prix, validation, téléchargement du PDF.
+
+## État de la phase de test et limites connues
+
+- **La configuration Docker (Dockerfile, docker-compose.yml) n'a pas pu être exécutée dans l'environnement de développement** (pas de démon Docker). Elle a été vérifiée de façon statique (`docker compose config`), et l'installation « production seulement » a été rejouée à la main (migrations, seed, `creer-compte`, travailleur, `next start`). La construction de l'image, l'installation de Chromium dans l'image et les sauvegardes planifiées sont **à valider au premier déploiement** ; signalez toute erreur.
+- **L'analyse par la vraie IA n'a pas encore été essayée** : cela demande la clé d'API de l'administratrice et deux vrais états des lieux anonymisés (entrée et sortie). Tous les tests automatiques utilisent l'IA simulée (`IA_FAUSSE=1`). La qualité de lecture sur de vrais documents (écritures, scans, mises en page variées) reste à évaluer.
+- Pas d'inscription publique ni de paiement ; un seul compte par agence, pas d'espace administrateur : tout passe par la ligne de commande.
+- Pas de courrier de restitution automatique ni d'envoi d'e-mail au locataire (étapes suivantes).
+- Hébergeur de production en UE à choisir ; le stockage peut passer d'un disque local à un stockage compatible S3 (`STOCKAGE=s3`).
+- Les styles en ligne sont autorisés par la politique de sécurité (nécessaire à l'interface et à la mise en page d'impression) ; les scripts, eux, exigent un nonce.

@@ -1,15 +1,85 @@
+# Mise en service : voir README.md. Configuration dans le fichier .env (copie de .env.example).
+# NON TESTÉ dans l'environnement de développement (pas de démon Docker) : voir README, « Limites connues ».
+
+x-application: &application
+  build: .
+  image: comparatif-edl:latest
+  restart: unless-stopped
+  env_file: .env
+  environment:
+    # Surcharge DATABASE_URL du .env (qui vise localhost en développement) : dans Docker, la base s'appelle « db ».
+    DATABASE_URL: postgresql://edl:${POSTGRES_PASSWORD:?Renseignez POSTGRES_PASSWORD dans .env}@db:5432/edl
+    STOCKAGE_DIR: /donnees
+  volumes:
+    - donnees:/donnees
+
 services:
   db:
     image: postgres:16
     restart: unless-stopped
     environment:
       POSTGRES_USER: edl
-      POSTGRES_PASSWORD: edl
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Renseignez POSTGRES_PASSWORD dans .env}
       POSTGRES_DB: edl
-    ports:
-      - "5432:5432"
+    # Le port de la base n'est volontairement pas publié : seuls les autres services du compose y accèdent.
     volumes:
       - dbdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U edl -d edl"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  app:
+    <<: *application
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "3000:3000"
+    # Commande de l'image : « prisma migrate deploy » puis « next start -p 3000 ».
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/connexion').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+
+  worker:
+    <<: *application
+    command: ["npm", "run", "worker"]
+    # Attend l'application : c'est elle qui applique les migrations au démarrage.
+    depends_on:
+      app:
+        condition: service_healthy
+
+  # Sauvegarde quotidienne (base + fichiers déposés) dans ./sauvegardes, 14 jours conservés. Restauration : README.
+  sauvegarde:
+    image: postgres:16
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PGHOST: db
+      PGUSER: edl
+      PGDATABASE: edl
+      PGPASSWORD: ${POSTGRES_PASSWORD:?Renseignez POSTGRES_PASSWORD dans .env}
+      TZ: Europe/Paris
+    volumes:
+      - ./sauvegardes:/sauvegardes
+      - donnees:/donnees:ro
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        while true; do
+          d=$$(date +%Y-%m-%d_%H%M)
+          pg_dump --format=custom --file=/sauvegardes/base_$$d.dump && tar -czf /sauvegardes/fichiers_$$d.tar.gz -C /donnees . \
+            && echo "Sauvegarde $$d terminée" || echo "ÉCHEC de la sauvegarde $$d"
+          find /sauvegardes -type f \( -name 'base_*.dump' -o -name 'fichiers_*.tar.gz' \) -mtime +14 -delete
+          sleep 86400
+        done
 
 volumes:
   dbdata:
+  donnees:
