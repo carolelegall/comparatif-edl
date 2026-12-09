@@ -87,5 +87,5 @@ Constats :
 
 ## Détartrage et temps de ménage (9 décembre, soir, suite)
 
-- **Détartrage au forfait** selon le nombre total d'éléments entartrés dans le logement : 1 à 2 éléments, 20 € ; 3 éléments et plus, 40 €. Deux postes de bibliothèque (`DETARTRAGE_FORFAIT_1_A_2_ELEMENTS`, `DETARTRAGE_FORFAIT_3_ELEMENTS_ET_PLUS`). L'IA compte les éléments par pièce ; le code fait le total et choisit le forfait. Un seul élément : 20 € (provisoire, question posée). Le poste « Détartrage WC » de la grille n'est plus proposé par les règles : tout le tartre passe par le forfait.
-- **Temps de ménage de référence**, au quart d'heure : adhésif ou crochet adhésif 0,25 h ; traces 0,25 h à 0,5 h selon leur importance ; taches 0,25 h.
+- **Détartrage au forfait** selon le nombre total d'éléments entartrés dans le logement : 1 à 2 éléments, 20 € ; 3 éléments et plus, 40 €. Deux postes de bibliothèque (`DETARTRAGE_FORFAIT_1_A_2_ELEMENTS`, `DETARTRAGE_FORFAIT_3_ELEMENTS_ET_PLUS`). L'IA compte les éléments par pièce ; le code fait le total et choisit le forfait. Un seul élément : 20 € aussi (confirmé). Le poste « Détartrage WC » de la grille n'est plus proposé par les règles : tout le tartre passe par le forfait.
+- **Temps de ménage de référence**, au quart d'heure et **par élément concerné** (fenêtre, porte, mur, placard…), quel que soit le nombre de salissures sur cet élément : adhésifs 0,25 h (4 crochets adhésifs sur une fenêtre = la fenêtre à nettoyer = 0,25 h) ; traces 0,25 h à 0,5 h selon leur importance ; taches 0,25 h.
