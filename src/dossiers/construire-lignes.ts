@@ -35,6 +35,7 @@ export function construireLignes(
   ctx: { postes: Poste[]; categories: CategorieVetuste[]; dureeAnnees: number | null },
 ): { lignes: LigneConstruite[]; horsTableau: Constat[] } {
   const postes = new Map(ctx.postes.map((p) => [p.code, p]));
+  const postesParId = new Map(ctx.postes.map((p) => [p.id, p]));
   const categories = new Map(ctx.categories.map((k) => [k.code, k]));
   const categoriesParId = new Map(ctx.categories.map((k) => [k.id, k]));
   const categorie = (code: string) => {
@@ -47,7 +48,7 @@ export function construireLignes(
   for (const k of c.constats) if (!ordresPieces.has(k.piece)) ordresPieces.set(k.piece, ordresPieces.size);
 
   const compteurs = new Map<string, number>();
-  /** Corps de métier ayant au moins une ligne chiffrée hors devis (dans l'ordre d'apparition). */
+  /** Corps de métier ayant au moins une ligne due par le locataire, hors devis (dans l'ordre d'apparition). */
   const corpsChiffres = new Set<string>();
   const lignes: LigneConstruite[] = [];
   const horsTableau: Constat[] = [];
@@ -90,7 +91,6 @@ export function construireLignes(
     }
     const prixManquant = !poste && prixUnitaireCentimes === null;
     const corps = corpsDeMetier(poste?.domaine ?? k.domaine);
-    if (corps && !reprisProprietaire && !surDevis) corpsChiffres.add(corps);
     const posteInconnu = !!k.posteCode && !poste && !reprisProprietaire;
 
     lignes.push({
@@ -117,6 +117,11 @@ export function construireLignes(
       aVerifier: reprisProprietaire || k.incertain || etatEntree === "NC" || !quantiteValide || aVerifierCat || prixManquant || posteInconnu,
       photoRefs: k.photoRefs,
     });
+  }
+  // Un corps de métier ne donne lieu à un forfait que si le locataire lui doit réellement quelque chose (après vétusté).
+  for (const l of lignes) {
+    const corps = corpsDeMetier(l.posteId ? (postesParId.get(l.posteId)?.domaine ?? l.domaine) : l.domaine);
+    if (corps && !l.surDevis && (l.prixUnitaireCentimes ?? 0) > 0 && (l.pctLocataire ?? 0) > 0) corpsChiffres.add(corps);
   }
   ajouterForfaitsDeplacement(lignes, corpsChiffres, postes, categoriesParId);
   lignes.sort((a, b) => a.ordrePiece - b.ordrePiece || a.ordre - b.ordre);

@@ -64,3 +64,13 @@ Vérification : seule la comparaison a été relancée sur les deux lectures de 
 - Corps de métier qui donnent lieu à un forfait : **nettoyage, électricité, plomberie, serrurerie, menuiserie**. Dans la bibliothèque, la grille « Menuiserie / serrurerie » est séparée en deux domaines : Serrurerie (8 postes : canons, gâche, judas, verrou, rive bloc, serrures de boîte aux lettres et de cave) et Menuiserie.
 - S'il y a plusieurs corps de métier, une **ligne commune « Prise en charge et déplacement »** (sans mention « forfait global ») s'ajoute aux forfaits par corps de métier. Toutes ces lignes sont « à vérifier » : l'agence garde soit la ligne commune, soit les forfaits par corps de métier, et supprime les autres.
 - **Deux administrateurs** géreront la bibliothèque. C'est déjà prévu par la conception (§ Administrateurs : administratrice principale et administrateurs ajoutés, mêmes droits sauf la gestion des administrateurs ; les modifications de la bibliothèque ne sont pas tracées au nom de leur auteur, à la demande de l'administratrice). L'écran de gestion de la bibliothèque n'existe pas encore ; en attendant, les modifications passent par le tableur.
+
+## Deuxième essai réel (9 décembre, 17 h 43) : autre logiciel, documents simples
+
+Entrée : 3 pages scannées (formulaire papier rempli à la main, 2011), déposées comme 3 fichiers. Sortie : 10 pages, logiciel différent (2026). Durée : 7 min 11. Coût : 99 842 jetons en entrée et 39 849 en sortie, soit 1,20 $ (≈ 1,05 €). Les 3 pages d'entrée sont lues séparément (3 appels courts).
+
+Résultat : 45 lignes. L'occupation dure 15 ans, donc la vétusté est totale (0 %) sur la plupart des revêtements et équipements. L'écriture manuscrite est lue ; les passages peu lisibles sont signalés dans les champs à vérifier. Total net : 1 006,80 €, dont 5 forfaits de prise en charge et déplacement (275 €) ; 15 lignes sur devis sans montant.
+
+Constats :
+- **Forfaits** : ils étaient ajoutés même pour un corps de métier dont toutes les lignes sont à 0 % après vétusté (plomberie, électricité). Corrigé : un forfait n'est ajouté que si le locataire doit réellement quelque chose à ce corps de métier.
+- **Petits postes passés « sur devis »** : clés non restituées, ampoules, etc. Ce sont d'anciens postes non couverts par la grille. Un prix fixe serait plus logique (question posée à l'administratrice).

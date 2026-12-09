@@ -59,6 +59,9 @@ describe("construireLignes", () => {
     expect(forfaits[2].element).toBe("Prise en charge et déplacement");
     expect(forfaits[0]).toMatchObject({ piece: "Prise en charge et déplacement", prixUnitaireCentimes: 5500, pctLocataire: 100, aVerifier: true, quantite: 1 });
     expect(lignes.at(-1)!.posteId).toBe("pf");
+    // Une ligne à 0 % locataire (vétusté totale) ne déclenche pas de forfait.
+    const vetusteTotale = construireLignes(comp([{ domaine: "Plomberie", prixEstimeEuros: 20, categorieCode: "REVETEMENT" }]), { postes: [...postes, forfait], categories, dureeAnnees: 15 }).lignes;
+    expect(vetusteTotale.filter((l) => l.posteId === "pf")).toHaveLength(0);
     const seul = construireLignes(comp([{ domaine: "Plomberie", prixEstimeEuros: 20 }]), { postes: [...postes, forfait], categories, dureeAnnees: 3 }).lignes;
     expect(seul.filter((l) => l.posteId === "pf")).toHaveLength(1);
     expect(seul.find((l) => l.posteId === "pf")!.aVerifier).toBe(false);
