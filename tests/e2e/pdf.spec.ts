@@ -61,6 +61,25 @@ test.describe("Impression et PDF", () => {
     expect(texte).toContain("Sortie : ME");
   });
 
+  test("PDF : colonnes Vétusté % et Part locataire % séparées, dans l'ordre, sans débordement de la page", async ({ agence }) => {
+    const d = await agence.semerDetaille();
+    const pdf = await genererPdf(agence.id, d.id);
+    const texte = texteDuPdf(pdf);
+    // L'en-tête « Part locataire % » peut passer à la ligne dans sa colonne étroite : on tolère le retour entre les mots.
+    expect(texte).toMatch(/PU TTC Vétusté % Part (Total TTC )?locataire %/i);
+    expect(texte).toMatch(/Vétusté %/i);
+    expect(texte).toMatch(/Part .*locataire %/i);
+    expect(texte).not.toContain("abattement");
+    const dir = mkdtempSync(path.join(tmpdir(), "edl-pdf-"));
+    const f = path.join(dir, "d.pdf");
+    writeFileSync(f, pdf);
+    const bbox = execFileSync("pdftotext", ["-bbox", f, "-"], { encoding: "utf8" });
+    const largeur = Number(/<page width="([\d.]+)"/.exec(bbox)![1]);
+    const xMax = [...bbox.matchAll(/xMax="([\d.]+)"/g)].map((m) => Number(m[1]));
+    expect(Math.max(...xMax)).toBeLessThanOrEqual(largeur - (8 / 25.4) * 72); // marge droite d'au moins 8 mm
+    expect(Math.min(...[...bbox.matchAll(/xMin="([\d.]+)"/g)].map((m) => Number(m[1])))).toBeGreaterThanOrEqual((8 / 25.4) * 72);
+  });
+
   test("genererPdf : dossier d'une autre agence -> NonTrouve", async ({ agence }) => {
     const d = await agence.semerDetaille();
     const autre = await prisma.agence.create({ data: { nom: "Autre", email: `autre-${Date.now()}@example.test`, motDePasseHash: "x" } });

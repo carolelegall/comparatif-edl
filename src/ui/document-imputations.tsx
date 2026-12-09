@@ -1,5 +1,5 @@
 import { dureeOccupationAnnees } from "@/src/domain/duree";
-import { formaterEuros } from "@/src/domain/nombres";
+import { complementPct, formaterEuros } from "@/src/domain/nombres";
 import { calculerRecap, montantsLigne } from "@/src/domain/recap";
 import type { EtatDossierVue, LigneVue } from "@/src/dossiers/vue";
 import { formaterDate } from "./dates";
@@ -25,14 +25,15 @@ type Props = {
   editeLe: string;
 };
 
-/** Sept colonnes (A4 portrait) ; photos en sous-ligne sous chaque ligne qui en a. */
+/** Huit colonnes (A4 portrait) ; photos en sous-ligne sous chaque ligne qui en a. */
 const COLONNES = [
   { nom: "Élément / constat", classe: "c-element" },
   { nom: "Travaux", classe: "c-travaux" },
   { nom: "Qté", classe: "c-nombre" },
   { nom: "Unité", classe: "c-unite" },
   { nom: "PU TTC", classe: "c-montant c-pu" },
-  { nom: "Part locataire", classe: "c-montant c-part" },
+  { nom: "Vétusté %", classe: "c-montant c-pct" },
+  { nom: "Part locataire %", classe: "c-montant c-pct c-part" },
   { nom: "Total TTC", classe: "c-montant c-total" },
 ] as const;
 
@@ -60,15 +61,8 @@ function CelluleUnitaire({ l }: { l: LigneVue }) {
   return <span>{l.prixUnitaireCentimes === null ? "—" : formaterEuros(l.prixUnitaireCentimes)}</span>;
 }
 
-function CellulePart({ l }: { l: LigneVue }) {
-  if (l.pctLocataire === null) return <span className="manquant">à compléter</span>;
-  const abattement = Math.round((100 - l.pctLocataire) * 100) / 100;
-  return (
-    <>
-      <span>{formaterPct(l.pctLocataire)}</span>
-      <span className="petit">abattement {formaterPct(abattement)}</span>
-    </>
-  );
+function CellulePct({ pct }: { pct: number | null }) {
+  return pct === null ? <span className="manquant">à compléter</span> : <span>{formaterPct(pct)}</span>;
 }
 
 function CelluleTotal({ l }: { l: LigneVue }) {
@@ -98,7 +92,8 @@ function LigneImpression({ l, images }: { l: LigneVue; images: ImageImpression[]
         <td className="c-nombre">{l.quantite.toLocaleString("fr-FR")}</td>
         <td className="c-unite">{l.unite}</td>
         <td className="c-montant"><CelluleUnitaire l={l} /></td>
-        <td className="c-montant"><CellulePart l={l} /></td>
+        <td className="c-montant"><CellulePct pct={l.pctLocataire === null ? null : complementPct(l.pctLocataire)} /></td>
+        <td className="c-montant c-part"><CellulePct pct={l.pctLocataire} /></td>
         <td className="c-montant"><CelluleTotal l={l} /></td>
       </tr>
       {images.length > 0 && (

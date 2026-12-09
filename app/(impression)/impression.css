@@ -84,8 +84,8 @@ table.imputations tr, table.imputations tbody.ligne { break-inside: avoid; page-
 .imputations tbody.ligne { border-bottom: 0.5pt solid var(--trait); }
 .imputations tbody.ligne:last-of-type { border-bottom: 0.8pt solid var(--texte); }
 .imputations tbody.ligne tr:first-child td { padding-top: 2.2mm; }
-.c-element { width: 31%; } .c-travaux { width: 24%; } .c-nombre { width: 5%; } .c-unite { width: 6.5%; }
-.c-pu { width: 10.5%; } .c-part { width: 12.5%; } .c-total { width: 10.5%; }
+.c-element { width: 26%; } .c-travaux { width: 19.5%; } .c-nombre { width: 5%; } .c-unite { width: 6%; }
+.c-pu { width: 10.5%; } .c-pct { width: 9.5%; } .c-part { width: 12.5%; } .c-total { width: 10.5%; }
 .imputations th.c-nombre, .imputations td.c-nombre, .imputations th.c-montant, .imputations td.c-montant { text-align: right; }
 .element { display: block; font-size: 9.5pt; margin-bottom: 0.8mm; }
 .constat { margin-top: 0.5mm; }
@@ -96,7 +96,7 @@ table.imputations tr, table.imputations tbody.ligne { break-inside: avoid; page-
 .petit { display: block; white-space: nowrap; font-size: 7pt; color: var(--discret); }
 .fort { display: block; font-weight: 700; font-size: 9.5pt; }
 .manquant { display: block; font-weight: 600; font-size: 7.5pt; text-decoration: underline; text-decoration-thickness: 0.5pt; }
-.c-part > span:first-child { font-size: 10.5pt; font-weight: 600; }
+.c-part { font-weight: 600; }
 .imputations tr.photos-ligne td { padding: 0 1.5mm 2.5mm; }
 .photos { display: flex; gap: 4mm; }
 .photos figure { width: 66mm; }

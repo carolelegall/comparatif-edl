@@ -111,10 +111,19 @@ test.describe("Écran du dossier", () => {
     await expect(groupe(page, "Salon").getByTestId("sous-total")).toHaveText(euros("27,00"));
 
     // Pourcentage hors bornes
-    await murs.getByRole("button", { name: /^Part locataire/ }).click();
-    await murs.getByRole("textbox", { name: "Part locataire" }).fill("150");
+    for (const colonne of ["Part locataire", "Vétusté"]) {
+      await murs.getByRole("button", { name: new RegExp(`^${colonne}`) }).click();
+      await murs.getByRole("textbox", { name: colonne }).fill("150");
+      await page.keyboard.press("Enter");
+      await expect(murs.getByRole("alert")).toBeVisible();
+      await expect(murs.getByRole("textbox", { name: colonne })).toHaveClass(/border-destructive/);
+      await page.keyboard.press("Escape");
+    }
+    await murs.getByRole("button", { name: /^Vétusté/ }).click();
+    await murs.getByRole("textbox", { name: "Vétusté" }).fill("12,345"); // plus de 2 décimales
     await page.keyboard.press("Enter");
     await expect(murs.getByRole("alert")).toBeVisible();
+    await page.keyboard.press("Escape");
     expect(envois).toEqual([]);
   });
 
@@ -252,7 +261,8 @@ test.describe("Écran du dossier", () => {
     const d = await agence.semerDetaille();
     await prisma.ligne.update({ where: { id: d.lignes.Parquet }, data: { pctModifie: true } });
     await page.goto(`/dossiers/${d.id}`);
-    await expect(ligne(page, "Murs").getByRole("button", { name: /^Part locataire/ })).toContainText("60 %"); // part locataire, abattement 40 %
+    await expect(ligne(page, "Murs").getByRole("button", { name: /^Part locataire/ })).toContainText("60 %");
+    await expect(ligne(page, "Murs").getByRole("button", { name: /^Vétusté/ })).toContainText("40 %");
 
     await page.getByRole("button", { name: /^Date d'entrée/ }).click();
     await page.getByLabel("Date d'entrée", { exact: true }).fill("2018-01-01");
@@ -289,8 +299,45 @@ test.describe("Écran du dossier", () => {
     await murs.getByRole("button", { name: /^Part locataire/ }).click();
     await murs.getByRole("textbox", { name: "Part locataire" }).fill("50");
     await page.keyboard.press("Enter");
-    await expect(murs.getByRole("button", { name: /^Part locataire/ })).toContainText("abattement 50 %");
+    await expect(murs.getByRole("button", { name: /^Vétusté/ })).toContainText("50 %");
     await expect(groupe(page, "Salon").getByTestId("sous-total")).toHaveText(euros("25,00")); // 10 € + 15 €
+  });
+
+  test("Vétusté % et Part locataire % : modifier l'une met l'autre à jour, persiste après rechargement", async ({ page, agence }) => {
+    const d = await agence.semerDetaille();
+    const corps: Record<string, unknown>[] = [];
+    page.on("request", (r) => r.method() === "PATCH" && corps.push(r.postDataJSON()));
+    await page.goto(`/dossiers/${d.id}`);
+    const murs = ligne(page, "Murs");
+    const vetuste = murs.getByRole("button", { name: /^Vétusté/ });
+    const part = murs.getByRole("button", { name: /^Part locataire/ });
+    await expect(vetuste).toContainText("40 %");
+    await expect(part).toContainText("60 %");
+    await expect(vetuste).not.toContainText("abattement");
+
+    await vetuste.click();
+    await expect(murs.getByRole("textbox", { name: "Vétusté" })).toHaveValue("40");
+    await murs.getByRole("textbox", { name: "Vétusté" }).fill("30");
+    await page.keyboard.press("Enter");
+    await expect(vetuste).toContainText("30 %");
+    await expect(part).toContainText("70 %");
+    expect(corps.at(-1)).toEqual({ pct: 70 });
+    await expect(groupe(page, "Salon").getByTestId("sous-total")).toBeVisible();
+
+    await page.reload();
+    await expect(ligne(page, "Murs").getByRole("button", { name: /^Vétusté/ })).toContainText("30 %");
+    await expect(ligne(page, "Murs").getByRole("button", { name: /^Part locataire/ })).toContainText("70 %");
+
+    // Part locataire (clavier : F2, décimales à la française) met la vétusté à jour.
+    await ligne(page, "Murs").getByRole("button", { name: /^Part locataire/ }).focus();
+    await page.keyboard.press("F2");
+    await ligne(page, "Murs").getByRole("textbox", { name: "Part locataire" }).fill("57,14");
+    await page.keyboard.press("Enter");
+    await expect(ligne(page, "Murs").getByRole("button", { name: /^Vétusté/ })).toContainText("42,86 %");
+    expect(corps.at(-1)).toEqual({ pct: 57.14 });
+    await page.reload();
+    await expect(ligne(page, "Murs").getByRole("button", { name: /^Vétusté/ })).toContainText("42,86 %");
+    await expect(ligne(page, "Murs").getByRole("button", { name: /^Part locataire/ })).toContainText("57,14 %");
   });
 
   test("date saisie à moitié : message, rien n'est envoyé, la date n'est pas effacée", async ({ page, agence }) => {

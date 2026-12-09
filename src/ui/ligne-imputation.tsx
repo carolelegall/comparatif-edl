@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
 import { montantsLigne } from "@/src/domain/recap";
-import { formaterEuros, parserMontantCentimes, parserNombre } from "@/src/domain/nombres";
+import { complementPct, formaterEuros, parserMontantCentimes, parserNombre, parserPourcentage } from "@/src/domain/nombres";
 import { ETATS, LIBELLES_ETAT, type LigneVue } from "@/src/dossiers/vue";
 import { CelluleEditable, type ResultatSaisie } from "./cellule-editable";
 import { centimesVersSaisie, centimesVersTexte, formaterPct, nombreVersSaisie, raisonsAVerifier } from "./formats";
@@ -35,9 +35,9 @@ const quantite = (s: string): ResultatSaisie<number> => {
   const n = parserNombre(s);
   return n === null || n <= 0 || n > 1_000_000 ? { ok: false, message: "Quantité invalide : saisissez un nombre supérieur à 0." } : { ok: true, valeur: n };
 };
-const partLocataire = (s: string): ResultatSaisie<number> => {
-  const n = parserNombre(s);
-  return n === null || n > 100 ? { ok: false, message: "Pourcentage invalide : saisissez un nombre entre 0 et 100." } : { ok: true, valeur: n };
+const pourcentage = (s: string): ResultatSaisie<number> => {
+  const n = parserPourcentage(s);
+  return n === null ? { ok: false, message: "Pourcentage invalide : saisissez un nombre entre 0 et 100 (deux décimales au plus), par exemple 42,86." } : { ok: true, valeur: n };
 };
 
 const PASTILLES = {
@@ -55,7 +55,8 @@ export function LigneImputation({ ligne: l, photosDossier, actions }: { ligne: L
   const pastille = PASTILLES[l.surDevis ? "SUR_DEVIS" : l.origine === "SUR_DEVIS" ? "MODIFIE" : l.origine];
   const raisons = l.aVerifier ? raisonsAVerifier(l) : [];
   const modifier = (corps: Record<string, unknown>, local: Partial<LigneVue>) => actions.modifier(l.id, corps, local);
-  const abattement = l.pctLocataire === null ? null : Math.round((100 - l.pctLocataire) * 100) / 100;
+  const abattement = l.pctLocataire === null ? null : complementPct(l.pctLocataire);
+  const enregistrerPart = (part: number) => modifier({ pct: part }, { pctLocataire: part, pctModifie: true });
 
   const cellEtat = (role: "Entrée" | "Sortie") => {
     const cle = role === "Entrée" ? "etatEntree" : "etatSortie";
@@ -164,21 +165,22 @@ export function LigneImputation({ ligne: l, photosDossier, actions }: { ligne: L
       </td>
       <td className="px-1 py-2">
         <CelluleEditable
+          etiquette="Vétusté" align="droite"
+          affichage={abattement === null ? <span className="text-xs font-medium text-amber-700">à compléter</span> : <span className="tabular-nums">{formaterPct(abattement)}</span>}
+          texteAccessible={abattement === null ? "à compléter" : formaterPct(abattement)}
+          saisieInitiale={abattement === null ? "" : nombreVersSaisie(abattement)}
+          valider={pourcentage}
+          onSave={(v) => enregistrerPart(complementPct(v))}
+        />
+      </td>
+      <td className="px-1 py-2">
+        <CelluleEditable
           etiquette="Part locataire" align="droite"
-          affichage={
-            l.pctLocataire === null ? (
-              <span className="text-xs font-medium text-amber-700">à compléter</span>
-            ) : (
-              <>
-                <span className="font-medium tabular-nums">{formaterPct(l.pctLocataire)}</span>
-                <span className="block text-[11px] text-muted-foreground">abattement {formaterPct(abattement!)}</span>
-              </>
-            )
-          }
-          texteAccessible={l.pctLocataire === null ? "à compléter" : `${formaterPct(l.pctLocataire)}, abattement de vétusté ${formaterPct(abattement!)}`}
+          affichage={l.pctLocataire === null ? <span className="text-xs font-medium text-amber-700">à compléter</span> : <span className="font-medium tabular-nums">{formaterPct(l.pctLocataire)}</span>}
+          texteAccessible={l.pctLocataire === null ? "à compléter" : formaterPct(l.pctLocataire)}
           saisieInitiale={l.pctLocataire === null ? "" : nombreVersSaisie(l.pctLocataire)}
-          valider={partLocataire}
-          onSave={(part) => modifier({ pct: part }, { pctLocataire: part, pctModifie: true })}
+          valider={pourcentage}
+          onSave={enregistrerPart}
         />
       </td>
       <td className="px-1 py-2 text-right">
