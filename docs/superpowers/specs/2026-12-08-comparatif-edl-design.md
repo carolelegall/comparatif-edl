@@ -164,7 +164,7 @@ Les deux parties sont visuellement bien distinctes à l'écran et produites dans
 - **Rapport détachable** (partie 2) : PDF séparé.
 - Envoi : par e-mail **à l'utilisateur** et téléchargeables depuis le dossier. Jamais d'envoi au locataire.
 - **Impression directe depuis le site** : bouton « Imprimer » pour le courrier, la partie 1 et la partie 2 (mise en page adaptée à l'impression A4, photos incluses).
-- Les en-têtes portent le logo et les coordonnées de l'agence (paramètres du compte). *[Choix du concepteur.]*
+- **Identité de l'agence sur les documents** *(décidé le 9 décembre 2026, avancé à l'étape 1)* : en-tête avec logo et nom commercial ; pied de page avec raison sociale, forme juridique, capital, adresse, téléphone, e-mail, RCS (ville + numéro), SIREN, et un champ libre facultatif « Mentions complémentaires ». L'agence renseigne et modifie elle-même ces informations dans sa page « Paramètres de l'agence » (logo PNG/JPEG importé) ; les champs vides n'apparaissent pas. Aucun justificatif (Kbis ou autre) n'est demandé.
 
 ## 7. Lecture des documents par l'IA
 
