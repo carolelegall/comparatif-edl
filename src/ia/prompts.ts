@@ -1,5 +1,6 @@
 import type { Role } from "./client";
 import type { EntreeComparaison } from "./schemas";
+import { CODE_FORFAIT_DEPLACEMENT } from "@/src/dossiers/construire-lignes";
 
 export const SYSTEM_EXTRACTION = `Tu es un expert en états des lieux locatifs en France. Tu lis un état des lieux (document PDF ou image scannée, produit par n'importe quel logiciel) et tu en extrais une structure normalisée.
 
@@ -32,6 +33,7 @@ Règles impératives :
 - Recopie les libellés d'état (etatEntreeLibelle, etatSortieLibelle) et les observations tels qu'ils figurent dans les EDL ; chaîne vide si l'élément n'existe pas à l'entrée.
 - posteCode : choisis un code dans la liste de postes fournie ; sinon null et renseigne prixEstimeEuros (TTC, fourniture + pose, au prix du marché français). Si posteCode est renseigné, prixEstimeEuros est null.
 - categorieCode : choisis un code dans la liste des catégories de vétusté fournie.
+- Ne compte jamais de frais de déplacement ni de prise en charge : ils sont ajoutés automatiquement.
 - quantite : quantités réalistes, exprimées dans l'unité du poste (m² de mur d'une pièce, nombre de trous, heures de ménage, etc.).
 - travaux : reprends toujours précisément ce que note l'état des lieux de sortie, pour que l'agence puisse justifier la retenue (« Nettoyage : four non nettoyé, hotte grasse, traces de calcaire sur la robinetterie » plutôt que « Nettoyage de la cuisine »). Quand une ligne regroupe plusieurs éléments, énumère-les tous.
 - Ménage / nettoyage insuffisant : utilise les postes de nettoyage, facturés à l'heure ; quantite = nombre d'heures réaliste pour remettre l'élément ou la pièce en état de propreté (par demi-heure, 0,5 h au minimum).
@@ -48,7 +50,7 @@ ${JSON.stringify(e.entree)}
 ${JSON.stringify(e.sortie)}
 
 POSTES DE LA BIBLIOTHÈQUE (code | libellé | unité | domaine) :
-${e.postes.map((p) => `${p.code} | ${p.libelle} | ${p.unite} | ${p.domaine}`).join("\n")}
+${e.postes.filter((p) => p.code !== CODE_FORFAIT_DEPLACEMENT).map((p) => `${p.code} | ${p.libelle} | ${p.unite} | ${p.domaine}`).join("\n")}
 
 CATÉGORIES DE VÉTUSTÉ (code | libellé) :
 ${e.categories.map((c) => `${c.code} | ${c.libelle}`).join("\n")}

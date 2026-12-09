@@ -43,6 +43,25 @@ describe("construireLignes", () => {
     );
     expect(lignes[0]).toMatchObject({ prixUnitaireCentimes: 0, pctLocataire: 0, pctModifie: true, aVerifier: true, posteId: null, origine: "ESTIME_IA", categorieId: "c4", surDevis: false });
   });
+  it("un forfait prise en charge et déplacement par corps de métier chiffré, à vérifier s'il y en a plusieurs", () => {
+    const forfait = { id: "pf", code: "FORFAIT_PRISE_EN_CHARGE_ET_DEPLACEMENT", libelle: "Forfait", domaine: "Divers", unite: "u", prixCentimes: 5500, surDevisParDefaut: false, aValider: false, categorieId: "c4" } as Poste;
+    const c = comp([
+      { domaine: "Électricité", prixEstimeEuros: 10 },
+      { domaine: "Plomberie", prixEstimeEuros: 20 },
+      { domaine: "electricite", prixEstimeEuros: 5 },
+      { domaine: "Nettoyage", type: "REPRIS_PROPRIETAIRE" },
+      { domaine: "Peinture", prixEstimeEuros: 30 },
+    ]);
+    const { lignes } = construireLignes(c, { postes: [...postes, forfait], categories, dureeAnnees: 3 });
+    const forfaits = lignes.filter((l) => l.posteId === "pf");
+    expect(forfaits.map((l) => l.domaine)).toEqual(["Électricité", "Plomberie"]);
+    expect(forfaits[0]).toMatchObject({ piece: "Frais d'intervention", prixUnitaireCentimes: 5500, pctLocataire: 100, aVerifier: true, quantite: 1 });
+    expect(lignes.at(-1)!.posteId).toBe("pf");
+    const seul = construireLignes(comp([{ domaine: "Plomberie", prixEstimeEuros: 20 }]), { postes: [...postes, forfait], categories, dureeAnnees: 3 }).lignes;
+    expect(seul.filter((l) => l.posteId === "pf")).toHaveLength(1);
+    expect(seul.find((l) => l.posteId === "pf")!.aVerifier).toBe(false);
+    expect(construireLignes(comp([{ domaine: "Plomberie", prixEstimeEuros: 20 }]), ctx()).lignes).toHaveLength(1);
+  });
   it("usure normale et sécurité hors tableau", () => {
     const r = construireLignes(comp([{ type: "USURE_NORMALE" }, { type: "SECURITE" }]), ctx());
     expect(r.lignes).toHaveLength(0);

@@ -47,3 +47,13 @@ Vérification : seule la comparaison a été relancée sur les deux lectures de 
 - **Seed** : un poste encore « à valider » en base prend désormais le prix du fichier `postes.json` au re-seed. Un prix déjà validé (aValider = false) n'est jamais écrasé. C'est ce qui permettra d'intégrer le tableur de prix de l'administratrice.
 - **Détail des constats** : l'intitulé des travaux doit toujours reprendre précisément ce que note l'état des lieux (par exemple la liste des éléments non nettoyés), pour justifier la retenue.
 - **Pas de nouvel appel à l'IA** avant que la bibliothèque de prix soit définitive (demande de l'administratrice, pour préserver ses crédits). Le travailleur d'analyse est arrêté.
+
+## Nouvelle bibliothèque de prix (9 décembre)
+
+- **Base** : la grille de réparations locatives de l'administratrice (prix TTC, mise à jour 2013, corrections manuscrites : rebouchage de trou à 9 €, main-d'œuvre 55 €/h, prise en charge et déplacement 55 €). 97 postes répartis en électricité, menuiserie/serrurerie, sols, plomberie, extérieurs, divers, vitrerie et nettoyage, dont les forfaits de nettoyage complet T1 à T6.
+- **Anciens postes que la grille ne couvre pas** (peinture, papier peint, carrelage, portes, robinets, clés, badges…) : 46 postes conservés, **sur devis par défaut**, pour que l'IA n'invente pas de prix. 22 anciens postes, remplacés par ceux de la grille, sont retirés.
+- **Extérieurs** : sur devis par défaut (règle donnée plus tôt) ; le prix de la grille reste en mémoire.
+- **Catégories de vétusté** : la grille est « sans vétusté » (prix bruts). Les catégories ont été proposées par Claude et restent à valider par l'administratrice.
+- **Forfait prise en charge et déplacement (55 €)** : ajouté automatiquement par le code, jamais par l'IA. Un forfait par corps de métier qui a au moins une ligne chiffrée hors devis (électricité, plomberie, nettoyage), dans une rubrique « Frais d'intervention ». S'il y en a plusieurs, ils sont « à vérifier » : l'agence n'en garde qu'un si elle le souhaite (Supprimer). Corps de métier concernés : la liste `CORPS_AVEC_FORFAIT` dans `construire-lignes.ts`.
+- **Seed** : le fichier `postes.json` fait foi ; un poste qui n'y figure plus est retiré de la base.
+- Toujours **aucun nouvel appel à l'IA** : la vérification réelle se fera en une seule fois, quand la bibliothèque sera définitive.

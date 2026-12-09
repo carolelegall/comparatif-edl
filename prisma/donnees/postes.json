@@ -1,13 +1,973 @@
 [
   {
-    "code": "REBOUCHAGE_TROU",
-    "libelle": "Rebouchage de trou de cheville (par trou)",
-    "domaine": "Peinture",
+    "code": "APPLIQUE_LINOLITE_AVEC_TUBE",
+    "libelle": "Applique linolite (avec tube)",
+    "domaine": "Électricité",
     "unite": "u",
-    "prixCentimes": 800,
+    "prixCentimes": 4681,
+    "surDevisParDefaut": false,
+    "categorie": "L8",
+    "aValider": false
+  },
+  {
+    "code": "CLE_ELECTRONIQUE_L_UNITE",
+    "libelle": "Clé électronique (l'unité)",
+    "domaine": "Électricité",
+    "unite": "u",
+    "prixCentimes": 1749,
+    "surDevisParDefaut": false,
+    "categorie": "SANS",
+    "aValider": false
+  },
+  {
+    "code": "COMBINE_INTERPHONE",
+    "libelle": "Combiné interphone",
+    "domaine": "Électricité",
+    "unite": "u",
+    "prixCentimes": 4393,
+    "surDevisParDefaut": false,
+    "categorie": "L10",
+    "aValider": false
+  },
+  {
+    "code": "DOUILLE",
+    "libelle": "Douille",
+    "domaine": "Électricité",
+    "unite": "u",
+    "prixCentimes": 748,
+    "surDevisParDefaut": false,
+    "categorie": "L8",
+    "aValider": false
+  },
+  {
+    "code": "FUSIBLE",
+    "libelle": "Fusible",
+    "domaine": "Électricité",
+    "unite": "u",
+    "prixCentimes": 748,
+    "surDevisParDefaut": false,
+    "categorie": "L15",
+    "aValider": false
+  },
+  {
+    "code": "INTERRUPTEUR_SIMPLE",
+    "libelle": "Interrupteur simple",
+    "domaine": "Électricité",
+    "unite": "u",
+    "prixCentimes": 1059,
+    "surDevisParDefaut": false,
+    "categorie": "L15",
+    "aValider": false
+  },
+  {
+    "code": "INTERRUPTEUR_DOUBLE",
+    "libelle": "Interrupteur double",
+    "domaine": "Électricité",
+    "unite": "u",
+    "prixCentimes": 1410,
+    "surDevisParDefaut": false,
+    "categorie": "L15",
+    "aValider": false
+  },
+  {
+    "code": "PREJUDICE_FIL_COUPE_AU_RAS_DU_MUR_OU_DU_",
+    "libelle": "Préjudice fil coupé au ras du mur ou du plafond",
+    "domaine": "Électricité",
+    "unite": "u",
+    "prixCentimes": 3841,
+    "surDevisParDefaut": false,
+    "categorie": "SANS",
+    "aValider": false
+  },
+  {
+    "code": "PRISE_SIMPLE_10_16_A",
+    "libelle": "Prise simple 10/16 A",
+    "domaine": "Électricité",
+    "unite": "u",
+    "prixCentimes": 1112,
+    "surDevisParDefaut": false,
+    "categorie": "L15",
+    "aValider": false
+  },
+  {
+    "code": "PRISE_32_A",
+    "libelle": "Prise 32 A",
+    "domaine": "Électricité",
+    "unite": "u",
+    "prixCentimes": 2825,
+    "surDevisParDefaut": false,
+    "categorie": "L15",
+    "aValider": false
+  },
+  {
+    "code": "PRISE_TELEPHONE",
+    "libelle": "Prise téléphone",
+    "domaine": "Électricité",
+    "unite": "u",
+    "prixCentimes": 1765,
+    "surDevisParDefaut": false,
+    "categorie": "L15",
+    "aValider": false
+  },
+  {
+    "code": "PRISE_TV_CABLE",
+    "libelle": "Prise TV / câble",
+    "domaine": "Électricité",
+    "unite": "u",
+    "prixCentimes": 2648,
+    "surDevisParDefaut": false,
+    "categorie": "L15",
+    "aValider": false
+  },
+  {
+    "code": "REFIXATION_MOULURE_PAR_PIECE",
+    "libelle": "Refixation moulure (par pièce)",
+    "domaine": "Électricité",
+    "unite": "pièce",
+    "prixCentimes": 3841,
+    "surDevisParDefaut": false,
+    "categorie": "SANS",
+    "aValider": false
+  },
+  {
+    "code": "REMPLACEMENT_SONNETTE",
+    "libelle": "Remplacement sonnette",
+    "domaine": "Électricité",
+    "unite": "u",
+    "prixCentimes": 3090,
+    "surDevisParDefaut": false,
+    "categorie": "L15",
+    "aValider": false
+  },
+  {
+    "code": "VERIFICATION_INSTALLATION_ELECTRIQUE_SAN",
+    "libelle": "Vérification installation électrique (sans alimentation)",
+    "domaine": "Électricité",
+    "unite": "u",
+    "prixCentimes": 9000,
+    "surDevisParDefaut": false,
+    "categorie": "SANS",
+    "aValider": false
+  },
+  {
+    "code": "ATTACHE_FLEAU_DE_VOLET_PLASTIQUE",
+    "libelle": "Attache (fléau) de volet plastique",
+    "domaine": "Menuiserie / serrurerie",
+    "unite": "u",
+    "prixCentimes": 2441,
+    "surDevisParDefaut": false,
+    "categorie": "L15",
+    "aValider": false
+  },
+  {
+    "code": "BALAI_DE_PORTE_JOINT_BAS_DE_PORTE_D_ENTR",
+    "libelle": "Balai de porte (joint bas de porte d'entrée)",
+    "domaine": "Menuiserie / serrurerie",
+    "unite": "u",
+    "prixCentimes": 2766,
+    "surDevisParDefaut": false,
+    "categorie": "L10",
+    "aValider": false
+  },
+  {
+    "code": "CANON_DE_SERRURE_DE_SURETE_ORDINAIRE",
+    "libelle": "Canon de serrure de sûreté ordinaire",
+    "domaine": "Menuiserie / serrurerie",
+    "unite": "u",
+    "prixCentimes": 2767,
+    "surDevisParDefaut": false,
+    "categorie": "L10",
+    "aValider": false
+  },
+  {
+    "code": "CANON_DE_SERRURE_DE_SURETE_PORTE_BLINDEE",
+    "libelle": "Canon de serrure de sûreté porte blindée",
+    "domaine": "Menuiserie / serrurerie",
+    "unite": "u",
+    "prixCentimes": 12204,
+    "surDevisParDefaut": false,
+    "categorie": "L10",
+    "aValider": false
+  },
+  {
+    "code": "ETAGERE_DE_PLACARD_L_UNITE",
+    "libelle": "Étagère de placard (l'unité)",
+    "domaine": "Menuiserie / serrurerie",
+    "unite": "u",
+    "prixCentimes": 6509,
+    "surDevisParDefaut": false,
+    "categorie": "L15",
+    "aValider": false
+  },
+  {
+    "code": "GACHE_DE_SERRURE_PORTE_BLINDEE",
+    "libelle": "Gâche de serrure porte blindée",
+    "domaine": "Menuiserie / serrurerie",
+    "unite": "u",
+    "prixCentimes": 1465,
+    "surDevisParDefaut": false,
+    "categorie": "L10",
+    "aValider": false
+  },
+  {
+    "code": "GRILLE_DE_VENTILATION_AUTOREGLABLE",
+    "libelle": "Grille de ventilation autoréglable",
+    "domaine": "Menuiserie / serrurerie",
+    "unite": "u",
+    "prixCentimes": 2767,
+    "surDevisParDefaut": false,
+    "categorie": "L10",
+    "aValider": false
+  },
+  {
+    "code": "JUDAS_OPTIQUE",
+    "libelle": "Judas optique",
+    "domaine": "Menuiserie / serrurerie",
+    "unite": "u",
+    "prixCentimes": 2441,
+    "surDevisParDefaut": false,
+    "categorie": "L10",
+    "aValider": false
+  },
+  {
+    "code": "LAME_DE_JALOUSIE",
+    "libelle": "Lame de jalousie",
+    "domaine": "Menuiserie / serrurerie",
+    "unite": "u",
+    "prixCentimes": 3254,
+    "surDevisParDefaut": false,
+    "categorie": "L15",
+    "aValider": false
+  },
+  {
+    "code": "LOQUETEAU_MAGNETIQUE",
+    "libelle": "Loqueteau magnétique",
+    "domaine": "Menuiserie / serrurerie",
+    "unite": "u",
+    "prixCentimes": 651,
+    "surDevisParDefaut": false,
+    "categorie": "L10",
+    "aValider": false
+  },
+  {
+    "code": "POIGNEE_DE_PLACARD",
+    "libelle": "Poignée de placard",
+    "domaine": "Menuiserie / serrurerie",
+    "unite": "u",
+    "prixCentimes": 813,
+    "surDevisParDefaut": false,
+    "categorie": "L10",
+    "aValider": false
+  },
+  {
+    "code": "PORTE_DE_BOITE_AUX_LETTRES",
+    "libelle": "Porte de boîte aux lettres",
+    "domaine": "Menuiserie / serrurerie",
+    "unite": "u",
+    "prixCentimes": 5696,
+    "surDevisParDefaut": false,
+    "categorie": "L15",
+    "aValider": false
+  },
+  {
+    "code": "RACCORD_DE_CHAMBRANLE_OU_CHAMPLAT",
+    "libelle": "Raccord de chambranle ou champlat",
+    "domaine": "Menuiserie / serrurerie",
+    "unite": "u",
+    "prixCentimes": 4067,
+    "surDevisParDefaut": false,
+    "categorie": "L20",
+    "aValider": false
+  },
+  {
+    "code": "RACCORD_DE_PLINTHE",
+    "libelle": "Raccord de plinthe",
+    "domaine": "Menuiserie / serrurerie",
+    "unite": "ml",
+    "prixCentimes": 895,
+    "surDevisParDefaut": false,
+    "categorie": "L15",
+    "aValider": false
+  },
+  {
+    "code": "RAIL_DE_JALOUSIE",
+    "libelle": "Rail de jalousie",
+    "domaine": "Menuiserie / serrurerie",
+    "unite": "u",
+    "prixCentimes": 6509,
+    "surDevisParDefaut": false,
+    "categorie": "L15",
+    "aValider": false
+  },
+  {
+    "code": "RAIL_DE_PORTE_DE_PLACARD_COULISSANTE",
+    "libelle": "Rail de porte de placard coulissante",
+    "domaine": "Menuiserie / serrurerie",
+    "unite": "u",
+    "prixCentimes": 6509,
+    "surDevisParDefaut": false,
+    "categorie": "L15",
+    "aValider": false
+  },
+  {
+    "code": "REFIXATION_DE_PAUMELLE",
+    "libelle": "Refixation de paumelle",
+    "domaine": "Menuiserie / serrurerie",
+    "unite": "u",
+    "prixCentimes": 976,
+    "surDevisParDefaut": false,
+    "categorie": "L10",
+    "aValider": false
+  },
+  {
+    "code": "REMPLACEMENT_DE_VERROU",
+    "libelle": "Remplacement de verrou",
+    "domaine": "Menuiserie / serrurerie",
+    "unite": "u",
+    "prixCentimes": 4067,
+    "surDevisParDefaut": false,
+    "categorie": "L10",
+    "aValider": false
+  },
+  {
+    "code": "RIVE_BLOC_POIGNEE_DE_PORTE",
+    "libelle": "Rive bloc (poignée de porte)",
+    "domaine": "Menuiserie / serrurerie",
+    "unite": "u",
+    "prixCentimes": 2139,
+    "surDevisParDefaut": false,
+    "categorie": "L10",
+    "aValider": false
+  },
+  {
+    "code": "SERRURE_DE_BOITE_AUX_LETTRES",
+    "libelle": "Serrure de boîte aux lettres",
+    "domaine": "Menuiserie / serrurerie",
+    "unite": "u",
+    "prixCentimes": 1626,
+    "surDevisParDefaut": false,
+    "categorie": "L10",
+    "aValider": false
+  },
+  {
+    "code": "SERRURE_DE_CAVE",
+    "libelle": "Serrure de cave",
+    "domaine": "Menuiserie / serrurerie",
+    "unite": "u",
+    "prixCentimes": 2928,
+    "surDevisParDefaut": false,
+    "categorie": "L10",
+    "aValider": false
+  },
+  {
+    "code": "SONNETTE_MECANIQUE",
+    "libelle": "Sonnette mécanique",
+    "domaine": "Menuiserie / serrurerie",
+    "unite": "u",
+    "prixCentimes": 1626,
+    "surDevisParDefaut": false,
+    "categorie": "L15",
+    "aValider": false
+  },
+  {
+    "code": "BARRE_DE_SEUIL",
+    "libelle": "Barre de seuil",
+    "domaine": "Revêtement de sols",
+    "unite": "ml",
+    "prixCentimes": 976,
+    "surDevisParDefaut": false,
+    "categorie": "L10",
+    "aValider": false
+  },
+  {
+    "code": "BRULURE_DE_MOQUETTE_L_UNITE",
+    "libelle": "Brûlure de moquette (l'unité)",
+    "domaine": "Revêtement de sols",
+    "unite": "u",
+    "prixCentimes": 1626,
     "surDevisParDefaut": false,
     "categorie": "REVETEMENT",
-    "aValider": true
+    "aValider": false
+  },
+  {
+    "code": "DALLE_PLASTIQUE_LA_DALLE_JUSQU_A_5",
+    "libelle": "Dalle plastique (la dalle, jusqu'à 5)",
+    "domaine": "Revêtement de sols",
+    "unite": "u",
+    "prixCentimes": 2848,
+    "surDevisParDefaut": false,
+    "categorie": "REVETEMENT",
+    "aValider": false
+  },
+  {
+    "code": "DEPOSE_D_UN_REVETEMENT_DE_SOL_AJOUTE",
+    "libelle": "Dépose d'un revêtement de sol ajouté",
+    "domaine": "Revêtement de sols",
+    "unite": "u",
+    "prixCentimes": 8136,
+    "surDevisParDefaut": false,
+    "categorie": "SANS",
+    "aValider": false
+  },
+  {
+    "code": "LAME_DE_PARQUET_L_UNITE",
+    "libelle": "Lame de parquet (l'unité)",
+    "domaine": "Revêtement de sols",
+    "unite": "u",
+    "prixCentimes": 4881,
+    "surDevisParDefaut": false,
+    "categorie": "REVETEMENT",
+    "aValider": false
+  },
+  {
+    "code": "PONCAGE_ET_VITRIFICATION_DE_PARQUET",
+    "libelle": "Ponçage et vitrification de parquet",
+    "domaine": "Revêtement de sols",
+    "unite": "m²",
+    "prixCentimes": 2277,
+    "surDevisParDefaut": false,
+    "categorie": "L25",
+    "aValider": false
+  },
+  {
+    "code": "PONCAGE_SEUL_DE_PARQUET",
+    "libelle": "Ponçage seul de parquet",
+    "domaine": "Revêtement de sols",
+    "unite": "m²",
+    "prixCentimes": 1951,
+    "surDevisParDefaut": false,
+    "categorie": "L25",
+    "aValider": false
+  },
+  {
+    "code": "BOUCHON_EVIER_LAVABO_BAIGNOIRE",
+    "libelle": "Bouchon (évier, lavabo, baignoire)",
+    "domaine": "Plomberie",
+    "unite": "u",
+    "prixCentimes": 2337,
+    "surDevisParDefaut": false,
+    "categorie": "L10",
+    "aValider": false
+  },
+  {
+    "code": "CHAINETTE_EVIER_LAVABO_BAIGNOIRE",
+    "libelle": "Chaînette (évier, lavabo, baignoire)",
+    "domaine": "Plomberie",
+    "unite": "u",
+    "prixCentimes": 651,
+    "surDevisParDefaut": false,
+    "categorie": "L10",
+    "aValider": false
+  },
+  {
+    "code": "CONE_DE_CHASSE",
+    "libelle": "Cône de chasse",
+    "domaine": "Plomberie",
+    "unite": "u",
+    "prixCentimes": 1302,
+    "surDevisParDefaut": false,
+    "categorie": "L10",
+    "aValider": false
+  },
+  {
+    "code": "COUVERCLE_DE_RESERVOIR_DE_CHASSE",
+    "libelle": "Couvercle de réservoir de chasse",
+    "domaine": "Plomberie",
+    "unite": "u",
+    "prixCentimes": 2441,
+    "surDevisParDefaut": false,
+    "categorie": "L20",
+    "aValider": false
+  },
+  {
+    "code": "DEBOUCHAGE_D_UN_ELEMENT_SANITAIRE",
+    "libelle": "Débouchage d'un élément sanitaire",
+    "domaine": "Plomberie",
+    "unite": "u",
+    "prixCentimes": 3194,
+    "surDevisParDefaut": false,
+    "categorie": "SANS",
+    "aValider": false
+  },
+  {
+    "code": "DEPOSE_DE_ROBINET_NON_CONFORME",
+    "libelle": "Dépose de robinet non conforme",
+    "domaine": "Plomberie",
+    "unite": "u",
+    "prixCentimes": 3457,
+    "surDevisParDefaut": false,
+    "categorie": "SANS",
+    "aValider": false
+  },
+  {
+    "code": "SUPPORT_DE_DOUCHETTE",
+    "libelle": "Support de douchette",
+    "domaine": "Plomberie",
+    "unite": "u",
+    "prixCentimes": 2373,
+    "surDevisParDefaut": false,
+    "categorie": "L10",
+    "aValider": false
+  },
+  {
+    "code": "ENSEMBLE_DOUCHE_FLEXIBLE",
+    "libelle": "Ensemble douche + flexible",
+    "domaine": "Plomberie",
+    "unite": "u",
+    "prixCentimes": 2921,
+    "surDevisParDefaut": false,
+    "categorie": "L5",
+    "aValider": false
+  },
+  {
+    "code": "ECLAT_D_EMAIL_SUR_APPAREIL_SANITAIRE_UNI",
+    "libelle": "Éclat d'émail sur appareil sanitaire (uni)",
+    "domaine": "Plomberie",
+    "unite": "u",
+    "prixCentimes": 1626,
+    "surDevisParDefaut": false,
+    "categorie": "L20",
+    "aValider": false
+  },
+  {
+    "code": "JOINT_SANITAIRE_TOUT_APPAREIL",
+    "libelle": "Joint sanitaire (tout appareil)",
+    "domaine": "Plomberie",
+    "unite": "u",
+    "prixCentimes": 3286,
+    "surDevisParDefaut": false,
+    "categorie": "L5",
+    "aValider": false
+  },
+  {
+    "code": "ABATTANT_WC",
+    "libelle": "Abattant WC",
+    "domaine": "Plomberie",
+    "unite": "u",
+    "prixCentimes": 2921,
+    "surDevisParDefaut": false,
+    "categorie": "L5",
+    "aValider": false
+  },
+  {
+    "code": "REFIXER_CUVETTE_WC",
+    "libelle": "Refixer cuvette WC",
+    "domaine": "Plomberie",
+    "unite": "u",
+    "prixCentimes": 5386,
+    "surDevisParDefaut": false,
+    "categorie": "L20",
+    "aValider": false
+  },
+  {
+    "code": "REFIXER_LAVABO",
+    "libelle": "Refixer lavabo",
+    "domaine": "Plomberie",
+    "unite": "u",
+    "prixCentimes": 4290,
+    "surDevisParDefaut": false,
+    "categorie": "L20",
+    "aValider": false
+  },
+  {
+    "code": "REMPLACEMENT_DE_VOLANT_DE_RADIATEUR",
+    "libelle": "Remplacement de volant de radiateur",
+    "domaine": "Plomberie",
+    "unite": "u",
+    "prixCentimes": 3465,
+    "surDevisParDefaut": false,
+    "categorie": "L15",
+    "aValider": false
+  },
+  {
+    "code": "RESCELLEMENT_DE_RADIATEUR",
+    "libelle": "Rescellement de radiateur",
+    "domaine": "Plomberie",
+    "unite": "u",
+    "prixCentimes": 10898,
+    "surDevisParDefaut": false,
+    "categorie": "L15",
+    "aValider": false
+  },
+  {
+    "code": "REVISION_DE_LA_ROBINETTERIE_DU_LOGEMENT",
+    "libelle": "Révision de la robinetterie du logement",
+    "domaine": "Plomberie",
+    "unite": "u",
+    "prixCentimes": 4067,
+    "surDevisParDefaut": false,
+    "categorie": "L10",
+    "aValider": false
+  },
+  {
+    "code": "HABILLAGE_DROIT_DE_BAIGNOIRE",
+    "libelle": "Habillage droit de baignoire",
+    "domaine": "Plomberie",
+    "unite": "u",
+    "prixCentimes": 5932,
+    "surDevisParDefaut": false,
+    "categorie": "L20",
+    "aValider": false
+  },
+  {
+    "code": "HABILLAGE_RETOUR_DE_BAIGNOIRE",
+    "libelle": "Habillage retour de baignoire",
+    "domaine": "Plomberie",
+    "unite": "u",
+    "prixCentimes": 3195,
+    "surDevisParDefaut": false,
+    "categorie": "L20",
+    "aValider": false
+  },
+  {
+    "code": "DEGORGEMENT_DE_DESCENTE_D_EAUX_PLUVIALES",
+    "libelle": "Dégorgement de descente d'eaux pluviales",
+    "domaine": "Extérieurs",
+    "unite": "u",
+    "prixCentimes": 2603,
+    "surDevisParDefaut": true,
+    "categorie": "SANS",
+    "aValider": false
+  },
+  {
+    "code": "DEMOUSSAGE_DE_MARQUISE_OU_TERRASSE_ACCES",
+    "libelle": "Démoussage de marquise ou terrasse accessible",
+    "domaine": "Extérieurs",
+    "unite": "u",
+    "prixCentimes": 2603,
+    "surDevisParDefaut": true,
+    "categorie": "SANS",
+    "aValider": false
+  },
+  {
+    "code": "TAILLE_DE_HAIE",
+    "libelle": "Taille de haie",
+    "domaine": "Extérieurs",
+    "unite": "ml",
+    "prixCentimes": 5532,
+    "surDevisParDefaut": true,
+    "categorie": "SANS",
+    "aValider": false
+  },
+  {
+    "code": "TONTE_DE_PELOUSE",
+    "libelle": "Tonte de pelouse",
+    "domaine": "Extérieurs",
+    "unite": "m²",
+    "prixCentimes": 5532,
+    "surDevisParDefaut": true,
+    "categorie": "SANS",
+    "aValider": false
+  },
+  {
+    "code": "VIDANGE_DE_FOSSE_SEPTIQUE",
+    "libelle": "Vidange de fosse septique",
+    "domaine": "Extérieurs",
+    "unite": "u",
+    "prixCentimes": 4880,
+    "surDevisParDefaut": true,
+    "categorie": "SANS",
+    "aValider": false
+  },
+  {
+    "code": "DEMOUSSAGE_DE_TERRASSE_ACCESSIBLE",
+    "libelle": "Démoussage de terrasse accessible",
+    "domaine": "Extérieurs",
+    "unite": "u",
+    "prixCentimes": 2603,
+    "surDevisParDefaut": true,
+    "categorie": "SANS",
+    "aValider": false
+  },
+  {
+    "code": "DALLES_COLLEES_AU_PLAFOND",
+    "libelle": "Dalles collées au plafond",
+    "domaine": "Divers",
+    "unite": "m²",
+    "prixCentimes": 2441,
+    "surDevisParDefaut": false,
+    "categorie": "REVETEMENT",
+    "aValider": false
+  },
+  {
+    "code": "DEBARRASSAGE_DU_LOGEMENT_ET_DE_LA_CAVE",
+    "libelle": "Débarrassage du logement et de la cave",
+    "domaine": "Divers",
+    "unite": "u",
+    "prixCentimes": 13017,
+    "surDevisParDefaut": false,
+    "categorie": "SANS",
+    "aValider": false
+  },
+  {
+    "code": "JOINT_DE_VIDE_ORDURES",
+    "libelle": "Joint de vide-ordures",
+    "domaine": "Divers",
+    "unite": "u",
+    "prixCentimes": 488,
+    "surDevisParDefaut": false,
+    "categorie": "L5",
+    "aValider": false
+  },
+  {
+    "code": "PREJUDICE_MUR_CREPI",
+    "libelle": "Préjudice mur crépi",
+    "domaine": "Divers",
+    "unite": "m²",
+    "prixCentimes": 1952,
+    "surDevisParDefaut": false,
+    "categorie": "REVETEMENT",
+    "aValider": false
+  },
+  {
+    "code": "RACCORD_DE_CREPI",
+    "libelle": "Raccord de crépi",
+    "domaine": "Divers",
+    "unite": "u",
+    "prixCentimes": 2928,
+    "surDevisParDefaut": false,
+    "categorie": "REVETEMENT",
+    "aValider": false
+  },
+  {
+    "code": "RAMONAGE_DE_CONDUIT_DE_FUMEE",
+    "libelle": "Ramonage de conduit de fumée",
+    "domaine": "Divers",
+    "unite": "u",
+    "prixCentimes": 4882,
+    "surDevisParDefaut": false,
+    "categorie": "SANS",
+    "aValider": false
+  },
+  {
+    "code": "REBOUCHAGE_DE_TROU_DANS_LE_MUR_PAR_TROU",
+    "libelle": "Rebouchage de trou dans le mur (par trou)",
+    "domaine": "Divers",
+    "unite": "u",
+    "prixCentimes": 900,
+    "surDevisParDefaut": false,
+    "categorie": "REVETEMENT",
+    "aValider": false
+  },
+  {
+    "code": "REMPLACEMENT_DE_JOINT_D_HUISSERIE",
+    "libelle": "Remplacement de joint d'huisserie",
+    "domaine": "Divers",
+    "unite": "ml",
+    "prixCentimes": 165,
+    "surDevisParDefaut": false,
+    "categorie": "L10",
+    "aValider": false
+  },
+  {
+    "code": "REVISION_GENERALE_DES_OUVRANTS",
+    "libelle": "Révision générale des ouvrants",
+    "domaine": "Divers",
+    "unite": "u",
+    "prixCentimes": 3841,
+    "surDevisParDefaut": false,
+    "categorie": "L10",
+    "aValider": false
+  },
+  {
+    "code": "MAIN_D_OEUVRE_A_L_HEURE",
+    "libelle": "Main d'œuvre (à l'heure)",
+    "domaine": "Divers",
+    "unite": "h",
+    "prixCentimes": 5500,
+    "surDevisParDefaut": false,
+    "categorie": "SANS",
+    "aValider": false
+  },
+  {
+    "code": "FORFAIT_PRISE_EN_CHARGE_ET_DEPLACEMENT",
+    "libelle": "Forfait prise en charge et déplacement",
+    "domaine": "Divers",
+    "unite": "u",
+    "prixCentimes": 5500,
+    "surDevisParDefaut": false,
+    "categorie": "SANS",
+    "aValider": false
+  },
+  {
+    "code": "DOUBLE_VITRAGE",
+    "libelle": "Double vitrage",
+    "domaine": "Vitrerie",
+    "unite": "m²",
+    "prixCentimes": 19526,
+    "surDevisParDefaut": false,
+    "categorie": "L25",
+    "aValider": false
+  },
+  {
+    "code": "REFECTION_DE_MASTIC",
+    "libelle": "Réfection de mastic",
+    "domaine": "Vitrerie",
+    "unite": "u",
+    "prixCentimes": 2603,
+    "surDevisParDefaut": false,
+    "categorie": "L10",
+    "aValider": false
+  },
+  {
+    "code": "TRIPLEX",
+    "libelle": "Triplex",
+    "domaine": "Vitrerie",
+    "unite": "m²",
+    "prixCentimes": 9764,
+    "surDevisParDefaut": false,
+    "categorie": "L25",
+    "aValider": false
+  },
+  {
+    "code": "VITRAGE_SIMPLE",
+    "libelle": "Vitrage simple",
+    "domaine": "Vitrerie",
+    "unite": "m²",
+    "prixCentimes": 6509,
+    "surDevisParDefaut": false,
+    "categorie": "L25",
+    "aValider": false
+  },
+  {
+    "code": "NETTOYAGE_DES_APPAREILS_SANITAIRES",
+    "libelle": "Nettoyage des appareils sanitaires",
+    "domaine": "Nettoyage",
+    "unite": "u",
+    "prixCentimes": 1221,
+    "surDevisParDefaut": false,
+    "categorie": "SANS",
+    "aValider": false
+  },
+  {
+    "code": "NETTOYAGE_DE_BOUCHE_VMC",
+    "libelle": "Nettoyage de bouche VMC",
+    "domaine": "Nettoyage",
+    "unite": "u",
+    "prixCentimes": 815,
+    "surDevisParDefaut": false,
+    "categorie": "SANS",
+    "aValider": false
+  },
+  {
+    "code": "DESINSECTISATION_DU_LOGEMENT",
+    "libelle": "Désinsectisation du logement",
+    "domaine": "Nettoyage",
+    "unite": "u",
+    "prixCentimes": 2441,
+    "surDevisParDefaut": false,
+    "categorie": "SANS",
+    "aValider": false
+  },
+  {
+    "code": "DETARTRAGE_WC",
+    "libelle": "Détartrage WC",
+    "domaine": "Nettoyage",
+    "unite": "u",
+    "prixCentimes": 2292,
+    "surDevisParDefaut": false,
+    "categorie": "SANS",
+    "aValider": false
+  },
+  {
+    "code": "LESSIVAGE_DES_MURS_DE_CUISINE",
+    "libelle": "Lessivage des murs de cuisine",
+    "domaine": "Nettoyage",
+    "unite": "u",
+    "prixCentimes": 9764,
+    "surDevisParDefaut": false,
+    "categorie": "SANS",
+    "aValider": false
+  },
+  {
+    "code": "LESSIVAGE_DES_MURS_DE_WC",
+    "libelle": "Lessivage des murs de WC",
+    "domaine": "Nettoyage",
+    "unite": "u",
+    "prixCentimes": 3254,
+    "surDevisParDefaut": false,
+    "categorie": "SANS",
+    "aValider": false
+  },
+  {
+    "code": "NETTOYAGE_PORTES_FENETRES_ET_VITRES_PAR_",
+    "libelle": "Nettoyage portes-fenêtres et vitres (par pièce)",
+    "domaine": "Nettoyage",
+    "unite": "pièce",
+    "prixCentimes": 2768,
+    "surDevisParDefaut": false,
+    "categorie": "SANS",
+    "aValider": false
+  },
+  {
+    "code": "MENAGE_A_L_HEURE",
+    "libelle": "Ménage (à l'heure)",
+    "domaine": "Nettoyage",
+    "unite": "h",
+    "prixCentimes": 5500,
+    "surDevisParDefaut": false,
+    "categorie": "SANS",
+    "aValider": false
+  },
+  {
+    "code": "NETTOYAGE_COMPLET_LOGEMENT_T1_FORFAIT",
+    "libelle": "Nettoyage complet logement T1 (forfait)",
+    "domaine": "Nettoyage",
+    "unite": "u",
+    "prixCentimes": 9568,
+    "surDevisParDefaut": false,
+    "categorie": "SANS",
+    "aValider": false
+  },
+  {
+    "code": "NETTOYAGE_COMPLET_LOGEMENT_T2_FORFAIT",
+    "libelle": "Nettoyage complet logement T2 (forfait)",
+    "domaine": "Nettoyage",
+    "unite": "u",
+    "prixCentimes": 12558,
+    "surDevisParDefaut": false,
+    "categorie": "SANS",
+    "aValider": false
+  },
+  {
+    "code": "NETTOYAGE_COMPLET_LOGEMENT_T3_FORFAIT",
+    "libelle": "Nettoyage complet logement T3 (forfait)",
+    "domaine": "Nettoyage",
+    "unite": "u",
+    "prixCentimes": 16744,
+    "surDevisParDefaut": false,
+    "categorie": "SANS",
+    "aValider": false
+  },
+  {
+    "code": "NETTOYAGE_COMPLET_LOGEMENT_T4_FORFAIT",
+    "libelle": "Nettoyage complet logement T4 (forfait)",
+    "domaine": "Nettoyage",
+    "unite": "u",
+    "prixCentimes": 20332,
+    "surDevisParDefaut": false,
+    "categorie": "SANS",
+    "aValider": false
+  },
+  {
+    "code": "NETTOYAGE_COMPLET_LOGEMENT_T5_FORFAIT",
+    "libelle": "Nettoyage complet logement T5 (forfait)",
+    "domaine": "Nettoyage",
+    "unite": "u",
+    "prixCentimes": 25116,
+    "surDevisParDefaut": false,
+    "categorie": "SANS",
+    "aValider": false
+  },
+  {
+    "code": "NETTOYAGE_COMPLET_LOGEMENT_T6_FORFAIT",
+    "libelle": "Nettoyage complet logement T6 (forfait)",
+    "domaine": "Nettoyage",
+    "unite": "u",
+    "prixCentimes": 26228,
+    "surDevisParDefaut": false,
+    "categorie": "SANS",
+    "aValider": false
   },
   {
     "code": "REBOUCHAGE_ENDUIT_M2",
@@ -15,9 +975,9 @@
     "domaine": "Peinture",
     "unite": "m²",
     "prixCentimes": 2200,
-    "surDevisParDefaut": false,
+    "surDevisParDefaut": true,
     "categorie": "REVETEMENT",
-    "aValider": true
+    "aValider": false
   },
   {
     "code": "RETOUCHE_PEINTURE",
@@ -25,9 +985,9 @@
     "domaine": "Peinture",
     "unite": "u",
     "prixCentimes": 3500,
-    "surDevisParDefaut": false,
+    "surDevisParDefaut": true,
     "categorie": "REVETEMENT",
-    "aValider": true
+    "aValider": false
   },
   {
     "code": "PEINTURE_PLAFOND",
@@ -35,9 +995,9 @@
     "domaine": "Peinture",
     "unite": "m²",
     "prixCentimes": 2800,
-    "surDevisParDefaut": false,
+    "surDevisParDefaut": true,
     "categorie": "REVETEMENT",
-    "aValider": true
+    "aValider": false
   },
   {
     "code": "PAPIER_PEINT_M2",
@@ -45,9 +1005,9 @@
     "domaine": "Peinture",
     "unite": "m²",
     "prixCentimes": 3000,
-    "surDevisParDefaut": false,
+    "surDevisParDefaut": true,
     "categorie": "REVETEMENT",
-    "aValider": true
+    "aValider": false
   },
   {
     "code": "PLINTHE_PEINTE",
@@ -55,9 +1015,9 @@
     "domaine": "Menuiserie",
     "unite": "ml",
     "prixCentimes": 1800,
-    "surDevisParDefaut": false,
+    "surDevisParDefaut": true,
     "categorie": "L15",
-    "aValider": true
+    "aValider": false
   },
   {
     "code": "TRINGLE_RIDEAU",
@@ -65,29 +1025,9 @@
     "domaine": "Équipement",
     "unite": "u",
     "prixCentimes": 3500,
-    "surDevisParDefaut": false,
+    "surDevisParDefaut": true,
     "categorie": "L10",
-    "aValider": true
-  },
-  {
-    "code": "JOINT_SILICONE_ML",
-    "libelle": "Joint silicone (sanitaire, évier, baignoire)",
-    "domaine": "Plomberie",
-    "unite": "ml",
-    "prixCentimes": 1400,
-    "surDevisParDefaut": false,
-    "categorie": "L5",
-    "aValider": true
-  },
-  {
-    "code": "JOINT_SILICONE_DOUCHE",
-    "libelle": "Refaire joints silicone douche/baignoire",
-    "domaine": "Plomberie",
-    "unite": "u",
-    "prixCentimes": 7500,
-    "surDevisParDefaut": false,
-    "categorie": "L5",
-    "aValider": true
+    "aValider": false
   },
   {
     "code": "AMPOULE",
@@ -95,9 +1035,9 @@
     "domaine": "Électricité",
     "unite": "u",
     "prixCentimes": 800,
-    "surDevisParDefaut": false,
+    "surDevisParDefaut": true,
     "categorie": "SANS",
-    "aValider": true
+    "aValider": false
   },
   {
     "code": "CACHE_PRISE",
@@ -105,29 +1045,9 @@
     "domaine": "Électricité",
     "unite": "u",
     "prixCentimes": 1200,
-    "surDevisParDefaut": false,
+    "surDevisParDefaut": true,
     "categorie": "L15",
-    "aValider": true
-  },
-  {
-    "code": "PRISE_ELEC",
-    "libelle": "Remplacement de prise électrique",
-    "domaine": "Électricité",
-    "unite": "u",
-    "prixCentimes": 4500,
-    "surDevisParDefaut": false,
-    "categorie": "L15",
-    "aValider": true
-  },
-  {
-    "code": "INTERRUPTEUR",
-    "libelle": "Remplacement d'interrupteur",
-    "domaine": "Électricité",
-    "unite": "u",
-    "prixCentimes": 4500,
-    "surDevisParDefaut": false,
-    "categorie": "L15",
-    "aValider": true
+    "aValider": false
   },
   {
     "code": "LUMINAIRE_SIMPLE",
@@ -135,29 +1055,9 @@
     "domaine": "Électricité",
     "unite": "u",
     "prixCentimes": 6000,
-    "surDevisParDefaut": false,
+    "surDevisParDefaut": true,
     "categorie": "L8",
-    "aValider": true
-  },
-  {
-    "code": "DOUILLE_LUMINAIRE",
-    "libelle": "Remplacement de douille ou dispositif d'éclairage",
-    "domaine": "Électricité",
-    "unite": "u",
-    "prixCentimes": 2500,
-    "surDevisParDefaut": false,
-    "categorie": "L8",
-    "aValider": true
-  },
-  {
-    "code": "POIGNEE_PORTE",
-    "libelle": "Remplacement de poignée de porte",
-    "domaine": "Menuiserie",
-    "unite": "u",
-    "prixCentimes": 3800,
-    "surDevisParDefaut": false,
-    "categorie": "L10",
-    "aValider": true
+    "aValider": false
   },
   {
     "code": "BEQUILLE_PORTE",
@@ -165,9 +1065,9 @@
     "domaine": "Menuiserie",
     "unite": "u",
     "prixCentimes": 4500,
-    "surDevisParDefaut": false,
+    "surDevisParDefaut": true,
     "categorie": "L10",
-    "aValider": true
+    "aValider": false
   },
   {
     "code": "SERRURE_PORTE",
@@ -175,19 +1075,9 @@
     "domaine": "Menuiserie",
     "unite": "u",
     "prixCentimes": 8500,
-    "surDevisParDefaut": false,
+    "surDevisParDefaut": true,
     "categorie": "L10",
-    "aValider": true
-  },
-  {
-    "code": "CYLINDRE_PORTE",
-    "libelle": "Remplacement de cylindre de porte d'entrée",
-    "domaine": "Menuiserie",
-    "unite": "u",
-    "prixCentimes": 12000,
-    "surDevisParDefaut": false,
-    "categorie": "L10",
-    "aValider": true
+    "aValider": false
   },
   {
     "code": "CHARNIERE",
@@ -195,9 +1085,9 @@
     "domaine": "Menuiserie",
     "unite": "u",
     "prixCentimes": 3000,
-    "surDevisParDefaut": false,
+    "surDevisParDefaut": true,
     "categorie": "L10",
-    "aValider": true
+    "aValider": false
   },
   {
     "code": "BUTEE_PORTE",
@@ -205,9 +1095,9 @@
     "domaine": "Menuiserie",
     "unite": "u",
     "prixCentimes": 1000,
-    "surDevisParDefaut": false,
+    "surDevisParDefaut": true,
     "categorie": "L10",
-    "aValider": true
+    "aValider": false
   },
   {
     "code": "PORTE_INTERIEURE",
@@ -215,9 +1105,9 @@
     "domaine": "Menuiserie",
     "unite": "u",
     "prixCentimes": 26000,
-    "surDevisParDefaut": false,
+    "surDevisParDefaut": true,
     "categorie": "L20",
-    "aValider": true
+    "aValider": false
   },
   {
     "code": "POIGNEE_FENETRE",
@@ -225,9 +1115,9 @@
     "domaine": "Menuiserie",
     "unite": "u",
     "prixCentimes": 3000,
-    "surDevisParDefaut": false,
+    "surDevisParDefaut": true,
     "categorie": "L10",
-    "aValider": true
+    "aValider": false
   },
   {
     "code": "JOINT_FENETRE",
@@ -235,9 +1125,9 @@
     "domaine": "Menuiserie",
     "unite": "ml",
     "prixCentimes": 1200,
-    "surDevisParDefaut": false,
+    "surDevisParDefaut": true,
     "categorie": "L10",
-    "aValider": true
+    "aValider": false
   },
   {
     "code": "SANGLE_VOLET",
@@ -245,9 +1135,9 @@
     "domaine": "Menuiserie",
     "unite": "u",
     "prixCentimes": 6500,
-    "surDevisParDefaut": false,
+    "surDevisParDefaut": true,
     "categorie": "L15",
-    "aValider": true
+    "aValider": false
   },
   {
     "code": "LAME_VOLET",
@@ -255,19 +1145,9 @@
     "domaine": "Menuiserie",
     "unite": "u",
     "prixCentimes": 5500,
-    "surDevisParDefaut": false,
+    "surDevisParDefaut": true,
     "categorie": "L15",
-    "aValider": true
-  },
-  {
-    "code": "ABATTANT_WC",
-    "libelle": "Remplacement d'abattant WC",
-    "domaine": "Plomberie",
-    "unite": "u",
-    "prixCentimes": 4000,
-    "surDevisParDefaut": false,
-    "categorie": "L5",
-    "aValider": true
+    "aValider": false
   },
   {
     "code": "MECANISME_CHASSE",
@@ -275,19 +1155,9 @@
     "domaine": "Plomberie",
     "unite": "u",
     "prixCentimes": 7000,
-    "surDevisParDefaut": false,
+    "surDevisParDefaut": true,
     "categorie": "L10",
-    "aValider": true
-  },
-  {
-    "code": "FLEXIBLE_DOUCHE",
-    "libelle": "Remplacement de flexible de douche",
-    "domaine": "Plomberie",
-    "unite": "u",
-    "prixCentimes": 2500,
-    "surDevisParDefaut": false,
-    "categorie": "L5",
-    "aValider": true
+    "aValider": false
   },
   {
     "code": "POMMEAU_DOUCHE",
@@ -295,9 +1165,9 @@
     "domaine": "Plomberie",
     "unite": "u",
     "prixCentimes": 3000,
-    "surDevisParDefaut": false,
+    "surDevisParDefaut": true,
     "categorie": "L5",
-    "aValider": true
+    "aValider": false
   },
   {
     "code": "BARRE_DOUCHE",
@@ -305,9 +1175,9 @@
     "domaine": "Plomberie",
     "unite": "u",
     "prixCentimes": 4500,
-    "surDevisParDefaut": false,
+    "surDevisParDefaut": true,
     "categorie": "L10",
-    "aValider": true
+    "aValider": false
   },
   {
     "code": "ROBINET_LAVABO",
@@ -315,9 +1185,9 @@
     "domaine": "Plomberie",
     "unite": "u",
     "prixCentimes": 11000,
-    "surDevisParDefaut": false,
+    "surDevisParDefaut": true,
     "categorie": "L10",
-    "aValider": true
+    "aValider": false
   },
   {
     "code": "MITIGEUR_DOUCHE",
@@ -325,9 +1195,9 @@
     "domaine": "Plomberie",
     "unite": "u",
     "prixCentimes": 15000,
-    "surDevisParDefaut": false,
+    "surDevisParDefaut": true,
     "categorie": "L10",
-    "aValider": true
+    "aValider": false
   },
   {
     "code": "SIPHON",
@@ -335,29 +1205,9 @@
     "domaine": "Plomberie",
     "unite": "u",
     "prixCentimes": 4000,
-    "surDevisParDefaut": false,
+    "surDevisParDefaut": true,
     "categorie": "L10",
-    "aValider": true
-  },
-  {
-    "code": "BONDE",
-    "libelle": "Remplacement de bonde de lavabo, évier ou douche",
-    "domaine": "Plomberie",
-    "unite": "u",
-    "prixCentimes": 3500,
-    "surDevisParDefaut": false,
-    "categorie": "L10",
-    "aValider": true
-  },
-  {
-    "code": "BOUCHON_BAIGNOIRE",
-    "libelle": "Remplacement de bouchon de baignoire/évier",
-    "domaine": "Plomberie",
-    "unite": "u",
-    "prixCentimes": 1200,
-    "surDevisParDefaut": false,
-    "categorie": "SANS",
-    "aValider": true
+    "aValider": false
   },
   {
     "code": "PORTE_SERVIETTE",
@@ -365,9 +1215,9 @@
     "domaine": "Équipement",
     "unite": "u",
     "prixCentimes": 3500,
-    "surDevisParDefaut": false,
+    "surDevisParDefaut": true,
     "categorie": "L10",
-    "aValider": true
+    "aValider": false
   },
   {
     "code": "MIROIR_SDB",
@@ -375,9 +1225,9 @@
     "domaine": "Équipement",
     "unite": "u",
     "prixCentimes": 7000,
-    "surDevisParDefaut": false,
+    "surDevisParDefaut": true,
     "categorie": "L10",
-    "aValider": true
+    "aValider": false
   },
   {
     "code": "BOUCHE_VMC",
@@ -385,19 +1235,9 @@
     "domaine": "Ventilation",
     "unite": "u",
     "prixCentimes": 3500,
-    "surDevisParDefaut": false,
+    "surDevisParDefaut": true,
     "categorie": "L10",
-    "aValider": true
-  },
-  {
-    "code": "GRILLE_AERATION",
-    "libelle": "Remplacement de grille d'aération",
-    "domaine": "Ventilation",
-    "unite": "u",
-    "prixCentimes": 2000,
-    "surDevisParDefaut": false,
-    "categorie": "L10",
-    "aValider": true
+    "aValider": false
   },
   {
     "code": "ROBINET_RADIATEUR",
@@ -405,9 +1245,9 @@
     "domaine": "Chauffage",
     "unite": "u",
     "prixCentimes": 7500,
-    "surDevisParDefaut": false,
+    "surDevisParDefaut": true,
     "categorie": "L15",
-    "aValider": true
+    "aValider": false
   },
   {
     "code": "CLE_PORTE",
@@ -415,9 +1255,9 @@
     "domaine": "Clés et accès",
     "unite": "u",
     "prixCentimes": 1500,
-    "surDevisParDefaut": false,
+    "surDevisParDefaut": true,
     "categorie": "SANS",
-    "aValider": true
+    "aValider": false
   },
   {
     "code": "CLE_SECURISEE",
@@ -425,9 +1265,9 @@
     "domaine": "Clés et accès",
     "unite": "u",
     "prixCentimes": 6000,
-    "surDevisParDefaut": false,
+    "surDevisParDefaut": true,
     "categorie": "SANS",
-    "aValider": true
+    "aValider": false
   },
   {
     "code": "BADGE",
@@ -435,9 +1275,9 @@
     "domaine": "Clés et accès",
     "unite": "u",
     "prixCentimes": 3500,
-    "surDevisParDefaut": false,
+    "surDevisParDefaut": true,
     "categorie": "SANS",
-    "aValider": true
+    "aValider": false
   },
   {
     "code": "TELECOMMANDE",
@@ -445,9 +1285,9 @@
     "domaine": "Clés et accès",
     "unite": "u",
     "prixCentimes": 5000,
-    "surDevisParDefaut": false,
+    "surDevisParDefaut": true,
     "categorie": "SANS",
-    "aValider": true
+    "aValider": false
   },
   {
     "code": "BOITE_LETTRES_CLE",
@@ -455,89 +1295,9 @@
     "domaine": "Clés et accès",
     "unite": "u",
     "prixCentimes": 1000,
-    "surDevisParDefaut": false,
-    "categorie": "SANS",
-    "aValider": true
-  },
-  {
-    "code": "INTERPHONE_COMBINE",
-    "libelle": "Remplacement de combiné d'interphone",
-    "domaine": "Clés et accès",
-    "unite": "u",
-    "prixCentimes": 8500,
-    "surDevisParDefaut": false,
-    "categorie": "L10",
-    "aValider": true
-  },
-  {
-    "code": "NETTOYAGE_PIECE",
-    "libelle": "Nettoyage d'une pièce (à l'heure)",
-    "domaine": "Nettoyage",
-    "unite": "h",
-    "prixCentimes": 5500,
-    "surDevisParDefaut": false,
+    "surDevisParDefaut": true,
     "categorie": "SANS",
     "aValider": false
-  },
-  {
-    "code": "NETTOYAGE_CUISINE",
-    "libelle": "Nettoyage de la cuisine, dégraissage (à l'heure)",
-    "domaine": "Nettoyage",
-    "unite": "h",
-    "prixCentimes": 5500,
-    "surDevisParDefaut": false,
-    "categorie": "SANS",
-    "aValider": false
-  },
-  {
-    "code": "NETTOYAGE_SDB",
-    "libelle": "Nettoyage de la salle de bains / WC (à l'heure)",
-    "domaine": "Nettoyage",
-    "unite": "h",
-    "prixCentimes": 5500,
-    "surDevisParDefaut": false,
-    "categorie": "SANS",
-    "aValider": false
-  },
-  {
-    "code": "NETTOYAGE_VITRES",
-    "libelle": "Nettoyage des vitres (à l'heure)",
-    "domaine": "Nettoyage",
-    "unite": "h",
-    "prixCentimes": 5500,
-    "surDevisParDefaut": false,
-    "categorie": "SANS",
-    "aValider": false
-  },
-  {
-    "code": "NETTOYAGE_FOUR",
-    "libelle": "Nettoyage du four ou des plaques de cuisson (à l'heure)",
-    "domaine": "Nettoyage",
-    "unite": "h",
-    "prixCentimes": 5500,
-    "surDevisParDefaut": false,
-    "categorie": "SANS",
-    "aValider": false
-  },
-  {
-    "code": "NETTOYAGE_LOGEMENT",
-    "libelle": "Nettoyage complet du logement (à l'heure)",
-    "domaine": "Nettoyage",
-    "unite": "h",
-    "prixCentimes": 5500,
-    "surDevisParDefaut": false,
-    "categorie": "SANS",
-    "aValider": false
-  },
-  {
-    "code": "DEBARRAS",
-    "libelle": "Évacuation d'encombrants laissés dans le logement",
-    "domaine": "Nettoyage",
-    "unite": "u",
-    "prixCentimes": 15000,
-    "surDevisParDefaut": false,
-    "categorie": "SANS",
-    "aValider": true
   },
   {
     "code": "PLAQUE_CUISSON",
@@ -545,9 +1305,9 @@
     "domaine": "Équipement",
     "unite": "u",
     "prixCentimes": 25000,
-    "surDevisParDefaut": false,
+    "surDevisParDefaut": true,
     "categorie": "L8",
-    "aValider": true
+    "aValider": false
   },
   {
     "code": "HOTTE_FILTRE",
@@ -555,19 +1315,9 @@
     "domaine": "Équipement",
     "unite": "u",
     "prixCentimes": 3000,
-    "surDevisParDefaut": false,
+    "surDevisParDefaut": true,
     "categorie": "L8",
-    "aValider": true
-  },
-  {
-    "code": "ETAGERE_PLACARD",
-    "libelle": "Remplacement d'étagère de placard",
-    "domaine": "Menuiserie",
-    "unite": "u",
-    "prixCentimes": 4500,
-    "surDevisParDefaut": false,
-    "categorie": "L15",
-    "aValider": true
+    "aValider": false
   },
   {
     "code": "PORTE_PLACARD",
@@ -575,9 +1325,9 @@
     "domaine": "Menuiserie",
     "unite": "u",
     "prixCentimes": 19000,
-    "surDevisParDefaut": false,
+    "surDevisParDefaut": true,
     "categorie": "L15",
-    "aValider": true
+    "aValider": false
   },
   {
     "code": "BOITE_LETTRES",
@@ -585,9 +1335,9 @@
     "domaine": "Équipement",
     "unite": "u",
     "prixCentimes": 4500,
-    "surDevisParDefaut": false,
+    "surDevisParDefaut": true,
     "categorie": "L10",
-    "aValider": true
+    "aValider": false
   },
   {
     "code": "DETECTEUR_FUMEE",
@@ -595,9 +1345,9 @@
     "domaine": "Sécurité",
     "unite": "u",
     "prixCentimes": 2500,
-    "surDevisParDefaut": false,
+    "surDevisParDefaut": true,
     "categorie": "L8",
-    "aValider": true
+    "aValider": false
   },
   {
     "code": "PEINTURE_PIECE",
@@ -607,7 +1357,7 @@
     "prixCentimes": 90000,
     "surDevisParDefaut": true,
     "categorie": "REVETEMENT",
-    "aValider": true
+    "aValider": false
   },
   {
     "code": "PEINTURE_MURS_M2",
@@ -617,7 +1367,7 @@
     "prixCentimes": 2500,
     "surDevisParDefaut": true,
     "categorie": "REVETEMENT",
-    "aValider": true
+    "aValider": false
   },
   {
     "code": "SOL_PLASTIQUE_PIECE",
@@ -627,7 +1377,7 @@
     "prixCentimes": 65000,
     "surDevisParDefaut": true,
     "categorie": "REVETEMENT",
-    "aValider": true
+    "aValider": false
   },
   {
     "code": "MOQUETTE_PIECE",
@@ -637,7 +1387,7 @@
     "prixCentimes": 70000,
     "surDevisParDefaut": true,
     "categorie": "REVETEMENT",
-    "aValider": true
+    "aValider": false
   },
   {
     "code": "STRATIFIE_PIECE",
@@ -647,7 +1397,7 @@
     "prixCentimes": 80000,
     "surDevisParDefaut": true,
     "categorie": "REVETEMENT",
-    "aValider": true
+    "aValider": false
   },
   {
     "code": "CARRELAGE_M2",
@@ -657,17 +1407,7 @@
     "prixCentimes": 8500,
     "surDevisParDefaut": true,
     "categorie": "L25",
-    "aValider": true
-  },
-  {
-    "code": "PARQUET_PONCAGE",
-    "libelle": "Ponçage et vitrification de parquet massif",
-    "domaine": "Sols",
-    "unite": "m²",
-    "prixCentimes": 4000,
-    "surDevisParDefaut": true,
-    "categorie": "L25",
-    "aValider": true
+    "aValider": false
   },
   {
     "code": "REMISE_ETAT_IMPORTANTE",
@@ -677,11 +1417,11 @@
     "prixCentimes": 0,
     "surDevisParDefaut": true,
     "categorie": "DEFAUT",
-    "aValider": true
+    "aValider": false
   },
   {
     "code": "EXTERIEURS",
-    "libelle": "Entretien des extérieurs : jardin, taille d'arbustes et de haies, élagage, tonte, feuilles, allées, terrasse",
+    "libelle": "Entretien des extérieurs non prévu ailleurs : taille d'arbustes, élagage, ramassage des feuilles, allées",
     "domaine": "Extérieurs",
     "unite": "u",
     "prixCentimes": 0,

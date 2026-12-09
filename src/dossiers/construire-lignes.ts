@@ -5,6 +5,22 @@ import type { Comparaison } from "@/src/ia/schemas";
 import type { NouvelleLigne } from "./depot";
 
 export type LigneConstruite = NouvelleLigne & { photoRefs: string[] };
+
+/** Poste ajouté par le code (jamais proposé à l'IA) : un forfait par corps de métier qui intervient. */
+export const CODE_FORFAIT_DEPLACEMENT = "FORFAIT_PRISE_EN_CHARGE_ET_DEPLACEMENT";
+export const PIECE_FRAIS_INTERVENTION = "Frais d'intervention";
+
+/** Corps de métier qui donnent lieu à un forfait de prise en charge et déplacement. */
+const CORPS_AVEC_FORFAIT: { nom: string; motifs: RegExp }[] = [
+  { nom: "Électricité", motifs: /electri/ },
+  { nom: "Plomberie", motifs: /plomb/ },
+  { nom: "Nettoyage", motifs: /nettoy|menage|hygien/ },
+];
+
+function corpsDeMetier(domaine: string): string | null {
+  const d = domaine.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
+  return CORPS_AVEC_FORFAIT.find((c) => c.motifs.test(d))?.nom ?? null;
+}
 type Constat = Comparaison["constats"][number];
 
 /**
@@ -29,6 +45,8 @@ export function construireLignes(
   for (const k of c.constats) if (!ordresPieces.has(k.piece)) ordresPieces.set(k.piece, ordresPieces.size);
 
   const compteurs = new Map<string, number>();
+  /** Corps de métier ayant au moins une ligne chiffrée hors devis (dans l'ordre d'apparition). */
+  const corpsChiffres = new Set<string>();
   const lignes: LigneConstruite[] = [];
   const horsTableau: Constat[] = [];
 
@@ -69,6 +87,8 @@ export function construireLignes(
       prixUnitaireCentimes = Math.round(k.prixEstimeEuros * 100);
     }
     const prixManquant = !poste && prixUnitaireCentimes === null;
+    const corps = corpsDeMetier(poste?.domaine ?? k.domaine);
+    if (corps && !reprisProprietaire && !surDevis) corpsChiffres.add(corps);
     const posteInconnu = !!k.posteCode && !poste && !reprisProprietaire;
 
     lignes.push({
@@ -96,6 +116,47 @@ export function construireLignes(
       photoRefs: k.photoRefs,
     });
   }
+  ajouterForfaitsDeplacement(lignes, corpsChiffres, postes, categoriesParId);
   lignes.sort((a, b) => a.ordrePiece - b.ordrePiece || a.ordre - b.ordre);
   return { lignes, horsTableau };
+}
+
+/**
+ * Un « forfait prise en charge et déplacement » par corps de métier concerné (électricité, plomberie, nettoyage), dans une
+ * rubrique à part. S'il y en a plusieurs, ils sont « à vérifier » : l'agence peut n'en garder qu'un (bouton Supprimer).
+ */
+function ajouterForfaitsDeplacement(
+  lignes: LigneConstruite[],
+  corpsChiffres: Set<string>,
+  postes: Map<string, Poste>,
+  categoriesParId: Map<string, CategorieVetuste>,
+): void {
+  const poste = postes.get(CODE_FORFAIT_DEPLACEMENT);
+  const cat = poste && categoriesParId.get(poste.categorieId);
+  if (!poste || !cat || corpsChiffres.size === 0) return;
+  const ordrePiece = lignes.reduce((m, l) => Math.max(m, l.ordrePiece + 1), 0);
+  [...corpsChiffres].forEach((corps, ordre) => {
+    lignes.push({
+      piece: PIECE_FRAIS_INTERVENTION,
+      ordrePiece,
+      ordre,
+      element: `Forfait prise en charge et déplacement — ${corps}`,
+      etatEntree: "NC",
+      obsEntree: null,
+      etatSortie: "NC",
+      obsSortie: null,
+      travaux: `Forfait prise en charge et déplacement (${corps.toLowerCase()})`,
+      domaine: corps,
+      categorieId: cat.id,
+      pctLocataire: pctLocataire({ code: cat.code, libelle: cat.libelle, type: cat.type, dureeVieAns: cat.dureeVieAns }, "NC", null),
+      quantite: 1,
+      unite: poste.unite,
+      prixUnitaireCentimes: poste.surDevisParDefaut ? null : poste.prixCentimes,
+      surDevis: poste.surDevisParDefaut,
+      origine: poste.surDevisParDefaut ? "SUR_DEVIS" : "BIBLIOTHEQUE",
+      posteId: poste.id,
+      aVerifier: corpsChiffres.size > 1,
+      photoRefs: [],
+    });
+  });
 }

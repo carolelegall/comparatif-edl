@@ -28,7 +28,9 @@ async function main() {
       create: { ...champs, categorieId },
     });
   }
-  console.log(`${categories.length} catégories, ${postes.length} postes.`);
+  // Le fichier fait foi : un poste qui n'y figure plus est retiré (les lignes de dossier qui l'utilisaient gardent leur prix).
+  const retires = await prisma.poste.deleteMany({ where: { code: { notIn: postes.map((p) => p.code) } } });
+  console.log(`${categories.length} catégories, ${postes.length} postes${retires.count ? `, ${retires.count} retirés` : ""}.`);
 }
 
 main()
