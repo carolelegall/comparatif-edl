@@ -1,0 +1,213 @@
+import { dureeOccupationAnnees } from "@/src/domain/duree";
+import { formaterEuros } from "@/src/domain/nombres";
+import { calculerRecap, montantsLigne } from "@/src/domain/recap";
+import type { EtatDossierVue, LigneVue } from "@/src/dossiers/vue";
+import { formaterDate } from "./dates";
+import { formaterDuree, formaterPct } from "./formats";
+
+/** Photo prête à imprimer : image en data URI (le navigateur sans tête n'a pas de session). */
+export type ImageImpression = { role: "ENTREE" | "SORTIE"; src: string };
+
+type Props = {
+  agenceNom: string;
+  etat: EtatDossierVue;
+  /** Photos à imprimer par ligne (2 au plus, sortie d'abord). */
+  images: Record<string, ImageImpression[]>;
+  /** Date d'édition, déjà formatée (jj/mm/aaaa, Paris). */
+  editeLe: string;
+};
+
+/** Ordre et libellés identiques à ceux de l'écran du dossier (sans la colonne d'actions). */
+const COLONNES = [
+  { nom: "Élément", classe: "c-element" },
+  { nom: "Entrée", classe: "c-etat" },
+  { nom: "Sortie", classe: "c-etat" },
+  { nom: "Photo", classe: "c-photo" },
+  { nom: "Travaux", classe: "c-travaux" },
+  { nom: "Domaine", classe: "c-domaine" },
+  { nom: "Qté", classe: "c-nombre" },
+  { nom: "Unité", classe: "c-unite" },
+  { nom: "PU TTC", classe: "c-montant c-pu" },
+  { nom: "Part locataire", classe: "c-montant c-part" },
+  { nom: "Total TTC", classe: "c-montant c-total" },
+] as const;
+
+const dateDe = (iso: string | null) => (iso ? new Date(`${iso}T12:00:00Z`) : null);
+const LIBELLE_ROLE = { ENTREE: "Entrée", SORTIE: "Sortie" } as const;
+
+function Etat({ code, obs }: { code: string; obs: string | null }) {
+  return (
+    <>
+      <span className="etat">{code}</span>
+      {obs && <span className="obs">{obs}</span>}
+    </>
+  );
+}
+
+function CelluleUnitaire({ l }: { l: LigneVue }) {
+  if (l.surDevis) {
+    return (
+      <>
+        {l.montantDevisCentimes === null ? <span className="manquant">montant manquant</span> : <span>{formaterEuros(l.montantDevisCentimes)}</span>}
+        <span className="petit">Sur devis</span>
+      </>
+    );
+  }
+  return <span>{l.prixUnitaireCentimes === null ? "—" : formaterEuros(l.prixUnitaireCentimes)}</span>;
+}
+
+function CellulePart({ l }: { l: LigneVue }) {
+  if (l.pctLocataire === null) return <span className="manquant">à compléter</span>;
+  const abattement = Math.round((100 - l.pctLocataire) * 100) / 100;
+  return (
+    <>
+      <span>{formaterPct(l.pctLocataire)}</span>
+      <span className="petit">abattement {formaterPct(abattement)}</span>
+    </>
+  );
+}
+
+function CelluleTotal({ l }: { l: LigneVue }) {
+  const { brut, net } = montantsLigne(l);
+  if (brut === null) return <span className="manquant">{l.surDevis ? "—" : "montant manquant"}</span>;
+  return (
+    <>
+      <span className="fort">{net === null ? "—" : formaterEuros(net)}</span>
+      {(net === null || net !== brut) && <span className="petit">{formaterEuros(brut)} brut</span>}
+    </>
+  );
+}
+
+function LigneImpression({ l, images }: { l: LigneVue; images: ImageImpression[] }) {
+  return (
+    <tr className="ligne">
+      <td className="c-element"><strong>{l.element}</strong></td>
+      <td className="c-etat"><Etat code={l.etatEntree} obs={l.obsEntree} /></td>
+      <td className="c-etat"><Etat code={l.etatSortie} obs={l.obsSortie} /></td>
+      <td className="c-photo">
+        {images.length > 0 && (
+          <div className="photos">
+            {images.map((im, i) => (
+              <figure key={i}>
+                {/* eslint-disable-next-line @next/next/no-img-element -- data URI générée côté serveur pour l'impression */}
+                <img src={im.src} alt={`Photo ${LIBELLE_ROLE[im.role].toLowerCase()}`} />
+                <figcaption>{LIBELLE_ROLE[im.role]}</figcaption>
+              </figure>
+            ))}
+          </div>
+        )}
+      </td>
+      <td className="c-travaux">{l.travaux}</td>
+      <td className="c-domaine">{l.domaine}</td>
+      <td className="c-nombre">{l.quantite.toLocaleString("fr-FR")}</td>
+      <td className="c-unite">{l.unite}</td>
+      <td className="c-montant"><CelluleUnitaire l={l} /></td>
+      <td className="c-montant"><CellulePart l={l} /></td>
+      <td className="c-montant"><CelluleTotal l={l} /></td>
+    </tr>
+  );
+}
+
+function Info({ libelle, children }: { libelle: string; children: React.ReactNode }) {
+  return (
+    <div>
+      <dt>{libelle}</dt>
+      <dd>{children ?? <span className="vide">Non renseigné</span>}</dd>
+    </div>
+  );
+}
+
+/** Document imprimable (A4) d'un dossier : en-tête, imputations par pièce, autres retenues, récapitulatif. */
+export function DocumentImputations({ agenceNom, etat, images, editeLe }: Props) {
+  const { dossier, lignes, retenues } = etat;
+  const recap = calculerRecap({ lignes, autresRetenuesCentimes: retenues.map((r) => r.montantCentimes), depotCentimes: dossier.depotCentimes });
+  const entree = dateDe(dossier.dateEntree);
+  const sortie = dateDe(dossier.dateSortie);
+  const { annees } = dureeOccupationAnnees(entree, sortie);
+  const pieces = new Map<string, LigneVue[]>();
+  for (const l of lignes) pieces.set(l.piece, [...(pieces.get(l.piece) ?? []), l]);
+  const restitution = recap.aRestituer > 0;
+
+  return (
+    <article className="document">
+      <header className="entete">
+        <div className="entete-haut">
+          <p className="agence">{agenceNom}</p>
+          <div className="titre">
+            <h1>Imputations locatives</h1>
+            <p>Établi le {editeLe}</p>
+          </div>
+        </div>
+        <dl className="infos">
+          <Info libelle="Adresse du logement">{dossier.adresseLogement}</Info>
+          <Info libelle="Locataire">{dossier.locataireNom}</Info>
+          <Info libelle="Nouvelle adresse du locataire">{dossier.nouvelleAdresse}</Info>
+          <Info libelle="Date d'entrée">{entree && formaterDate(entree)}</Info>
+          <Info libelle="Date de sortie">{sortie && formaterDate(sortie)}</Info>
+          <Info libelle="Durée d'occupation">{annees === null ? null : formaterDuree(annees)}</Info>
+          <Info libelle="Dépôt de garantie">{dossier.depotCentimes === null ? null : formaterEuros(dossier.depotCentimes)}</Info>
+        </dl>
+      </header>
+
+      <section aria-label="Imputations locatives">
+        {pieces.size === 0 && <p className="vide">Aucune imputation.</p>}
+        {[...pieces.entries()].map(([piece, items]) => {
+          const sousTotal = items.reduce((t, l) => t + (montantsLigne(l).net ?? 0), 0);
+          return (
+            <table key={piece} className="imputations" data-piece={piece}>
+              <colgroup>{COLONNES.map((c, i) => <col key={i} className={c.classe} />)}</colgroup>
+              <thead>
+                <tr className="piece">
+                  <th colSpan={COLONNES.length} scope="colgroup">
+                    <span className="piece-nom">{piece}</span>
+                    <span className="piece-total">Sous-total net <strong>{formaterEuros(sousTotal)}</strong></span>
+                  </th>
+                </tr>
+                <tr className="colonnes">
+                  {COLONNES.map((c, i) => <th key={i} scope="col" className={c.classe}>{c.nom}</th>)}
+                </tr>
+              </thead>
+              <tbody>
+                {items.map((l) => <LigneImpression key={l.id} l={l} images={images[l.id] ?? []} />)}
+              </tbody>
+            </table>
+          );
+        })}
+      </section>
+
+      <div className="bas">
+        {retenues.length > 0 && (
+          <section className="retenues" aria-label="Autres retenues">
+            <h2>Autres retenues</h2>
+            <ul>
+              {retenues.map((r) => (
+                <li key={r.id}><span>{r.libelle}</span><span>{formaterEuros(r.montantCentimes)}</span></li>
+              ))}
+            </ul>
+          </section>
+        )}
+        <section className="recap" aria-label="Récapitulatif">
+          <h2>Récapitulatif</h2>
+          <dl>
+            <div><dt>Dépôt de garantie</dt><dd>{formaterEuros(recap.depot)}</dd></div>
+            <div><dt>Total des imputations (brut)</dt><dd>{formaterEuros(recap.totalBrut)}</dd></div>
+            <div><dt>Vétusté déduite</dt><dd>{recap.vetusteDeduite > 0 ? "− " : ""}{formaterEuros(recap.vetusteDeduite)}</dd></div>
+            <div><dt>Imputations après vétusté</dt><dd>{formaterEuros(recap.netImputations)}</dd></div>
+            <div><dt>Autres retenues</dt><dd>{formaterEuros(recap.autresRetenues)}</dd></div>
+            <div className="sous-total"><dt>Net retenu</dt><dd>{formaterEuros(recap.netRetenu)}</dd></div>
+            <div className="resultat">
+              <dt>{restitution ? "Somme à restituer" : "Total dû par le locataire"}</dt>
+              <dd>{formaterEuros(restitution ? recap.aRestituer : recap.totalDu)}</dd>
+            </div>
+          </dl>
+          {recap.lignesIncompletes > 0 && (
+            <p className="incompletes">
+              {recap.lignesIncompletes} ligne{recap.lignesIncompletes > 1 ? "s" : ""} incomplète{recap.lignesIncompletes > 1 ? "s" : ""} (montant manquant ou vétusté à compléter) :{" "}
+              {recap.lignesIncompletes > 1 ? "non comptées" : "non comptée"} dans ce total.
+            </p>
+          )}
+        </section>
+      </div>
+    </article>
+  );
+}

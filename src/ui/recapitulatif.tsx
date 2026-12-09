@@ -1,10 +1,10 @@
-import { Loader2 } from "lucide-react";
+import { Download, Loader2, Printer } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { formaterEuros } from "@/src/domain/nombres";
 import type { Recap } from "@/src/domain/recap";
 
-type Props = { recap: Recap; depotRenseigne: boolean; valide: boolean; enCours: boolean; onBasculer: () => void };
+type Props = { dossierId: string; recap: Recap; depotRenseigne: boolean; valide: boolean; enCours: boolean; onBasculer: () => void };
 
 function Ligne({ nom, libelle, valeur, fort, moins }: { nom: string; libelle: string; valeur: number; fort?: boolean; moins?: boolean }) {
   return (
@@ -16,7 +16,7 @@ function Ligne({ nom, libelle, valeur, fort, moins }: { nom: string; libelle: st
 }
 
 /** Récapitulatif : carte fixe à droite sur grand écran, en bas sinon. */
-export function Recapitulatif({ recap: r, depotRenseigne, valide, enCours, onBasculer }: Props) {
+export function Recapitulatif({ dossierId, recap: r, depotRenseigne, valide, enCours, onBasculer }: Props) {
   const restitution = r.aRestituer > 0;
   return (
     <aside aria-label="Récapitulatif" className="space-y-4 rounded-xl border bg-card p-5 shadow-xs xl:sticky xl:top-6">
@@ -47,6 +47,18 @@ export function Recapitulatif({ recap: r, depotRenseigne, valide, enCours, onBas
         {enCours && <Loader2 className="animate-spin" aria-hidden />}
         {valide ? "Repasser en cours" : "Valider le dossier"}
       </Button>
+      <div className="grid grid-cols-2 gap-2">
+        <Button asChild variant="outline" size="sm">
+          <a href={`/dossiers/${dossierId}/imprimer?imprimer=1`} target="_blank" rel="noreferrer">
+            <Printer aria-hidden /> Imprimer
+          </a>
+        </Button>
+        <Button asChild variant="outline" size="sm">
+          <a href={`/api/dossiers/${dossierId}/pdf`} download>
+            <Download aria-hidden /> Télécharger le PDF
+          </a>
+        </Button>
+      </div>
     </aside>
   );
 }

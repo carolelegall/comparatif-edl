@@ -165,7 +165,7 @@ export function EcranDossier({ initial }: { initial: EtatDossierVue }) {
           <AutresRetenues retenues={retenues} ajouter={ajouterRetenue} supprimer={supprimerRetenue} />
           <SupprimerDossier supprimer={supprimerDossier} />
         </div>
-        <Recapitulatif recap={recap} depotRenseigne={dossier.depotCentimes !== null} valide={dossier.statut === "VALIDE"} enCours={enCours > 0} onBasculer={basculerValidation} />
+        <Recapitulatif dossierId={dossier.id} recap={recap} depotRenseigne={dossier.depotCentimes !== null} valide={dossier.statut === "VALIDE"} enCours={enCours > 0} onBasculer={basculerValidation} />
       </div>
     </div>
   );

@@ -147,6 +147,7 @@ model Dossier {
   photos            Photo[]
   lignes            Ligne[]
   autresRetenues    AutreRetenue[]
+  jetonsImpression  JetonImpression[]
 
   @@index([agenceId, statut])
   @@index([agenceId, creeLe])
@@ -230,4 +231,17 @@ model AutreRetenue {
   montantCentimes Int
 
   @@index([dossierId])
+}
+
+/// Jeton interne à usage unique (60 s) : seul le navigateur sans tête qui génère le PDF l'utilise pour charger la page d'impression.
+model JetonImpression {
+  id        String    @id @default(cuid())
+  hash      String    @unique
+  agenceId  String
+  dossierId String
+  dossier   Dossier   @relation(fields: [dossierId], references: [id], onDelete: Cascade)
+  expireLe  DateTime
+  utiliseLe DateTime?
+
+  @@index([expireLe])
 }
