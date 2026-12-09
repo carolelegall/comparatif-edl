@@ -920,6 +920,36 @@
     "aValider": false
   },
   {
+    "code": "NETTOYAGE_APPROFONDI_DU_LOGEMENT",
+    "libelle": "Nettoyage approfondi du logement",
+    "domaine": "Nettoyage",
+    "unite": "u",
+    "prixCentimes": 0,
+    "surDevisParDefaut": true,
+    "categorie": "SANS",
+    "aValider": false
+  },
+  {
+    "code": "NETTOYAGE_DE_LITERIE_LINGE_DE_MAISON_OU_",
+    "libelle": "Nettoyage de literie, linge de maison ou matelas taché (pressing)",
+    "domaine": "Nettoyage",
+    "unite": "u",
+    "prixCentimes": 0,
+    "surDevisParDefaut": true,
+    "categorie": "SANS",
+    "aValider": false
+  },
+  {
+    "code": "NETTOYAGE_D_UN_LOT_DE_VAISSELLE_FORFAIT",
+    "libelle": "Nettoyage d'un lot de vaisselle (forfait)",
+    "domaine": "Nettoyage",
+    "unite": "lot",
+    "prixCentimes": 5000,
+    "surDevisParDefaut": false,
+    "categorie": "SANS",
+    "aValider": false
+  },
+  {
     "code": "CHANGEMENT_COMPLET_DE_LA_SERRURE_DE_LA_P",
     "libelle": "Changement complet de la serrure de la porte d'entrée (clé non restituée)",
     "domaine": "Serrurerie",

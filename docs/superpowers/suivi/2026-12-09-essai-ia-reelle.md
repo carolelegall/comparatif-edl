@@ -224,3 +224,19 @@ Points soumis à l'administratrice :
 
 - **Règle générale** : un élément en bon état à l'entrée et en mauvais état à la sortie est imputable. Un élément déjà en mauvais état à l'entrée et en mauvais état à la sortie ne l'est pas, joints silicone compris.
 - **Nettoyage complet** : il ne concerne que les pièces habitables ; le garage, la cave et les extérieurs sont toujours comptés à part, en ménage à l'heure. Il se déclenche quand au moins **40 %** des éléments des pièces habitables de la sortie sont notés en défaut de nettoyage (« non nettoyé », « sale », « encrassé »…). C'est l'**application** qui compte (`src/ia/nettoyage.ts`), pas l'IA : elle donne à l'IA le résultat et la décision. Taux mesurés sur les essais : 1er dossier 0,5 % ; 2e 0 % ; villa 14 % (28 éléments sur 202), donc ménage à l'heure pour la villa.
+
+## Ménage : tableau des temps et paliers (9 décembre, nuit)
+
+Règles de l'administratrice, toutes intégrées :
+- **Tableau des temps par élément** (four 40 min, WC complet 20 min, sols 20 min… étagère 5 min ; élément absent du tableau : 10 min). L'IA retient chaque élément une seule fois et additionne les temps de la pièce.
+- **Temps maximum par pièce** (cuisine 1 h 30, salle de bains 55 min, séjour 35 min, WC 25 min, chambre 25 min, entrée 20 min) : au-delà, c'est le « nettoyage de la pièce » qui est facturé. L'application plafonne (une pièce double comme « cuisine + séjour » additionne ses parties).
+- **Paliers**, calculés par l'application sur les éléments des pièces habitables, avec un pourcentage par pièce transmis à l'IA :
+  - jusqu'à 25 % : nettoyage ciblé, au temps passé ;
+  - de 26 à 39 % : nettoyage approfondi, sur devis (nouveau poste) ;
+  - 40 % et plus, avec des éléments non nettoyés dans au moins 80 % des pièces habitables : nettoyage complet, sur devis ;
+  - 40 % et plus, mais moins de 80 % des pièces touchées : nettoyage approfondi.
+  Le garage, la cave, le balcon et la terrasse sont toujours comptés à part (garage 30 min, cave 20 min, balcon 20 min, terrasse 30 min).
+- **Literie, linge de maison, matelas tachés** : pressing, sur devis (nouveau poste). **Lot de vaisselle** : forfait de 50 € (nouveau poste).
+- Durées affichées en heures et minutes (« 1 h 05 ») ; montants au centime (minutes exactes × 55 €/h).
+- Essais passés : les trois dossiers relèvent du nettoyage ciblé (villa : 14 % des éléments, 90 % des pièces touchées).
+- Bibliothèque : 158 postes.

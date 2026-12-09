@@ -2,6 +2,7 @@ import type { CategorieVetuste, Poste } from "@prisma/client";
 import { normaliserEtat } from "@/src/domain/etats";
 import { pctLocataire } from "@/src/domain/vetuste";
 import type { Comparaison } from "@/src/ia/schemas";
+import { plafondPiece } from "@/src/ia/nettoyage";
 import type { NouvelleLigne } from "./depot";
 
 export type LigneConstruite = NouvelleLigne & { photoRefs: string[] };
@@ -19,7 +20,6 @@ const DETARTRAGE = [
   { code: "DETARTRAGE_FORFAIT_8_ELEMENTS_ET_PLUS", min: 8 },
 ] as const;
 
-const heures = (h: number) => `${String(h).replace(".", ",")} h`;
 
 /** Corps de métier qui donnent lieu à un forfait de prise en charge et déplacement. */
 const CORPS_AVEC_FORFAIT: { nom: string; motifs: RegExp }[] = [
@@ -106,7 +106,6 @@ export function construireLignes(
       prixUnitaireCentimes = Math.round(k.prixEstimeEuros * 100);
     }
     const prixManquant = !poste && prixUnitaireCentimes === null && !laisse;
-    const corps = corpsDeMetier(poste?.domaine ?? k.domaine);
     const posteInconnu = !!k.posteCode && !poste && !reprisProprietaire && !laisse;
 
     lignes.push({
@@ -207,7 +206,6 @@ function extraire(lignes: LigneConstruite[], posteIds: string[]): { retirees: Li
   return { retirees, ordrePiece: lignes.reduce((m, l) => Math.max(m, l.ordrePiece + 1), 0) };
 }
 
-const nombre = (x: number) => String(Math.round(x * 100) / 100).replace(".", ",");
 
 /** Ligne de synthèse construite à partir des lignes regroupées (constats et photos de toutes les pièces). */
 function synthese(retirees: LigneConstruite[], champs: Partial<LigneConstruite>): LigneConstruite {
@@ -225,18 +223,47 @@ function synthese(retirees: LigneConstruite[], champs: Partial<LigneConstruite>)
   };
 }
 
-/** Tout le ménage en UNE ligne : total des heures, détail pièce par pièce (« Cuisine : graisse (0,5 h) ; … »). */
+/** Durée lisible : « 40 min », « 1 h », « 1 h 05 ». */
+export function duree(heures: number): string {
+  const minutes = Math.round(heures * 60);
+  const h = Math.floor(minutes / 60);
+  const m = minutes % 60;
+  if (h === 0) return `${m} min`;
+  return m === 0 ? `${h} h` : `${h} h ${String(m).padStart(2, "0")}`;
+}
+
+/**
+ * Tout le ménage en UNE ligne : total des heures, détail pièce par pièce. Une pièce dont le temps dépasse son temps de
+ * nettoyage complet (cuisine 1 h 30, salle de bains 55 min…) est ramenée à ce temps : « nettoyage de la pièce ».
+ */
 function regrouperMenage(lignes: LigneConstruite[], poste: Poste | undefined): void {
   if (!poste) return;
   const { retirees, ordrePiece } = extraire(lignes, [poste.id]);
   if (retirees.length === 0) return;
-  const total = Math.round(retirees.reduce((t, l) => t + l.quantite, 0) * 100) / 100;
-  const detail = retirees.map((l) => `${l.piece} : ${l.travaux} (${nombre(l.quantite)} h)`).join(" ; ");
+  // Une pièce peut avoir plusieurs lignes : on additionne avant de plafonner.
+  const parPiece = new Map<string, { heures: number; travaux: string[] }>();
+  for (const l of retirees) {
+    const p = parPiece.get(l.piece) ?? { heures: 0, travaux: [] };
+    p.heures += l.quantite;
+    p.travaux.push(l.travaux);
+    parPiece.set(l.piece, p);
+  }
+  let total = 0;
+  const detail = [...parPiece].map(([piece, p]) => {
+    const plafond = plafondPiece(piece);
+    if (plafond !== null && p.heures > plafond) {
+      total += plafond;
+      return `${piece} : nettoyage de la pièce (${duree(plafond)}, temps maximum de la pièce) — ${p.travaux.join(" ; ")}`;
+    }
+    total += p.heures;
+    return `${piece} : ${p.travaux.join(" ; ")} (${duree(p.heures)})`;
+  });
+  total = Math.round(total * 10000) / 10000;
   lignes.push(synthese(retirees, {
     piece: MENAGE.rubrique,
     ordrePiece,
     element: MENAGE.element,
-    travaux: `Ménage : ${nombre(total)} h au total. ${detail}`,
+    travaux: `Ménage : ${duree(total)} au total. ${detail.join(" ; ")}`,
     quantite: total,
     unite: poste.unite,
   }));

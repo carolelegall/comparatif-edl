@@ -72,13 +72,19 @@ describe("construireLignes", () => {
     const c = comp([
       { piece: "Cuisine", type: "NETTOYAGE", posteCode: "MENAGE_A_L_HEURE", quantite: 1.5, travaux: "graisses brûlées sur la plaque", photoRefs: ["S1"] },
       { piece: "Cuisine", posteCode: "TRINGLE" },
-      { piece: "Chambre", type: "NETTOYAGE", posteCode: "MENAGE_A_L_HEURE", quantite: 0.5, travaux: "traces noires sur la porte", photoRefs: ["S2"] },
+      { piece: "Séjour", type: "NETTOYAGE", posteCode: "MENAGE_A_L_HEURE", quantite: 0.5, travaux: "traces noires sur la porte", photoRefs: ["S2"] },
     ]);
     const { lignes } = construireLignes(c, { postes: [...postes, menage], categories, dureeAnnees: 3 });
     const m = lignes.filter((l) => l.posteId === "pm");
     expect(m).toHaveLength(1);
     expect(m[0]).toMatchObject({ piece: "Ménage", quantite: 2, unite: "h", prixUnitaireCentimes: 5500, photoRefs: ["S1", "S2"] });
-    expect(m[0].travaux).toBe("Ménage : 2 h au total. Cuisine : graisses brûlées sur la plaque (1,5 h) ; Chambre : traces noires sur la porte (0,5 h)");
+    expect(m[0].travaux).toBe("Ménage : 2 h au total. Cuisine : graisses brûlées sur la plaque (1 h 30) ; Séjour : traces noires sur la porte (30 min)");
+    // Plafond : une chambre ne dépasse jamais 25 min (nettoyage de la pièce).
+    const plafonne = construireLignes(comp([
+      { piece: "Chambre", type: "NETTOYAGE", posteCode: "MENAGE_A_L_HEURE", quantite: 0.67, travaux: "sols (20 min) ; placard (20 min)" },
+    ]), { postes: [...postes, menage], categories, dureeAnnees: 3 }).lignes;
+    expect(plafonne[0].quantite).toBeCloseTo(25 / 60);
+    expect(plafonne[0].travaux).toBe("Ménage : 25 min au total. Chambre : nettoyage de la pièce (25 min, temps maximum de la pièce) — sols (20 min) ; placard (20 min)");
     expect(lignes.map((l) => l.piece)).toEqual(["Cuisine", "Ménage"]);
   });
   it("détartrage : un forfait selon le nombre total d'éléments (20 € jusqu'à 2, 40 € à partir de 3)", () => {

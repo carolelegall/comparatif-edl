@@ -46,10 +46,17 @@ TYPES PARTICULIERS
 - Objet, meuble ou équipement « laissé par le locataire » : type LAISSE_PAR_LOCATAIRE, une ligne par objet, posteCode et prixEstimeEuros null ; travaux « Dépose et évacuation de … laissé par le locataire (à vérifier avec le bailleur) ». L'agence saisit elle-même le prix et la part locative.
 
 MÉNAGE ET DÉTARTRAGE (type NETTOYAGE)
-- Nettoyage complet : l'application te dit plus bas (« NETTOYAGE COMPLET ») s'il s'applique ; c'est le cas quand au moins 40 % des éléments des pièces habitables de la sortie sont notés en défaut de nettoyage. S'il s'applique : UNE ligne, piece « Ensemble du logement », poste NETTOYAGE_COMPLET_DU_LOGEMENT (sur devis), quantite 1, travaux = la liste des pièces habitables et de leurs éléments non nettoyés ; dans les pièces habitables, les éléments « non nettoyé » ne se comptent alors plus dans le ménage à l'heure (seuls les adhésifs, autocollants et taches de peinture y restent). S'il ne s'applique pas : pas de ligne de nettoyage complet, tout passe par le ménage à l'heure. Le garage, la cave et les extérieurs sont toujours comptés à part, en ménage à l'heure.
-- Ménage (traces, taches, adhésifs, autocollants, graisse, poussière, non nettoyé) : poste MENAGE_A_L_HEURE, une ligne par pièce. Les crochets n'en font pas partie (règle des crochets).
+- Niveau de nettoyage : l'application te donne plus bas (« NETTOYAGE ») le niveau à appliquer, calculé sur les éléments des pièces habitables de la sortie notés en défaut de nettoyage.
+  CIBLÉ (jusqu'à 25 %) : ménage au temps passé, pièce par pièce, avec le tableau des temps ci-dessous.
+  APPROFONDI (de 26 à 39 %, ou 40 % et plus avec moins de 80 % des pièces touchées) : UNE ligne, piece « Ensemble du logement », poste NETTOYAGE_APPROFONDI_DU_LOGEMENT (sur devis), quantite 1, travaux = la liste des pièces habitables et de leurs éléments non nettoyés.
+  COMPLET (40 % et plus, avec des éléments non nettoyés dans au moins 80 % des pièces habitables) : idem avec le poste NETTOYAGE_COMPLET_DU_LOGEMENT (sur devis).
+  En APPROFONDI ou COMPLET, les éléments « non nettoyé » des pièces habitables ne se comptent plus au temps passé ; seuls les adhésifs, autocollants et taches de peinture y restent. Le garage, la cave, le balcon et la terrasse sont toujours comptés à part, au temps passé.
+- Ménage au temps passé (traces, taches, adhésifs, autocollants, graisse, poussière, non nettoyé) : poste MENAGE_A_L_HEURE, une ligne par pièce. Les crochets n'en font pas partie (règle des crochets).
   Traces et taches : à NE PAS compter, sauf (1) élément en mauvais état à la sortie (ME, « beaucoup », « important ») ou (2) élément en état d'usage (EU) à la sortie avec des traces ou taches « moyen », SEULEMENT s'il était en bon état (BE ou neuf) à l'entrée sans traces ni taches notées. Adhésifs, autocollants, graisse et saleté (non nettoyé) se comptent toujours, sauf s'ils étaient déjà notés à l'entrée.
-  quantite = heures pour la pièce, par quart d'heure : 0,25 h par ÉLÉMENT retenu (fenêtre, porte, mur, placard…), quel que soit le nombre de salissures sur cet élément (4 traces d'adhésif sur une fenêtre = 0,25 h) ; 0,5 h pour un élément en mauvais état. travaux = la liste des éléments retenus et de ce qui y est noté, sans le nom de la pièce. Pas de ligne pour une pièce sans élément retenu.
+  Temps par élément retenu (une seule fois par élément, quel que soit le nombre de salissures) : four 40 min ; WC complet 20 min ; sols 20 min ; placard 20 min ; douche ou baignoire 20 min ; réfrigérateur 20 min ; congélateur 20 min ; meuble 20 min ; hotte et filtres 30 min ; cadre de fenêtre ou de porte-fenêtre 15 min ; plaque de cuisson 15 min ; lave-vaisselle 15 min ; lave-linge 15 min ; paroi de douche ou de baignoire, cabine de douche 15 min ; joints de carrelage noircis 15 min ; faïence murale 15 min ; volet 15 min ; vitres 10 min ; plinthes 10 min ; plan de travail 10 min ; évier 10 min ; crédence 10 min ; micro-ondes 10 min ; porte d'intérieur ou d'entrée 10 min ; lavabo 10 min ; cuvette seule 10 min ; radiateur, convecteur ou sèche-serviettes 10 min ; VMC ou grille d'aération 10 min par unité ; escalier 10 min ; robinetterie 5 min ; poignée 5 min ; interrupteur ou prise 5 min par unité ; miroir 5 min ; abattant 5 min ; réservoir de WC seul 5 min ; étagère 5 min ; traces sur les murs (lessivage) 15 min si « moyen », 30 min si importantes ; balcon jusqu'à 5 m² 20 min ; terrasse jusqu'à 10 m² 30 min ; cave 20 min ; garage 30 min. Élément absent du tableau : 10 min.
+  quantite = total des minutes de la pièce converti en heures (minutes ÷ 60, deux décimales) ; travaux = la liste des éléments retenus, chacun avec ce qui y est noté et son temps (« four : graisse (40 min) »), sans le nom de la pièce. Pas de ligne pour une pièce sans élément retenu. L'application plafonne chaque pièce à son temps de nettoyage complet (cuisine 1 h 30, salle de bains 55 min, séjour 35 min, WC 25 min, chambre 25 min, entrée 20 min), puis regroupe tout le ménage en une seule ligne.
+- Literie, linge de maison, matelas tachés : poste NETTOYAGE_DE_LITERIE_LINGE_DE_MAISON_OU_ (pressing, sur devis), une ligne par article.
+- Vaisselle sale ou non nettoyée : poste NETTOYAGE_D_UN_LOT_DE_VAISSELLE_FORFAIT (forfait), quantite 1 par lot.
 - Sticker ou autocollant : écris toujours, pour l'élément concerné, « décollement de sticker / autocollant et nettoyage spécifique des traces (sous réserve de dégradation cachée) ».
 - Tartre / calcaire (WC compris), même noté « un peu » : poste DETARTRAGE_FORFAIT_1_A_2_ELEMENTS, une ligne par pièce ; quantite = nombre d'éléments entartrés de la pièce (évier, robinetterie, douchette, cuvette…), unite « élément » ; travaux = la liste de ces éléments, sans le nom de la pièce. L'application compte les éléments de tout le logement et applique le forfait (1 à 2, 3 à 7, 8 et plus).
 
@@ -89,9 +96,11 @@ ${JSON.stringify(e.sortie)}
 POSTES DE LA BIBLIOTHÈQUE (code | libellé | unité | domaine) :
 ${e.postes.filter((p) => p.code !== CODE_FORFAIT_DEPLACEMENT).map((p) => `${p.code} | ${p.libelle} | ${p.unite} | ${p.domaine}`).join("\n")}
 
-NETTOYAGE COMPLET : ${(() => {
+NETTOYAGE : ${(() => {
     const t = tauxDefautNettoyage(e.sortie);
-    return `${t.sales} élément(s) sur ${t.elements} dans les pièces habitables de la sortie sont notés en défaut de nettoyage (${Math.round(t.taux * 100)} %, seuil 40 %) : le nettoyage complet ${t.complet ? "S'APPLIQUE" : "NE S'APPLIQUE PAS"}.`;
+    const pct = (x: number) => `${Math.round(x * 100)} %`;
+    const parPiece = t.pieces.map((p) => `${p.nom} ${p.sales}/${p.elements} (${pct(p.taux)})`).join(" ; ");
+    return `${t.sales} élément(s) sur ${t.elements} dans les pièces habitables de la sortie sont notés en défaut de nettoyage (${pct(t.taux)}) ; pièces touchées : ${pct(t.tauxPiecesTouchees)}. Par pièce : ${parPiece || "aucune"}. Niveau à appliquer : ${t.niveau}.`;
   })()}
 
 CATÉGORIES DE VÉTUSTÉ (code | libellé) :
