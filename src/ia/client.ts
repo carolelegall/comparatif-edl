@@ -163,7 +163,7 @@ export class ClientClaude implements ClientIA {
       const u = message.usage;
       console.info(
         `[ia] ${schema === (EdlExtrait as unknown) ? "extraction" : "comparaison"} modele=${message.model} duree_ms=${Date.now() - debut} ` +
-          `jetons_entree=${u.input_tokens} jetons_sortie=${u.output_tokens} cache_lecture=${u.cache_read_input_tokens ?? 0} cache_ecriture=${u.cache_creation_input_tokens ?? 0}`,
+          `jetons_entree=${u.input_tokens} jetons_sortie=${u.output_tokens} cache_lecture=${u.cache_read_input_tokens ?? 0} cache_ecriture=${u.cache_creation_input_tokens ?? 0} fin=${message.stop_reason}`,
       );
     } catch (err) {
       // Le flux interprète lui-même la sortie structurée : un JSON/schéma invalide arrive en AnthropicError simple.
