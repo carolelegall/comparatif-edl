@@ -420,6 +420,37 @@ test.describe("Écran du dossier", () => {
     await expect(groupe(page, "Salon").getByTestId("sous-total")).toHaveText(euros("27,00"));
   });
 
+  test("erreur serveur sur Vétusté % : les deux cellules reviennent aux valeurs d'origine et l'erreur s'affiche", async ({ page, agence }) => {
+    const d = await agence.semerDetaille();
+    await page.goto(`/dossiers/${d.id}`);
+    await page.route("**/api/lignes/*", (r) => (r.request().method() === "PATCH" ? r.fulfill({ status: 500, json: { erreur: "Panne" } }) : r.continue()));
+    const murs = ligne(page, "Murs");
+    await murs.getByRole("button", { name: /^Vétusté/ }).click();
+    await murs.getByRole("textbox", { name: "Vétusté" }).fill("30");
+    await page.keyboard.press("Enter");
+    await expect(page.getByText("L'enregistrement a échoué")).toBeVisible();
+    await expect(murs.getByRole("button", { name: /^Vétusté/ })).toContainText("40 %");
+    await expect(murs.getByRole("button", { name: /^Part locataire/ })).toContainText("60 %");
+    await page.reload();
+    await expect(ligne(page, "Murs").getByRole("button", { name: /^Vétusté/ })).toContainText("40 %");
+  });
+
+  test("saisie équivalente (« 40,0 » sur 40, « 60 % » sur 60) : rien n'est envoyé", async ({ page, agence }) => {
+    const d = await agence.semerDetaille();
+    const envois: string[] = [];
+    page.on("request", (r) => r.method() === "PATCH" && envois.push(r.url()));
+    await page.goto(`/dossiers/${d.id}`);
+    const murs = ligne(page, "Murs");
+    await murs.getByRole("button", { name: /^Vétusté/ }).click();
+    await murs.getByRole("textbox", { name: "Vétusté" }).fill("40,0");
+    await page.keyboard.press("Enter");
+    await murs.getByRole("button", { name: /^Part locataire/ }).click();
+    await murs.getByRole("textbox", { name: "Part locataire" }).fill("60 %");
+    await page.keyboard.press("Enter");
+    await expect(murs.getByRole("button", { name: /^Part locataire/ })).toContainText("60 %");
+    expect(envois).toEqual([]);
+  });
+
   test("suppression du dossier : confirmation « SUPPRIMER », retour à l'accueil, compteurs à jour", async ({ page, agence }) => {
     const d = await agence.semerDetaille();
     await agence.semer({ adresseLogement: "Autre bien", locataireNom: "Mme Autre", statut: "VALIDE" });

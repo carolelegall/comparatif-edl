@@ -6,11 +6,14 @@ export function parserNombre(saisie: string): number | null {
   return Number.isFinite(n) ? n : null;
 }
 
-/** Pourcentage saisi (« 42,86 ») : entre 0 et 100, deux décimales au plus ; null sinon. */
+const MOTIF_POURCENTAGE = /^\s*(\d+(?:[.,]\d{1,2})?)\s*%?\s*$/;
+
+/** Pourcentage saisi (« 42,86 », « 60 % ») : chiffres, virgule ou point, deux décimales au plus, entre 0 et 100 ; null sinon. */
 export function parserPourcentage(saisie: string): number | null {
-  const n = parserNombre(saisie);
-  if (n === null || n > 100) return null;
-  return Math.abs(Math.round(n * 100) / 100 - n) < 1e-9 ? Math.round(n * 100) / 100 : null;
+  const m = MOTIF_POURCENTAGE.exec(saisie);
+  if (!m) return null;
+  const n = Number(m[1].replace(",", "."));
+  return n <= 100 ? n : null;
 }
 
 /** 100 − pct, arrondi au centième (sans bruit de virgule flottante). */

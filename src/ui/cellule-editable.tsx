@@ -77,6 +77,11 @@ export function CelluleEditable<T>({
       setErreur(r.message);
       return false;
     }
+    const initiale = valider(saisieInitiale);
+    if (initiale.ok && Object.is(initiale.valeur, r.valeur)) {
+      fermer(avecFocus); // « 40,0 » sur « 40 » : même valeur, rien à envoyer
+      return true;
+    }
     fermer(avecFocus);
     onSave(r.valeur);
     return true;

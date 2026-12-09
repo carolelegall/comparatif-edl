@@ -61,14 +61,34 @@ test.describe("Impression et PDF", () => {
     expect(texte).toContain("Sortie : ME");
   });
 
-  test("PDF : colonnes Vétusté % et Part locataire % séparées, dans l'ordre, sans débordement de la page", async ({ agence }) => {
+  test("PDF : colonnes Vétusté % et Part locataire % séparées, dans l'ordre, valeurs, « à compléter », sans débordement", async ({ agence, page }) => {
     const d = await agence.semerDetaille();
+    const sans = await prisma.categorieVetuste.findUniqueOrThrow({ where: { code: "SANS" } });
+    await prisma.ligne.create({
+      data: {
+        dossierId: d.id, piece: "Salon", ordrePiece: 0, ordre: 9, element: "Plinthe", travaux: "Remplacement", domaine: "Menuiserie", etatEntree: "BE", etatSortie: "ME",
+        unite: "u", quantite: 1, categorieId: sans.id, prixUnitaireCentimes: 2000, origine: "ESTIME_IA", pctLocataire: null,
+      },
+    });
+    // Ordre exact des colonnes (DOM de la page d'impression : le texte du PDF peut passer à la ligne dans l'en-tête).
+    await page.goto(`/dossiers/${d.id}/imprimer`);
+    const entetes = await page.locator("table.imputations").first().locator("tr.colonnes th").allTextContents();
+    expect(entetes).toEqual(["Élément / constat", "Travaux", "Qté", "Unité", "PU TTC", "Vétusté %", "Part locataire %", "Total TTC"]);
+    const murs = page.locator("tbody.ligne").filter({ hasText: "Murs" }).first().locator("tr").first().locator("td");
+    await expect(murs.nth(4)).toContainText("10,00");
+    await expect(murs.nth(5)).toHaveText(/^40\s%$/);
+    await expect(murs.nth(6)).toHaveText(/^60\s%$/);
+    const plinthe = page.locator("tbody.ligne").filter({ hasText: "Plinthe" }).first().locator("tr").first().locator("td");
+    await expect(plinthe.nth(5)).toHaveText("à compléter");
+    await expect(plinthe.nth(6)).toHaveText("à compléter");
+
+    // Le PDF lui-même : mêmes valeurs, plus d'« abattement », rien ne dépasse des marges.
     const pdf = await genererPdf(agence.id, d.id);
     const texte = texteDuPdf(pdf);
-    // L'en-tête « Part locataire % » peut passer à la ligne dans sa colonne étroite : on tolère le retour entre les mots.
-    expect(texte).toMatch(/PU TTC Vétusté % Part (Total TTC )?locataire %/i);
     expect(texte).toMatch(/Vétusté %/i);
     expect(texte).toMatch(/Part .*locataire %/i);
+    expect(texte).toMatch(/10,00 € 40 % 60 % 12,00 €/);
+    expect((texte.match(/à compléter/g) ?? []).length).toBe(2);
     expect(texte).not.toContain("abattement");
     const dir = mkdtempSync(path.join(tmpdir(), "edl-pdf-"));
     const f = path.join(dir, "d.pdf");
@@ -76,7 +96,7 @@ test.describe("Impression et PDF", () => {
     const bbox = execFileSync("pdftotext", ["-bbox", f, "-"], { encoding: "utf8" });
     const largeur = Number(/<page width="([\d.]+)"/.exec(bbox)![1]);
     const xMax = [...bbox.matchAll(/xMax="([\d.]+)"/g)].map((m) => Number(m[1]));
-    expect(Math.max(...xMax)).toBeLessThanOrEqual(largeur - (8 / 25.4) * 72); // marge droite d'au moins 8 mm
+    expect(Math.max(...xMax)).toBeLessThanOrEqual(largeur - (8 / 25.4) * 72);
     expect(Math.min(...[...bbox.matchAll(/xMin="([\d.]+)"/g)].map((m) => Number(m[1])))).toBeGreaterThanOrEqual((8 / 25.4) * 72);
   });
 
