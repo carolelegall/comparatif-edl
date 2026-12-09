@@ -47,11 +47,11 @@ export function TableauImputations({ lignes, photosDossier, actions, ajouterLign
         </Button>
       </div>
       <div className="overflow-x-auto rounded-xl border bg-card shadow-xs">
-        <table className="w-full min-w-[1000px] border-collapse text-[13px]">
+        <table className="w-full min-w-[900px] border-collapse text-[13px]">
           <thead>
             <tr className="border-b bg-muted/40 text-left">
               {COLONNES.map((c, i) => (
-                <th key={i} scope="col" className={cn("h-9 whitespace-nowrap px-2.5 text-[11px] font-medium uppercase tracking-wide text-muted-foreground", ["Vétusté %", "Part locataire %", "Qté", "PU TTC", "Total TTC"].includes(c) && "text-right", c === "Part locataire %" && "whitespace-normal leading-tight")}>
+                <th key={i} scope="col" className={cn("h-9 whitespace-nowrap px-1.5 text-[11px] font-medium uppercase tracking-wide text-muted-foreground", ["Vétusté %", "Part locataire %", "Qté", "PU TTC", "Total TTC"].includes(c) && "text-right", c === "Part locataire %" && "w-24 whitespace-normal leading-tight")}>
                   {c}
                 </th>
               ))}

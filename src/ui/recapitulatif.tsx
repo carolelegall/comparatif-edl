@@ -66,7 +66,7 @@ export function Recapitulatif({ dossierId, recap: r, depotRenseigne, valide, enC
         {enCours && <Loader2 className="animate-spin" aria-hidden />}
         {valide ? "Repasser en cours" : "Valider le dossier"}
       </Button>
-      <div className="grid grid-cols-2 gap-2">
+      <div className="grid gap-2">
         <Button asChild variant="outline" size="sm">
           <a href={`/dossiers/${dossierId}/imprimer?imprimer=1`} target="_blank" rel="noreferrer">
             <Printer aria-hidden /> Imprimer

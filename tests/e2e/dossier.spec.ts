@@ -303,6 +303,31 @@ test.describe("Écran du dossier", () => {
     await expect(groupe(page, "Salon").getByTestId("sous-total")).toHaveText(euros("25,00")); // 10 € + 15 €
   });
 
+  test("1440 px : le tableau tient sans défilement horizontal, en-tête Part locataire % sur 2 lignes au plus, boutons du récapitulatif dans la carte", async ({ page, agence }) => {
+    const d = await agence.semerDetaille();
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(`/dossiers/${d.id}`);
+    const tableau = page.locator("table").first();
+    await expect(tableau.getByTestId("sous-total").first()).toBeVisible();
+    const mesures = await tableau.evaluate((t) => ({ sw: t.scrollWidth, cw: t.parentElement!.clientWidth }));
+    expect(mesures.sw).toBeLessThanOrEqual(mesures.cw);
+    const th = tableau.getByRole("columnheader", { name: "Part locataire %" });
+    const lignes = await th.evaluate((e) => {
+      const r = document.createRange();
+      r.selectNodeContents(e);
+      return new Set([...r.getClientRects()].map((x) => Math.round(x.top))).size; // lignes de texte réellement affichées
+    });
+    expect(lignes).toBeLessThanOrEqual(2);
+    const vet = (await tableau.getByRole("columnheader", { name: "Vétusté %" }).boundingBox())!;
+    const part = (await th.boundingBox())!;
+    expect(Math.abs(vet.y - part.y)).toBeLessThan(1);
+    const carte = (await page.getByRole("complementary").boundingBox())!;
+    for (const cible of [page.getByRole("link", { name: /Imprimer/ }), page.getByRole("button", { name: /Télécharger le PDF/ })]) {
+      const b = (await cible.boundingBox())!;
+      expect(b.x + b.width).toBeLessThanOrEqual(carte.x + carte.width);
+    }
+  });
+
   test("Vétusté % et Part locataire % : modifier l'une met l'autre à jour, persiste après rechargement", async ({ page, agence }) => {
     const d = await agence.semerDetaille();
     const corps: Record<string, unknown>[] = [];
