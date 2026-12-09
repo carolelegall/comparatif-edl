@@ -160,3 +160,11 @@ Points soumis à l'administratrice :
 - **Présentation** demandée : une ligne par dégradation, pièce par pièce, avec le constat d'entrée, le constat de sortie en dessous, la photo de la dégradation, les travaux, l'unité, le prix unitaire, la vétusté et le prix TTC. Le PDF actuel du 3e dossier a été remis à l'administratrice pour comparaison (photos placées sous la ligne, et non dans une colonne).
 - La colonne « Part locataire % » est conservée dans le PDF (confirmé).
 - **Photos du PDF** : elles restent sous la ligne (meilleure lisibilité, recommandation acceptée). Quand une ligne a une photo d'entrée et une de sortie, elles sont imprimées côte à côte, l'entrée à gauche et la sortie à droite. L'IA rattache désormais aussi à chaque dégradation une photo d'entrée du même élément, quand l'état des lieux d'entrée en contient une.
+
+## Fichiers en double et versions d'une même page (9 décembre, soir)
+
+Cas rencontré au 4e essai : l'entrée existait en 8 fichiers, soit 4 pages, chacune en version manuscrite (« S_ ») et en version tapée (« O_ »). Une partie des fichiers avait aussi été envoyée deux fois. Pour l'essai, seules les 4 pages tapées ont été déposées.
+
+À la demande de l'administratrice (cas rares), l'application fait maintenant le tri elle-même :
+- **Fichier déposé deux fois à l'identique** (même contenu) : lu une seule fois, sans appel à l'IA en plus. L'agence voit un avertissement.
+- **Deux versions d'une même page** : après lecture, deux fichiers qui décrivent presque les mêmes pièces et les mêmes éléments sont reconnus comme la même page. Seule la lecture la plus complète est gardée (états et observations renseignés, peu de champs incertains), et l'agence voit un avertissement. Des pages différentes ne sont jamais écartées. Limite : les deux versions sont quand même lues, donc payées.

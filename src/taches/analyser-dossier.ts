@@ -8,6 +8,7 @@ import { BUDGET_ANALYSE_MS } from "./limites";
 import { extrairePhotosPdf, versJpeg } from "@/src/fichiers/images-pdf";
 import { ErreurIA, type ClientIA, type Role } from "@/src/ia/client";
 import type { EdlExtrait } from "@/src/ia/schemas";
+import { dedoublonnerLectures, empreinte } from "@/src/ia/dedoublonner";
 import { clesPhoto, cleMiniature, fabriquerMiniature } from "@/src/fichiers/miniature";
 import { cleFichier, stockage } from "@/src/stockage/stockage";
 
@@ -66,7 +67,7 @@ function lireDate(v: string | null): { date: Date | null; invalide: boolean } {
 /** Lit les documents d'un rôle (dans l'ordre de création), enregistre les photos en stockage et interroge l'IA. */
 async function lireRole(
   role: Role,
-  docs: { id: string; cle: string; mime: string }[],
+  docs: { id: string; cle: string; mime: string; nomFichier: string }[],
   agenceId: string,
   dossierId: string,
   ia: ClientIA,
@@ -80,9 +81,19 @@ async function lireRole(
   let refsRetirees = 0;
   let n = 0;
 
+  const deja = new Set<string>();
+  const lus: string[] = [];
   for (const doc of docs) {
     signal.throwIfAborted();
     const data = await stockage().lire(doc.cle);
+    // Fichier déposé deux fois à l'identique : lu une seule fois.
+    const e = empreinte(data);
+    if (deja.has(e)) {
+      avertissements.push(`« ${doc.nomFichier} » a été déposé deux fois : il n'est lu qu'une fois.`);
+      continue;
+    }
+    deja.add(e);
+    lus.push(doc.nomFichier);
     const estPdf = doc.mime === "application/pdf";
     let extraites: { page: number; data: Buffer }[];
     if (estPdf) {
@@ -121,7 +132,12 @@ async function lireRole(
     );
     refsRetirees += ia.refsRetireesDernierAppel?.().length ?? 0;
   }
-  return { edl: fusionner(edls), photos, avertissements, refsRetirees };
+  // Deux versions d'une même page (manuscrite et tapée…) : on garde la lecture la plus complète.
+  const { gardes, ecartes } = dedoublonnerLectures(edls);
+  for (const i of ecartes) {
+    avertissements.push(`« ${lus[i]} » semble être une autre version d'une page déjà lue : il n'est pas pris en compte.`);
+  }
+  return { edl: fusionner(gardes.map((i) => edls[i])), photos, avertissements, refsRetirees };
 }
 
 function messageUtilisateur(err: unknown): string {
