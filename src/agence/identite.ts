@@ -43,12 +43,23 @@ export function sirenValide(valeur: string): boolean {
 /** « 732829320 » -> « 732 829 320 ». */
 export const formaterSiren = (siren: string) => chiffres(siren).replace(/^(\d{3})(\d{3})(\d{3})$/, "$1 $2 $3");
 
-/** Texte libre : espaces retirés aux extrémités ; vide = null. */
-const texte = (max: number) =>
+export const MSG_CARACTERE = "Caractère non autorisé";
+export const MENTIONS_LIGNES_MAX = 6;
+const INTERDITS = /[\u0000-\u001f\u007f-\u009f\u2028\u2029]/; // contrôles C0 (dont tabulation), DEL, C1, séparateurs de ligne Unicode
+const INTERDITS_SAUF_SAUT = /[\u0000-\u0009\u000b-\u001f\u007f-\u009f\u2028\u2029]/;
+
+/**
+ * Texte libre : fins de ligne normalisées en \n, caractères de contrôle refusés (le texte est repris dans une feuille de
+ * style d'impression), espaces retirés aux extrémités ; vide = null. Une seule ligne sauf si `multiligne`.
+ */
+const texte = (max: number, multiligne = false, lignesMax?: number) =>
   z
     .string({ error: "Saisie invalide." })
+    .transform((s) => s.replace(/\r\n?/g, "\n"))
+    .refine((s) => !(multiligne ? INTERDITS_SAUF_SAUT : INTERDITS).test(s), MSG_CARACTERE)
     .transform((s) => s.trim() || null)
-    .refine((s) => s === null || s.length <= max, `${max} caractères maximum.`);
+    .refine((s) => s === null || s.length <= max, `${max} caractères maximum.`)
+    .refine((s) => s === null || lignesMax === undefined || s.split("\n").length <= lignesMax, `${lignesMax} lignes au maximum`);
 
 const schemaIdentite = z
   .strictObject({
@@ -56,7 +67,7 @@ const schemaIdentite = z
     raisonSociale: texte(CHAMPS_IDENTITE.raisonSociale.max),
     formeJuridique: texte(CHAMPS_IDENTITE.formeJuridique.max),
     capital: texte(CHAMPS_IDENTITE.capital.max),
-    adresse: texte(CHAMPS_IDENTITE.adresse.max),
+    adresse: texte(CHAMPS_IDENTITE.adresse.max, true),
     telephone: texte(CHAMPS_IDENTITE.telephone.max),
     emailContact: texte(CHAMPS_IDENTITE.emailContact.max).refine(
       (s) => s === null || z.email().safeParse(s).success,
@@ -67,7 +78,7 @@ const schemaIdentite = z
     siren: texte(CHAMPS_IDENTITE.siren.max)
       .refine((s) => s === null || sirenValide(s), MSG_SIREN)
       .transform((s) => (s === null ? null : chiffres(s))),
-    mentions: texte(CHAMPS_IDENTITE.mentions.max),
+    mentions: texte(CHAMPS_IDENTITE.mentions.max, true, MENTIONS_LIGNES_MAX),
   })
   .partial()
   .refine((m) => Object.values(m).some((v) => v !== undefined), "Aucune modification demandée.");

@@ -2,6 +2,8 @@ import { execFileSync } from "node:child_process";
 import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
+import { createServer } from "node:http";
+import type { AddressInfo } from "node:net";
 import sharp from "sharp";
 import { prisma } from "@/src/db";
 import { creerJetonImpression } from "@/src/export/jeton-impression";
@@ -224,6 +226,63 @@ test.describe("Impression et PDF", () => {
     expect(texte).not.toContain("RCS");
     expect(texte).toContain("Document établi sur la base des états des lieux fournis");
     expect(nombreImages(pdf)).toBe(2);
+  });
+
+  test("identité hostile (insérée en base, hors validation) : aucune requête sortante, mise en page et texte intacts", async ({ agence }) => {
+    const d = await agence.semerDetaille();
+    const recus: string[] = [];
+    const ecoute = createServer((req, res) => { recus.push(req.url ?? ""); res.end(); });
+    await new Promise<void>((r) => ecoute.listen(0, "127.0.0.1", r));
+    const port = (ecoute.address() as AddressInfo).port;
+    try {
+      const hostile = `ACME\r}}body{background:url(http://127.0.0.1:${port}/ssrf)}.recap{display:none}`;
+      await prisma.agence.update({
+        where: { id: agence.id },
+        data: { raisonSociale: hostile, mentions: `a\f";}@import url(http://127.0.0.1:${port}/import);\u2028b`, adresse: `x\ty\ry` },
+      });
+      const texte = texteDuPdf(await genererPdf(agence.id, d.id));
+      await new Promise((r) => setTimeout(r, 500));
+      expect(recus).toEqual([]);
+      expect(texte).toContain("Somme à restituer");
+      expect(texte).toContain("633,00 €");
+      expect(texte).toContain("Document établi sur la base des états des lieux fournis ; montants proposés, vérifiés et validés par l'agence.");
+      expect(texte).toContain("ACME");
+    } finally {
+      await new Promise((r) => ecoute.close(r));
+    }
+  });
+
+  test("identité au maximum (tous les champs pleins, mentions sur 6 lignes) : phrase légale, pagination et contenu intacts sur chaque page", async ({ agence }) => {
+    const d = await agence.semerDetaille();
+    const mot = (n: number, c: string) => Array.from({ length: Math.ceil(n / 10) }, (_, i) => `${c}${String(i).padStart(2, "0")}mot-xx`).join(" ").slice(0, n);
+    await prisma.agence.update({
+      where: { id: agence.id },
+      data: {
+        raisonSociale: mot(120, "R"), formeJuridique: mot(60, "F"), capital: mot(40, "C"),
+        adresse: [mot(90, "A"), mot(90, "B"), mot(90, "C"), mot(30, "D")].join("\n"), telephone: "0".repeat(30),
+        emailContact: `${"e".repeat(100)}@exemple.test`, rcsVille: mot(60, "V"), rcsNumero: mot(30, "N"), siren: "732829320",
+        mentions: Array.from({ length: 6 }, (_, i) => mot(83, `M${i}`)).join("\n"),
+      },
+    });
+    const pdf = await genererPdf(agence.id, d.id);
+    const dir = mkdtempSync(path.join(tmpdir(), "edl-pdf-"));
+    const f = path.join(dir, "d.pdf");
+    writeFileSync(f, pdf);
+    const infos = infosPdf(pdf);
+    const pages = Number(/Pages:\s+(\d+)/.exec(infos)![1]);
+    expect(infos).toMatch(/Page size:\s+59[45]\.\d+ x 84[12]\.\d+ pts \(A4\)/);
+    for (let p = 1; p <= pages; p++) {
+      const t = execFileSync("pdftotext", ["-f", String(p), "-l", String(p), "-layout", f, "-"], { encoding: "utf8" }).replace(/[\s  ]+/g, " ");
+      expect(t, `page ${p}`).toContain("Document établi sur la base des états des lieux fournis ; montants proposés, vérifiés et validés par l'agence.");
+      expect(t, `page ${p}`).toMatch(new RegExp(`Page ${p} / ${pages}`));
+    }
+    const tout = texteDuPdf(pdf);
+    for (const attendu of ["Salon", "Cuisine", "Murs", "Robinet", "Somme à restituer", "633,00 €"]) expect(tout, attendu).toContain(attendu);
+    // Aucun texte du corps ne descend dans la marge basse (la plus grande possible : 45 mm) : y de chaque mot <= hauteur - 45 mm sauf pied.
+    const bbox = execFileSync("pdftotext", ["-bbox", f, "-"], { encoding: "utf8" });
+    const corps = [...bbox.matchAll(/yMax="([\d.]+)"[^>]*>(Somme|restituer|Robinet|Cuisine)</g)].map((m) => Number(m[1]));
+    expect(corps.length).toBeGreaterThan(0);
+    for (const y of corps) expect(y).toBeLessThan(841.9 - (45 / 25.4) * 72);
   });
 
   test("devis, montant manquant, avertissement de lignes incomplètes, retenues ; exemple enregistré si EXEMPLE_PDF", async ({ agence }) => {

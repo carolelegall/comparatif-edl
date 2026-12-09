@@ -105,6 +105,45 @@ describe("PATCH /api/agence", () => {
   });
 });
 
+describe("PATCH : caractères et lignes", () => {
+  it("refuse chaque caractère de contrôle, de séparation Unicode et NUL (400, « Caractère non autorisé »)", async () => {
+    const a = await creerAgenceTest();
+    const interdits = ["\0", "\x01", "\t", "\v", "\f", "\x1b", "\x7f", "\x85", "\x9f", "\u2028", "\u2029"];
+    for (const c of interdits) {
+      for (const champ of ["raisonSociale", "mentions", "adresse"]) {
+        const r = await modifierIdentiteApi(a.id, patch({ [champ]: `ACME${c}}}x` }));
+        expect(r.status, `${champ} ${JSON.stringify(c)}`).toBe(400);
+        expect((await r.json()).erreurs[champ]).toBe("Caractère non autorisé");
+      }
+    }
+    expect((await prisma.agence.findUniqueOrThrow({ where: { id: a.id } })).raisonSociale).toBeNull();
+  });
+
+  it("un caractère de contrôle en fin de texte n'est pas masqué par le trim", async () => {
+    const a = await creerAgenceTest();
+    expect((await modifierIdentiteApi(a.id, patch({ capital: "10 000 €\f" }))).status).toBe(400);
+  });
+
+  it("champs d'une seule ligne : saut de ligne refusé ; adresse et mentions : \\r\\n et \\r normalisés en \\n", async () => {
+    const a = await creerAgenceTest();
+    expect((await modifierIdentiteApi(a.id, patch({ raisonSociale: "a\nb" }))).status).toBe(400);
+    expect((await modifierIdentiteApi(a.id, patch({ raisonSociale: "a\r\nb" }))).status).toBe(400);
+    const r = await modifierIdentiteApi(a.id, patch({ adresse: "1 rue A\r\n44000 Nantes\r75000 X", mentions: "l1\r\nl2" }));
+    expect(r.status).toBe(200);
+    const bd = await prisma.agence.findUniqueOrThrow({ where: { id: a.id } });
+    expect(bd.adresse).toBe("1 rue A\n44000 Nantes\n75000 X");
+    expect(bd.mentions).toBe("l1\nl2");
+  });
+
+  it("mentions : 6 lignes au maximum", async () => {
+    const a = await creerAgenceTest();
+    expect((await modifierIdentiteApi(a.id, patch({ mentions: "a\nb\nc\nd\ne\nf" }))).status).toBe(200);
+    const r = await modifierIdentiteApi(a.id, patch({ mentions: "a\nb\nc\nd\ne\nf\ng" }));
+    expect(r.status).toBe(400);
+    expect((await r.json()).erreurs.mentions).toBe("6 lignes au maximum");
+  });
+});
+
 describe("logo", () => {
   it("refuse un fichier texte (même nommé .png) : 400, rien n'est enregistré", async () => {
     const a = await creerAgenceTest();

@@ -49,6 +49,12 @@ export async function genererPdf(agenceId: string, dossierId: string, signal?: A
   return pool.rendre(async (page, jeton) => {
     const url = `${urlInterne()}/dossiers/${encodeURIComponent(dossierId)}/imprimer?jeton=${encodeURIComponent(jeton)}`;
     page.setDefaultTimeout(DELAI_MS);
+    // Défense en profondeur : la page ne peut joindre que l'application elle-même (jamais un hôte tiers ou interne).
+    const origine = new URL(urlInterne()).origin;
+    await page.route("**/*", (route) => {
+      const u = new URL(route.request().url());
+      return u.origin === origine || u.protocol === "data:" || u.protocol === "blob:" ? route.continue() : route.abort("blockedbyclient");
+    });
     const reponse = await page.goto(url, { waitUntil: "networkidle", timeout: DELAI_MS });
     if (!reponse?.ok()) throw new Error(`Page d'impression indisponible (HTTP ${reponse?.status() ?? "?"}).`);
     // La page signale qu'elle est prête (polices et photos chargées, photos illisibles retirées).

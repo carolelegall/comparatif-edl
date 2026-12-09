@@ -11,6 +11,15 @@ export const MSG_LOGO_TROP_GROS = "Logo trop volumineux (5 Mo maximum).";
 const COTE_MAX = 800;
 const PIXELS_MAX = 50_000_000;
 
+/** Suppression au mieux : un échec est journalisé (clé seulement), jamais bloquant. */
+async function supprimerAncien(cle: string): Promise<void> {
+  try {
+    await stockage().supprimer(cle);
+  } catch (e) {
+    console.error("Ancien logo non supprimé", cle, e instanceof Error ? e.message : e);
+  }
+}
+
 const cleLogo = (agenceId: string, uuid: string, ext: string) => `agences/${agenceId}/logo/${uuid}.${ext}`;
 
 /** Ré-encode le logo : PNG reste PNG (transparence), JPEG reste JPEG ; 800 px au plus, jamais agrandi. */
@@ -36,14 +45,14 @@ export async function enregistrerLogo(agenceId: string, req: Request): Promise<s
   await stockage().ecrire(cle, image, type);
   const avant = await prisma.agence.findUniqueOrThrow({ where: { id: agenceId }, select: { logoCle: true } });
   await prisma.agence.update({ where: { id: agenceId }, data: { logoCle: cle, logoMime: type } });
-  if (avant.logoCle) await stockage().supprimer(avant.logoCle).catch(() => undefined);
+  if (avant.logoCle) await supprimerAncien(avant.logoCle);
   return cle;
 }
 
 export async function retirerLogo(agenceId: string): Promise<void> {
   const a = await prisma.agence.findUniqueOrThrow({ where: { id: agenceId }, select: { logoCle: true } });
   await prisma.agence.update({ where: { id: agenceId }, data: { logoCle: null, logoMime: null } });
-  if (a.logoCle) await stockage().supprimer(a.logoCle).catch(() => undefined);
+  if (a.logoCle) await supprimerAncien(a.logoCle);
 }
 
 /** Logo courant de l'agence ; null s'il n'y en a pas ou si le fichier est absent du stockage. */
@@ -52,7 +61,8 @@ export async function lireLogo(agenceId: string): Promise<{ data: Buffer; mime: 
   if (!a?.logoCle || !a.logoMime) return null;
   try {
     return { data: await stockage().lire(a.logoCle), mime: a.logoMime };
-  } catch {
+  } catch (e) {
+    console.error("Logo illisible", a.logoCle, e instanceof Error ? e.message : e);
     return null;
   }
 }

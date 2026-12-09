@@ -31,7 +31,8 @@ export async function lireLogoImpression(agenceId: string, fichier: string): Pro
   if (!a?.logoCle || !a.logoMime || a.logoCle.split("/").pop() !== fichier) return null;
   try {
     return { data: await stockage().lire(a.logoCle), mime: a.logoMime };
-  } catch {
+  } catch (e) {
+    console.error("Logo illisible à l'impression", a.logoCle, e instanceof Error ? e.message : e);
     return null;
   }
 }
