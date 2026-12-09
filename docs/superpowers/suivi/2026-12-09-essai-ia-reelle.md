@@ -158,3 +158,4 @@ Points soumis à l'administratrice :
 - **Rebouchages à 2 € et 5 €** : sans vétusté (confirmé).
 - **Sticker ou autocollant** : mention obligatoire dans les travaux, « décollement de sticker / autocollant et nettoyage spécifique des traces (sous réserve de dégradation cachée) ».
 - **Présentation** demandée : une ligne par dégradation, pièce par pièce, avec le constat d'entrée, le constat de sortie en dessous, la photo de la dégradation, les travaux, l'unité, le prix unitaire, la vétusté et le prix TTC. Le PDF actuel du 3e dossier a été remis à l'administratrice pour comparaison (photos placées sous la ligne, et non dans une colonne).
+- La colonne « Part locataire % » est conservée dans le PDF (confirmé).
