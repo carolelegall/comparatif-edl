@@ -370,6 +370,36 @@
     "aValider": false
   },
   {
+    "code": "REMPLACEMENT_DE_RAYON_DE_MEUBLE_SOUS_EVI",
+    "libelle": "Remplacement de rayon de meuble sous évier (joue gonflée)",
+    "domaine": "Menuiserie",
+    "unite": "u",
+    "prixCentimes": 3000,
+    "surDevisParDefaut": false,
+    "categorie": "SANS",
+    "aValider": false
+  },
+  {
+    "code": "REMPLACEMENT_DE_TRINGLE_L_UNITE",
+    "libelle": "Remplacement de tringle (l'unité)",
+    "domaine": "Menuiserie",
+    "unite": "u",
+    "prixCentimes": 1500,
+    "surDevisParDefaut": false,
+    "categorie": "SANS",
+    "aValider": false
+  },
+  {
+    "code": "REMPLACEMENT_DE_PLINTHE_DE_MEUBLE_DE_CUI",
+    "libelle": "Remplacement de plinthe de meuble de cuisine",
+    "domaine": "Menuiserie",
+    "unite": "ml",
+    "prixCentimes": 1500,
+    "surDevisParDefaut": false,
+    "categorie": "SANS",
+    "aValider": false
+  },
+  {
     "code": "BARRE_DE_SEUIL",
     "libelle": "Barre de seuil",
     "domaine": "Revêtement de sols",
@@ -750,13 +780,23 @@
     "aValider": false
   },
   {
-    "code": "REBOUCHAGE_DE_TROU_DANS_LE_MUR_PAR_TROU",
-    "libelle": "Rebouchage de trou dans le mur (par trou)",
+    "code": "REBOUCHAGE_DE_TROU_DE_CHEVILLE_DANS_UN_M",
+    "libelle": "Rebouchage de trou de cheville dans un mur ou une porte (par trou)",
     "domaine": "Divers",
     "unite": "u",
-    "prixCentimes": 900,
+    "prixCentimes": 200,
     "surDevisParDefaut": false,
-    "categorie": "REVETEMENT",
+    "categorie": "SANS",
+    "aValider": false
+  },
+  {
+    "code": "REPRISE_D_UN_TROU_DE_CHEVILLE_MAL_REBOUC",
+    "libelle": "Reprise d'un trou de cheville mal rebouché (par trou)",
+    "domaine": "Divers",
+    "unite": "u",
+    "prixCentimes": 500,
+    "surDevisParDefaut": false,
+    "categorie": "SANS",
     "aValider": false
   },
   {
@@ -800,6 +840,16 @@
     "aValider": false
   },
   {
+    "code": "INDEMNITE_FORFAITAIRE_POUR_PLAN_DE_TRAVA",
+    "libelle": "Indemnité forfaitaire pour plan de travail gonflé par l'humidité",
+    "domaine": "Divers",
+    "unite": "u",
+    "prixCentimes": 4000,
+    "surDevisParDefaut": false,
+    "categorie": "SANS",
+    "aValider": false
+  },
+  {
     "code": "MAIN_D_OEUVRE_A_L_HEURE",
     "libelle": "Main d'œuvre (à l'heure)",
     "domaine": "Divers",
@@ -833,6 +883,26 @@
     "code": "CHANGEMENT_COMPLET_DE_LA_SERRURE_DE_LA_P",
     "libelle": "Changement complet de la serrure de la porte d'entrée (clé non restituée)",
     "domaine": "Serrurerie",
+    "unite": "u",
+    "prixCentimes": 0,
+    "surDevisParDefaut": true,
+    "categorie": "SANS",
+    "aValider": false
+  },
+  {
+    "code": "REPARATION_DE_SERRURE_PORTE_PORTILLON_BO",
+    "libelle": "Réparation de serrure (porte, portillon, boîte aux lettres…)",
+    "domaine": "Serrurerie",
+    "unite": "u",
+    "prixCentimes": 0,
+    "surDevisParDefaut": true,
+    "categorie": "SANS",
+    "aValider": false
+  },
+  {
+    "code": "REMPLACEMENT_DE_MEUBLE_OU_D_ELEMENT_DE_M",
+    "libelle": "Remplacement de meuble ou d'élément de meuble en mauvais état",
+    "domaine": "Menuiserie",
     "unite": "u",
     "prixCentimes": 0,
     "surDevisParDefaut": true,
@@ -1087,16 +1157,6 @@
     "prixCentimes": 1800,
     "surDevisParDefaut": true,
     "categorie": "L15",
-    "aValider": false
-  },
-  {
-    "code": "TRINGLE_RIDEAU",
-    "libelle": "Remplacement de tringle à rideaux",
-    "domaine": "Équipement",
-    "unite": "u",
-    "prixCentimes": 3500,
-    "surDevisParDefaut": true,
-    "categorie": "L10",
     "aValider": false
   },
   {

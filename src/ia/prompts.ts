@@ -46,6 +46,15 @@ Règles impératives :
 - Joint silicone (évier, lavabo, douche, baignoire) moisi, décollé ou abîmé : toujours imputable, sans vétusté (categorieCode SANS), domaine Plomberie ; poste REFECTION_DE_JOINT_SILICONE_0_5_H_PAR_JO, quantite = 0,5 h par joint (2 joints = 1 h).
 - Flexible de douche qui fuit : on change seulement le joint du flexible, poste REMPLACEMENT_DU_JOINT_DE_FLEXIBLE_DE_DOU, sans vétusté. Le flexible lui-même (poste ENSEMBLE_DOUCHE_FLEXIBLE) ne se change que s'il est percé ou étiré à la sortie ET noté en bon état (BE) à l'entrée.
 - Trous dans la faïence : poste REBOUCHAGE_DE_TROU_DANS_LA_FAIENCE_AVEC_ (rebouchage avec façonnage des joints, sans vétusté), quantite = nombre de trous.
+- Défaut qualifié « un peu », « léger » ou « légère » (rayure, gonflement, écaille, accroc, traces…) : usure normale, aucune retenue (type USURE_NORMALE). Exceptions : adhésifs, autocollants et tartre, qui suivent leurs propres règles.
+- Ce qui était déjà noté à l'entrée sur le même élément (même défaut, même objet fixé, même panneau…) n'est jamais imputé.
+- Trou de cheville dans un mur ou une porte : poste REBOUCHAGE_DE_TROU_DE_CHEVILLE_DANS_UN_M (2 € par trou), quantite = nombre de trous. Trou « mal bouché » (déjà rebouché, mais grossièrement) : poste REPRISE_D_UN_TROU_DE_CHEVILLE_MAL_REBOUC (5 € par trou). Un trou mal bouché n'est pas un trou à reboucher : ne compte jamais les deux pour le même trou.
+- Mise en jeu ou réglage (élément qui coulisse mal, branlant, mal ajusté, poignée avec jeu…) : poste MAIN_D_OEUVRE_A_L_HEURE ; quantite 0,5 h pour un meuble (ou un élément de meuble), 1 h pour une porte intérieure ou palière.
+- Meuble ou élément de meuble en bon état (BE) à l'entrée et en mauvais état (ME) à la sortie (porte d'élément bas abîmée, cassée…) : à changer, poste REMPLACEMENT_DE_MEUBLE_OU_D_ELEMENT_DE_M (sur devis).
+- Réparation de serrure (bloquée, grippée, cassée ; porte, portillon, boîte aux lettres…) : poste REPARATION_DE_SERRURE_PORTE_PORTILLON_BO (sur devis).
+- Plan de travail gonflé par l'humidité : poste INDEMNITE_FORFAITAIRE_POUR_PLAN_DE_TRAVA (indemnité forfaitaire), quantite 1.
+- Joue ou rayon de meuble sous évier gonflé : poste REMPLACEMENT_DE_RAYON_DE_MEUBLE_SOUS_EVI.
+- Tringle écaillée, abîmée ou manquante : poste REMPLACEMENT_DE_TRINGLE_L_UNITE, quantite = nombre de tringles. Plinthe de meuble de cuisine abîmée : poste REMPLACEMENT_DE_PLINTHE_DE_MEUBLE_DE_CUI, quantite en mètres linéaires.
 - Choc ou enfoncement sur une porte de garage : poste INDEMNITE_FORFAITAIRE_POUR_CHOC_SUR_PORT (indemnité forfaitaire), quantite 1.
 - Garage ou box encombré, objets laissés dans le garage : poste DEBARRAS_DU_GARAGE (sur devis). Le débarras du logement ou de la cave reste sur le poste de débarrassage.
 - Entretien des extérieurs (jardin, arbustes, haies, arbres, pelouse, feuilles, allées, terrasse) : poste EXTERIEURS (sur devis), une ligne par constat, quantite 1.

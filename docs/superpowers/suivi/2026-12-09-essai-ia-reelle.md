@@ -140,3 +140,17 @@ Points soumis à l'administratrice :
 - Supports de tringle et supports métalliques fixés au mur (4 par pièce dans plusieurs pièces) : seulement cités dans le ménage, non chiffrés (dépose, rebouchage ?).
 - Prix estimés par l'IA, faute de poste : impact sur la porte palière PVC (90 €), serrure du portillon (90 €), joue du meuble sous évier (120 €), chant du plan de travail (150 €), façade d'élément bas (130 €).
 - Étagères de placard manquantes : 5 × 65 € = 325 €, sans vétusté.
+
+## Retour de l'administratrice sur le 3e essai (9 décembre, soir)
+
+- **« Un peu » / léger** : aucune retenue (usure normale), quel que soit le défaut. Exemple : la lame de parquet « un peu » gonflée. Exceptions : adhésifs, autocollants et tartre, qui suivent leurs propres règles.
+- **Déjà présent à l'entrée** : jamais imputé (exemple : les panneaux fixés au portillon et à la façade).
+- **Trous de cheville** : rebouchage 2 € par trou (mur ou porte) ; trou mal bouché, à reprendre, 5 € par trou ; jamais les deux pour le même trou. Exemple de la porte du WC 2 : 2 autocollants (ménage) et un trou mal bouché (5 €). Sans vétusté.
+- **Mise en jeu ou réglage** : 0,5 h pour un meuble, 1 h pour une porte intérieure ou palière (main-d'œuvre, 55 €/h).
+- **Meuble en bon état à l'entrée et en mauvais état à la sortie** : à changer, sur devis (porte d'élément bas abîmée).
+- **Réparation de serrure** : sur devis (serrure du portillon).
+- **Plan de travail gonflé par l'humidité** : indemnité forfaitaire de 40 €.
+- **Joue de meuble sous évier gonflée** : remplacement du rayon, 30 €.
+- **Tringle écaillée** : 15 € l'unité. **Plinthe de meuble de cuisine** : 15 €/ml.
+- Nouveau test automatique : chaque poste cité dans les consignes de l'IA doit exister dans la bibliothèque.
+- Bibliothèque : 156 postes.
