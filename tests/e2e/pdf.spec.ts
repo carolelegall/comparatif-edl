@@ -109,7 +109,7 @@ test.describe("Impression et PDF", () => {
       expect((await anonyme.get(`/dossiers/${d.id}/imprimer/photo/${photo.id}`)).status()).toBe(404);
       expect((await anonyme.get(url.replace(photo.id, autre.id))).status()).toBe(404);
       expect((await anonyme.get(url.replace(/sig=./, "sig=0"))).status()).toBe(404);
-      expect((await anonyme.get(urlPhotoImpression(d.id, photo.id, Date.now() - 10 * 60_000))).status()).toBe(404);
+      expect((await anonyme.get(urlPhotoImpression(d.id, photo.id, Date.now() - 60 * 60_000))).status()).toBe(404);
     } finally {
       await anonyme.dispose();
     }

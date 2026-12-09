@@ -6,12 +6,12 @@ import { stockage } from "@/src/stockage/stockage";
 
 const COTE_IMPRESSION = 1000; // px : net à l'impression, sans alourdir le PDF
 const PIXELS_MAX = 100_000_000;
-const VALIDITE_MS = 120_000;
+const VALIDITE_MS = 30 * 60_000;
 
 const aSigner = (dossierId: string, photoId: string, exp: number) => `photo-impression|${dossierId}|${photoId}|${exp}`;
 
 /**
- * Adresse signée (2 min) d'une photo du document imprimable. Le navigateur sans tête n'a pas de session : la
+ * Adresse signée (30 min) d'une photo du document imprimable. Le navigateur sans tête n'a pas de session : la
  * signature, émise seulement après vérification de l'agence, tient lieu d'autorisation pour cette photo seule.
  * Les photos ne sont pas incorporées à la page (elles seraient envoyées deux fois : HTML + flux RSC).
  */

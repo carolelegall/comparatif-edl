@@ -23,7 +23,8 @@ export class ErreurAnnulee extends Error {
   }
 }
 
-export type NavigateurPool<P> = { nouvellePage(): Promise<P>; fermer(): Promise<unknown>; surDeconnexion(rappel: () => void): void };
+/** `tuer` arrête le processus du navigateur sans lui parler (SIGKILL) : un navigateur bloqué ne répondrait pas à une fermeture normale. */
+export type NavigateurPool<P> = { nouvellePage(): Promise<P>; tuer(): void; surDeconnexion(rappel: () => void): void };
 export type OptionsPool<P> = {
   lancer: () => Promise<NavigateurPool<P>>;
   simultanees?: number;
@@ -32,10 +33,12 @@ export type OptionsPool<P> = {
   fileMax?: number;
   /** Durée maximale d'attente d'une place. */
   attenteMaxMs?: number;
+  /** Durée maximale de la préparation (hors navigateur : base de données), qui ne tue pas le navigateur. */
+  preparationMaxMs?: number;
 };
 
 export function creerPool<P extends { close(): Promise<unknown> }>(options: OptionsPool<P>) {
-  const { lancer, simultanees = 2, delaiMs = 30_000, fileMax = 10, attenteMaxMs = 20_000 } = options;
+  const { lancer, simultanees = 2, delaiMs = 30_000, fileMax = 10, attenteMaxMs = 20_000, preparationMaxMs = 5_000 } = options;
   let navigateur: Promise<NavigateurPool<P>> | null = null;
   let actives = 0;
   const attente: { reveiller: () => void }[] = [];
@@ -44,7 +47,7 @@ export function creerPool<P extends { close(): Promise<unknown> }>(options: Opti
     if (navigateur) return navigateur;
     const lancement: Promise<NavigateurPool<P>> = lancer().then(
       (n) => {
-        if (navigateur !== lancement) void n.fermer().catch(() => undefined); // lancement abandonné entre-temps (délai dépassé)
+        if (navigateur !== lancement) n.tuer(); // lancement abandonné entre-temps (délai dépassé)
         else n.surDeconnexion(() => { if (navigateur === lancement) navigateur = null; });
         return n;
       },
@@ -61,7 +64,7 @@ export function creerPool<P extends { close(): Promise<unknown> }>(options: Opti
   function abandonnerNavigateur(): void {
     const courant = navigateur;
     navigateur = null;
-    void courant?.then((n) => n.fermer()).catch(() => undefined);
+    void courant?.then((n) => n.tuer()).catch(() => undefined);
   }
 
   function acquerir(signal?: AbortSignal): Promise<void> {
@@ -99,13 +102,35 @@ export function creerPool<P extends { close(): Promise<unknown> }>(options: Opti
     else actives--;
   }
 
-  /** Exécute `travail` sur une page neuve du navigateur partagé ; la page est toujours fermée, la place toujours rendue. */
-  async function rendre<T>(travail: (page: P) => Promise<T>, signal?: AbortSignal): Promise<T> {
+  /**
+   * Prépare (hors délai du navigateur), puis exécute `travail` sur une page neuve du navigateur partagé, sous un délai
+   * global (lancement + page + rendu). La place est rendue sans attendre la fermeture de la page : un navigateur
+   * bloqué ne répondrait jamais. Au dépassement du délai, le processus du navigateur est tué.
+   */
+  async function rendre<T, A = undefined>(
+    travail: (page: P, preparation: A) => Promise<T>,
+    signal?: AbortSignal,
+    preparer?: () => Promise<A>,
+  ): Promise<T> {
     await acquerir(signal);
     const ouverte: { page: P | null } = { page: null };
     let minuteur: ReturnType<typeof setTimeout> | undefined;
     let surAnnulation: (() => void) | undefined;
     try {
+      let preparation = undefined as A;
+      if (preparer) {
+        let minuteurPrep: ReturnType<typeof setTimeout> | undefined;
+        try {
+          preparation = await Promise.race([
+            preparer(),
+            new Promise<never>((_, rejeter) => {
+              minuteurPrep = setTimeout(() => rejeter(new ErreurDelai(preparationMaxMs)), preparationMaxMs);
+            }),
+          ]);
+        } finally {
+          clearTimeout(minuteurPrep);
+        }
+      }
       const interruption = new Promise<never>((_, rejeter) => {
         minuteur = setTimeout(() => {
           abandonnerNavigateur(); // sans réponse : on ne le réutilise pas
@@ -122,15 +147,15 @@ export function creerPool<P extends { close(): Promise<unknown> }>(options: Opti
         const n = await obtenirNavigateur();
         const page = (ouverte.page = await n.nouvellePage());
         if (signal?.aborted) throw new ErreurAnnulee();
-        return travail(page);
+        return travail(page, preparation);
       })();
       execution.catch(() => undefined); // perdu face au délai : ne pas laisser d'erreur non gérée
       return await Promise.race([execution, interruption]);
     } finally {
       clearTimeout(minuteur);
       if (surAnnulation) signal?.removeEventListener("abort", surAnnulation);
-      if (ouverte.page) await ouverte.page.close().catch(() => undefined);
-      liberer();
+      liberer(); // d'abord : rien de ce qui suit ne doit pouvoir retenir la place
+      void ouverte.page?.close().catch(() => undefined); // sans attendre
     }
   }
 

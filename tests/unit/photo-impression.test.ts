@@ -13,9 +13,16 @@ describe("adresse signée d'une photo d'impression", () => {
     expect(signaturePhotoValide("d2", "p1", exp, sig)).toBe(false);
   });
 
+  it("reste valable 30 minutes (onglet d'impression laissé ouvert), pas davantage", () => {
+    const t = Date.now();
+    const { exp, sig } = parties(urlPhotoImpression("d1", "p1", t));
+    expect(signaturePhotoValide("d1", "p1", exp, sig, t + 29 * 60_000)).toBe(true);
+    expect(signaturePhotoValide("d1", "p1", exp, sig, t + 31 * 60_000)).toBe(false);
+  });
+
   it("refuse une adresse expirée, une signature altérée ou absente", () => {
     const t = Date.now();
-    const { exp, sig } = parties(urlPhotoImpression("d1", "p1", t - 10 * 60_000));
+    const { exp, sig } = parties(urlPhotoImpression("d1", "p1", t - 60 * 60_000));
     expect(signaturePhotoValide("d1", "p1", exp, sig, t)).toBe(false);
     const ok = parties(urlPhotoImpression("d1", "p1"));
     expect(signaturePhotoValide("d1", "p1", String(Number(ok.exp) + 1), ok.sig)).toBe(false);

@@ -1,5 +1,5 @@
 import { existsSync } from "node:fs";
-import { chromium, type Page } from "playwright-core";
+import { chromium, type Browser, type Page } from "playwright-core";
 import { prisma } from "@/src/db";
 import { NonTrouve } from "@/src/dossiers/depot";
 import { creerJetonImpression } from "./jeton-impression";
@@ -21,10 +21,18 @@ function cheminChromium(): string | undefined {
 const pool = creerPool<Page>({
   delaiMs: DELAI_MS,
   lancer: async () => {
-    const b = await chromium.launch({ executablePath: cheminChromium(), args: ["--no-sandbox", "--disable-dev-shm-usage"], timeout: DELAI_MS });
+    // launchServer + connect : le processus du navigateur est à nous, on peut le tuer (SIGKILL) s'il ne répond plus.
+    const serveur = await chromium.launchServer({ executablePath: cheminChromium(), args: ["--no-sandbox", "--disable-dev-shm-usage"], timeout: DELAI_MS });
+    let b: Browser;
+    try {
+      b = await chromium.connect(serveur.wsEndpoint(), { timeout: DELAI_MS });
+    } catch (e) {
+      serveur.process().kill("SIGKILL");
+      throw e;
+    }
     return {
       nouvellePage: () => b.newPage({ locale: "fr-FR", timezoneId: "Europe/Paris" }),
-      fermer: () => b.close(),
+      tuer: () => void serveur.process().kill("SIGKILL"),
       surDeconnexion: (rappel) => void b.on("disconnected", rappel),
     };
   },
@@ -38,8 +46,7 @@ const pool = creerPool<Page>({
  */
 export async function genererPdf(agenceId: string, dossierId: string, signal?: AbortSignal): Promise<Buffer> {
   if (!(await prisma.dossier.findFirst({ where: { id: dossierId, agenceId }, select: { id: true } }))) throw new NonTrouve("Dossier introuvable");
-  return pool.rendre(async (page) => {
-    const jeton = await creerJetonImpression(agenceId, dossierId);
+  return pool.rendre(async (page, jeton) => {
     const url = `${urlInterne()}/dossiers/${encodeURIComponent(dossierId)}/imprimer?jeton=${encodeURIComponent(jeton)}`;
     page.setDefaultTimeout(DELAI_MS);
     const reponse = await page.goto(url, { waitUntil: "networkidle", timeout: DELAI_MS });
@@ -48,5 +55,5 @@ export async function genererPdf(agenceId: string, dossierId: string, signal?: A
     await page.waitForFunction(() => document.documentElement.dataset.impressionPrete === "1", undefined, { timeout: DELAI_MS });
     await page.emulateMedia({ media: "print" });
     return Buffer.from(await page.pdf({ format: "A4", printBackground: true, preferCSSPageSize: true }));
-  }, signal);
+  }, signal, () => creerJetonImpression(agenceId, dossierId)); // jeton créé juste avant le rendu, hors délai du navigateur
 }

@@ -1,25 +1,25 @@
 import { creerPool, ErreurAnnulee, ErreurDelai, ErreurIndisponible, type NavigateurPool } from "@/src/export/pool-rendu";
 
+const jamais = () => new Promise<never>(() => undefined);
 type PageFausse = { close: () => Promise<void>; fermee: boolean };
 
 /** Navigateur factice : compte les lancements et les fermetures. */
 function usine() {
-  const etat = { lancements: 0, fermetures: 0, pages: [] as PageFausse[] };
+  const etat = { lancements: 0, fermetures: 0, pages: [] as PageFausse[], pageBloquee: false };
   const lancer = async (): Promise<NavigateurPool<PageFausse>> => {
     etat.lancements++;
     return {
       nouvellePage: async () => {
-        const p: PageFausse = { fermee: false, close: async () => void (p.fermee = true) };
+        const p: PageFausse = { fermee: false, close: () => (etat.pageBloquee ? jamais() : Promise.resolve(void (p.fermee = true))) };
         etat.pages.push(p);
         return p;
       },
-      fermer: async () => void etat.fermetures++,
+      tuer: () => void etat.fermetures++,
       surDeconnexion: () => undefined,
     };
   };
   return { etat, lancer };
 }
-const jamais = () => new Promise<never>(() => undefined);
 const attendre = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 describe("pool de rendu PDF", () => {
@@ -41,6 +41,42 @@ describe("pool de rendu PDF", () => {
     expect(await pool.rendre(async () => "ok")).toBe("ok");
     expect(etat.lancements).toBe(2);
     expect(pool.etat().actives).toBe(0);
+  });
+
+  it("page.close() qui ne répond jamais : la place est rendue et le rendu suivant passe", async () => {
+    const { etat, lancer } = usine();
+    const pool = creerPool({ lancer, simultanees: 1 });
+    etat.pageBloquee = true;
+    expect(await pool.rendre(async () => "premier")).toBe("premier");
+    expect(pool.etat().actives).toBe(0);
+    expect(await pool.rendre(async () => "second")).toBe("second");
+    // Même chose en cas d'erreur du travail.
+    await expect(pool.rendre(async () => { throw new Error("boum"); })).rejects.toThrow("boum");
+    expect(pool.etat().actives).toBe(0);
+  });
+
+  it("délai dépassé avec une page qui ne se ferme pas : processus tué (SIGKILL), place rendue, relance", async () => {
+    const { etat, lancer } = usine();
+    const pool = creerPool({ lancer, simultanees: 1, delaiMs: 40 });
+    etat.pageBloquee = true;
+    await expect(pool.rendre(() => jamais())).rejects.toBeInstanceOf(ErreurDelai);
+    expect(etat.fermetures).toBe(1); // tuer() appelé, sans attendre de réponse du navigateur
+    expect(pool.etat().actives).toBe(0);
+    etat.pageBloquee = false;
+    expect(await pool.rendre(async () => "ok")).toBe("ok");
+    expect(etat.lancements).toBe(2);
+  });
+
+  it("la préparation (base de données) a son propre délai et ne tue pas le navigateur", async () => {
+    const { etat, lancer } = usine();
+    const pool = creerPool<PageFausse>({ lancer, simultanees: 1, preparationMaxMs: 30, delaiMs: 5000 });
+    await expect(pool.rendre(async () => 1, undefined, () => jamais())).rejects.toBeInstanceOf(ErreurDelai);
+    expect(etat.fermetures).toBe(0);
+    expect(pool.etat().actives).toBe(0);
+    // Le délai du navigateur ne court qu'après la préparation.
+    const court = creerPool<PageFausse>({ lancer, delaiMs: 40 });
+    const t = await court.rendre(async (_p, prep) => prep, undefined, async () => { await attendre(80); return "prêt"; });
+    expect(t).toBe("prêt");
   });
 
   it("le délai couvre aussi le lancement du navigateur", async () => {
