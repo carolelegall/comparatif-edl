@@ -249,3 +249,4 @@ Coût : 37 573 jetons en entrée et 29 626 en sortie, soit 0,74 $ (≈ 0,65 €)
 - Détartrage : 12 éléments, 60 €. 75 lignes, dont 27 sur devis et 4 à compléter. Total net : 1 151,18 € avec 5 lignes de prise en charge et déplacement ; 931,18 € avec la seule ligne commune.
 - Les joints silicone de la baignoire et de la douche, déjà en mauvais état à l'entrée, ne sont plus imputés. Les joints de l'évier (« usé » à la sortie) et du lavabo (non décrit à l'entrée, « décollé » à la sortie) ne le sont pas non plus : question posée à l'administratrice.
 - Affichage corrigé : la durée de la pièce apparaît une seule fois, juste après son nom (« Garage (15 min) : … »).
+- **Élément non décrit à l'entrée** : réputé reçu en bon état (présomption légale, article 1731 du Code civil). Consigne ajoutée pour l'IA. Le calcul de vétusté traitait déjà un état d'entrée « non constaté » comme un bon état.
