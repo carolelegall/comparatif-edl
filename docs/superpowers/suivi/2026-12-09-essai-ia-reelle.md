@@ -127,3 +127,16 @@ Coût : 24 937 jetons en entrée et 12 060 en sortie, soit 0,34 $ (≈ 0,30 €)
 - Bibliothèque : 150 postes.
 - **Prix arrondis à l'euro le plus proche** dans toute la bibliothèque (demande de l'administratrice) : 46,81 € → 47 € ; 27,67 € → 28 € ; 130,17 € → 130 €… Les prix déjà en base ont été mis à jour directement, car le seed n'écrase jamais un prix validé.
 - Seuls les prix de la bibliothèque sont arrondis à l'euro ; les montants calculés (après vétusté, quantités, totaux) restent au centime près (confirmé par l'administratrice).
+
+## Troisième essai réel (9 décembre, 19 h) : maison, 5 ans d'occupation
+
+Entrée de 10 pages, sortie de 34 pages (176 photos, 90 conservées). Durée : 7 min 24. Coût : 187 804 jetons en entrée et 37 237 en sortie, soit 1,50 $ (≈ 1,30 €).
+
+Résultat : 30 lignes, dont 8 sur devis. Total net : 1 098,94 € avec 4 lignes de prise en charge et déplacement ; 933,94 € avec la seule ligne commune. Vétusté partielle bien appliquée (peinture à 14,29 % sur un élément en bon état à l'entrée, 0 % sur un élément en état d'usage ; menuiseries extérieures à 76 %).
+
+Règles du jour vérifiées : ménage 1,25 h (5 éléments, uniquement adhésifs et autocollants) ; détartrage 1 élément, 20 € ; ménage, menuiserie et serrurerie séparés.
+
+Points soumis à l'administratrice :
+- Supports de tringle et supports métalliques fixés au mur (4 par pièce dans plusieurs pièces) : seulement cités dans le ménage, non chiffrés (dépose, rebouchage ?).
+- Prix estimés par l'IA, faute de poste : impact sur la porte palière PVC (90 €), serrure du portillon (90 €), joue du meuble sous évier (120 €), chant du plan de travail (150 €), façade d'élément bas (130 €).
+- Étagères de placard manquantes : 5 × 65 € = 325 €, sans vétusté.
