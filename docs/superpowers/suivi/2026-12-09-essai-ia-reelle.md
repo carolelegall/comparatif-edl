@@ -168,3 +168,16 @@ Cas rencontré au 4e essai : l'entrée existait en 8 fichiers, soit 4 pages, cha
 À la demande de l'administratrice (cas rares), l'application fait maintenant le tri elle-même :
 - **Fichier déposé deux fois à l'identique** (même contenu) : lu une seule fois, sans appel à l'IA en plus. L'agence voit un avertissement.
 - **Deux versions d'une même page** : après lecture, deux fichiers qui décrivent presque les mêmes pièces et les mêmes éléments sont reconnus comme la même page. Seule la lecture la plus complète est gardée (états et observations renseignés, peu de champs incertains), et l'agence voit un avertissement. Des pages différentes ne sont jamais écartées. Limite : les deux versions sont quand même lues, donc payées.
+
+## Quatrième essai réel (9 décembre, 20 h 26) : villa, 15 ans, entrée tapée en 4 pages
+
+Entrée : 4 pages tapées (version « O_ »), sans photos. Sortie : 18 pages (136 photos, 90 conservées). Durée : 11 min 51. Coût : 161 671 jetons en entrée et 62 172 en sortie, soit 1,89 $ (≈ 1,65 €).
+
+Résultat : 68 lignes, dont 26 sur devis. Total net : 1 845,86 € avec 5 lignes de prise en charge et déplacement ; 1 625,86 € avec la seule ligne commune.
+
+Règles vérifiées : extérieurs sur devis ; trous de cheville et de pointe à 2 €, trous mal bouchés à 5 € ; faïence 10 € ; joint silicone 0,5 h ; joint de flexible 4 € ; refixations de poignée de porte 1 h ; tringle 15 € ; rayon de meuble sous évier 30 € ; détartrage au forfait.
+
+Points soumis à l'administratrice :
+- **Ménage : 14 h (770 €)**. Le logement est rendu très sale (« non nettoyé » partout, taches de peinture sur les prises, les éclairages et les VMC). Le temps compté est-il réaliste, ou faut-il un plafond, ou un forfait « nettoyage complet T… » au-delà d'un certain nombre d'heures ?
+- **Détartrage** : 11 éléments, dont plusieurs « tartre un peu ». La règle « un peu = aucune retenue » doit-elle aussi s'appliquer au tartre ?
+- **Peintures « mal peint »** (le locataire a repeint) : sur devis mais à 0 % après 15 ans de vétusté. Faut-il garder ces lignes pour information, ou ne pas les créer ?
