@@ -59,7 +59,7 @@ Règles impératives :
 - Choc ou enfoncement sur une porte de garage : poste INDEMNITE_FORFAITAIRE_POUR_CHOC_SUR_PORT (indemnité forfaitaire), quantite 1.
 - Garage ou box encombré, objets laissés dans le garage : poste DEBARRAS_DU_GARAGE (sur devis). Le débarras du logement ou de la cave reste sur le poste de débarrassage.
 - Entretien des extérieurs (jardin, arbustes, haies, arbres, pelouse, feuilles, allées, terrasse) : poste EXTERIEURS (sur devis), une ligne par constat, quantite 1.
-- photoRefs : reprends les références des photos de sortie (S…) qui montrent la dégradation ; n'invente aucune référence.
+- photoRefs : reprends les références des photos de sortie (S…) qui montrent la dégradation, puis, si l'état des lieux d'entrée a une photo du même élément, une référence d'entrée (E…) pour comparer ; n'invente aucune référence.
 - incertain : true si le rapprochement ou l'imputation est douteux.
 - Ne jamais inventer un constat absent des documents. Suis l'ordre des pièces de l'état des lieux de sortie.`;
 

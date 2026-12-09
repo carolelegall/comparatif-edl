@@ -4,9 +4,9 @@ import type { EtatDossierVue } from "@/src/dossiers/vue";
 import { ligneIdentite } from "@/src/agence/identite";
 import { urlLogoImpression } from "@/src/agence/logo-impression";
 import { urlPhotoImpression } from "./photo-impression";
+import { choisirPhotosImpression } from "./choix-photos";
 import type { ImageImpression } from "@/src/ui/document-imputations";
 
-const PHOTOS_PAR_LIGNE = 2;
 
 export type DonneesImpression = {
   agenceNom: string;
@@ -26,10 +26,8 @@ export async function lireDonneesImpression(agenceId: string, dossierId: string)
   ]);
   if (!etat || !agence) return null;
 
-  // La photo de la dégradation (sortie) d'abord, deux au plus par ligne.
-  const choisies = new Map(
-    etat.lignes.map((l) => [l.id, [...l.photos].sort((a, b) => (a.role === b.role ? 0 : a.role === "SORTIE" ? -1 : 1)).slice(0, PHOTOS_PAR_LIGNE)]),
-  );
+  // Entrée et sortie côte à côte quand les deux existent ; sinon la photo de la dégradation (sortie) d'abord.
+  const choisies = new Map(etat.lignes.map((l) => [l.id, choisirPhotosImpression(l.photos)]));
   const images: Record<string, ImageImpression[]> = {};
   for (const [ligneId, liste] of choisies) {
     if (liste.length > 0) images[ligneId] = liste.map((p) => ({ role: p.role, src: urlPhotoImpression(dossierId, p.id) }));
