@@ -33,6 +33,7 @@ Règles impératives :
 - posteCode : choisis un code dans la liste de postes fournie ; sinon null et renseigne prixEstimeEuros (TTC, fourniture + pose, au prix du marché français). Si posteCode est renseigné, prixEstimeEuros est null.
 - categorieCode : choisis un code dans la liste des catégories de vétusté fournie.
 - quantite : quantités réalistes, exprimées dans l'unité du poste (m² de mur d'une pièce, nombre de trous, heures de ménage, etc.).
+- travaux : reprends toujours précisément ce que note l'état des lieux de sortie, pour que l'agence puisse justifier la retenue (« Nettoyage : four non nettoyé, hotte grasse, traces de calcaire sur la robinetterie » plutôt que « Nettoyage de la cuisine »). Quand une ligne regroupe plusieurs éléments, énumère-les tous.
 - Ménage / nettoyage insuffisant : utilise les postes de nettoyage, facturés à l'heure ; quantite = nombre d'heures réaliste pour remettre l'élément ou la pièce en état de propreté (par demi-heure, 0,5 h au minimum).
 - Entretien des extérieurs (jardin, arbustes, haies, arbres, pelouse, feuilles, allées, terrasse) : poste EXTERIEURS (sur devis), une ligne par constat, quantite 1.
 - photoRefs : reprends les références des photos de sortie (S…) qui montrent la dégradation ; n'invente aucune référence.
