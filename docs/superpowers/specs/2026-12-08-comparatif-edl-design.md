@@ -69,6 +69,8 @@ Droits des administrateurs :
 - Reçoit les propositions de l'IA (ajout ou réévaluation de prix) et les accepte ou les refuse une par une ; rien n'est appliqué sans son accord. Chaque proposition affiche ancien prix, nouveau prix, justification.
 - Crée, suspend, supprime les comptes agences ; règle le nombre de postes autorisés par agence.
 - Voit les alertes de connexion suspecte.
+- **Utilise l'application gratuitement et sans limite** *(demandé le 9 décembre 2026)* : chaque administrateur dispose de son propre espace de travail (dossiers, tableau, documents), identique à celui d'une agence, sans abonnement, sans quota de dossiers et sans facturation. Ses dossiers restent privés comme ceux d'une agence. Le coût IA de ces dossiers est suivi dans les statistiques, mais jamais facturé.
+- Peut aussi accorder un accès gratuit et illimité à une agence (comptes de démonstration, partenaires), réglable compte par compte. *[Choix du concepteur.]*
 - Ne voit pas le contenu des dossiers des agences (confidentialité). Pour le support, l'agence peut ouvrir un accès temporaire à un dossier précis, révocable. *[Choix du concepteur.]*
 
 **Agence (un compte = une connexion par agence)** : un seul identifiant partagé au sein de l'agence (pas d'utilisateurs individuels) ; l'historique indique donc le poste et l'heure, pas une personne.
@@ -247,6 +249,7 @@ Montant net d'une ligne = total TTC × % restant au locataire. Vétusté déduit
 
 Formules d'abonnement mensuel (ou annuel avec remise), sans engagement, définies et modifiables par l'administratrice dans son espace. *[Proposition du concepteur, validée sur le principe ; montants à fixer par l'administratrice.]*
 - **Essai gratuit** : 14 jours, 3 dossiers, sans carte bancaire.
+- **Administrateurs et comptes offerts** : gratuits et illimités, exclus de toute facturation et de tout quota (§5).
 - **Formules par paliers** selon le nombre de dossiers inclus par mois (ex. ~10, ~30, ~80), avec dossiers supplémentaires facturés à l'unité au-delà.
 - Le coût IA par dossier (quelques dizaines de centimes à quelques euros) est suivi dans l'espace administratrice pour ajuster les prix.
 - Conséquence technique : comptage des dossiers analysés par agence et par mois dès l'étape 1 ; paiement en ligne (carte, prélèvement SEPA) à l'étape 3.
