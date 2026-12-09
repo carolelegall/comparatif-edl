@@ -83,15 +83,23 @@ describe("construireLignes", () => {
   });
   it("détartrage : un forfait selon le nombre total d'éléments (20 € jusqu'à 2, 40 € à partir de 3)", () => {
     const petit = { id: "d1", code: "DETARTRAGE_FORFAIT_1_A_2_ELEMENTS", libelle: "Détartrage, forfait 1 à 2 éléments", domaine: "Nettoyage", unite: "forfait", prixCentimes: 2000, surDevisParDefaut: false, aValider: false, categorieId: "c4" } as Poste;
-    const grand = { ...petit, id: "d3", code: "DETARTRAGE_FORFAIT_3_ELEMENTS_ET_PLUS", libelle: "Détartrage, forfait 3 éléments et plus", prixCentimes: 4000 } as Poste;
+    const grand = { ...petit, id: "d3", code: "DETARTRAGE_FORFAIT_3_A_7_ELEMENTS", libelle: "Détartrage, forfait 3 à 7 éléments", prixCentimes: 4000 } as Poste;
+    const tres = { ...petit, id: "d8", code: "DETARTRAGE_FORFAIT_8_ELEMENTS_ET_PLUS", libelle: "Détartrage, forfait 8 éléments et plus", prixCentimes: 6000 } as Poste;
     const d = (piece: string, n: number, travaux: string) => ({ piece, type: "NETTOYAGE" as const, posteCode: "DETARTRAGE_FORFAIT_1_A_2_ELEMENTS", quantite: n, travaux });
-    const ctxD = { postes: [...postes, petit, grand], categories, dureeAnnees: 3 };
+    const ctxD = { postes: [...postes, petit, grand, tres], categories, dureeAnnees: 3 };
     const deux = construireLignes(comp([d("Cuisine", 1, "évier"), d("WC", 1, "cuvette")]), ctxD).lignes;
     expect(deux).toHaveLength(1);
     expect(deux[0]).toMatchObject({ piece: "Détartrage", posteId: "d1", quantite: 1, prixUnitaireCentimes: 2000 });
     expect(deux[0].travaux).toBe("Détartrage : 2 éléments entartrés (Détartrage, forfait 1 à 2 éléments). Cuisine : évier ; WC : cuvette");
     const trois = construireLignes(comp([d("Cuisine", 2, "évier, robinetterie"), d("Salle de bains", 1, "douchette")]), ctxD).lignes;
     expect(trois[0]).toMatchObject({ posteId: "d3", prixUnitaireCentimes: 4000 });
+    const huit = construireLignes(comp([d("Cuisine", 3, "évier, robinetterie, faïence"), d("Salle de bains", 5, "lavabo, robinetterie, baignoire, douchette, faïence")]), ctxD).lignes;
+    expect(huit[0]).toMatchObject({ posteId: "d8", prixUnitaireCentimes: 6000 });
+    expect(construireLignes(comp([d("WC", 1, "cuvette")]), ctxD).lignes[0]).toMatchObject({ posteId: "d1", prixUnitaireCentimes: 2000 });
+  });
+  it("laissé par le locataire : ligne à vérifier, prix et part locative à saisir, sans vétusté", () => {
+    const { lignes } = construireLignes(comp([{ type: "LAISSE_PAR_LOCATAIRE", element: "Étagère", posteCode: "TRINGLE", prixEstimeEuros: 50 }]), ctx(15));
+    expect(lignes[0]).toMatchObject({ prixUnitaireCentimes: null, pctLocataire: null, pctModifie: true, aVerifier: true, posteId: null, categorieId: "c4", surDevis: false });
   });
   it("usure normale et sécurité hors tableau", () => {
     const r = construireLignes(comp([{ type: "USURE_NORMALE" }, { type: "SECURITE" }]), ctx());

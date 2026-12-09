@@ -40,6 +40,16 @@
     "aValider": false
   },
   {
+    "code": "FICHE_DCL_PRISE_DE_LUMINAIRE",
+    "libelle": "Fiche DCL (prise de luminaire)",
+    "domaine": "Électricité",
+    "unite": "u",
+    "prixCentimes": 200,
+    "surDevisParDefaut": false,
+    "categorie": "SANS",
+    "aValider": false
+  },
+  {
     "code": "FUSIBLE",
     "libelle": "Fusible",
     "domaine": "Électricité",
@@ -367,6 +377,26 @@
     "prixCentimes": 1600,
     "surDevisParDefaut": false,
     "categorie": "L15",
+    "aValider": false
+  },
+  {
+    "code": "CROCHET_COLLE_DEPOSE_ET_NETTOYAGE_SPECIF",
+    "libelle": "Crochet collé : dépose et nettoyage spécifique (sous réserve de dégradation cachée)",
+    "domaine": "Menuiserie",
+    "unite": "u",
+    "prixCentimes": 800,
+    "surDevisParDefaut": false,
+    "categorie": "SANS",
+    "aValider": false
+  },
+  {
+    "code": "CROCHET_FIXE_DEPOSE_ET_REBOUCHAGE_SPECIF",
+    "libelle": "Crochet fixé : dépose et rebouchage spécifique des trous",
+    "domaine": "Menuiserie",
+    "unite": "u",
+    "prixCentimes": 1200,
+    "surDevisParDefaut": false,
+    "categorie": "SANS",
     "aValider": false
   },
   {
@@ -880,6 +910,16 @@
     "aValider": false
   },
   {
+    "code": "NETTOYAGE_COMPLET_DU_LOGEMENT",
+    "libelle": "Nettoyage complet du logement",
+    "domaine": "Nettoyage",
+    "unite": "u",
+    "prixCentimes": 0,
+    "surDevisParDefaut": true,
+    "categorie": "SANS",
+    "aValider": false
+  },
+  {
     "code": "CHANGEMENT_COMPLET_DE_LA_SERRURE_DE_LA_P",
     "libelle": "Changement complet de la serrure de la porte d'entrée (clé non restituée)",
     "domaine": "Serrurerie",
@@ -1040,8 +1080,8 @@
     "aValider": false
   },
   {
-    "code": "DETARTRAGE_FORFAIT_3_ELEMENTS_ET_PLUS",
-    "libelle": "Détartrage, forfait 3 éléments et plus",
+    "code": "DETARTRAGE_FORFAIT_3_A_7_ELEMENTS",
+    "libelle": "Détartrage, forfait 3 à 7 éléments",
     "domaine": "Nettoyage",
     "unite": "forfait",
     "prixCentimes": 4000,
@@ -1050,61 +1090,11 @@
     "aValider": false
   },
   {
-    "code": "NETTOYAGE_COMPLET_LOGEMENT_T1_FORFAIT",
-    "libelle": "Nettoyage complet logement T1 (forfait)",
+    "code": "DETARTRAGE_FORFAIT_8_ELEMENTS_ET_PLUS",
+    "libelle": "Détartrage, forfait 8 éléments et plus",
     "domaine": "Nettoyage",
-    "unite": "u",
-    "prixCentimes": 9600,
-    "surDevisParDefaut": false,
-    "categorie": "SANS",
-    "aValider": false
-  },
-  {
-    "code": "NETTOYAGE_COMPLET_LOGEMENT_T2_FORFAIT",
-    "libelle": "Nettoyage complet logement T2 (forfait)",
-    "domaine": "Nettoyage",
-    "unite": "u",
-    "prixCentimes": 12600,
-    "surDevisParDefaut": false,
-    "categorie": "SANS",
-    "aValider": false
-  },
-  {
-    "code": "NETTOYAGE_COMPLET_LOGEMENT_T3_FORFAIT",
-    "libelle": "Nettoyage complet logement T3 (forfait)",
-    "domaine": "Nettoyage",
-    "unite": "u",
-    "prixCentimes": 16700,
-    "surDevisParDefaut": false,
-    "categorie": "SANS",
-    "aValider": false
-  },
-  {
-    "code": "NETTOYAGE_COMPLET_LOGEMENT_T4_FORFAIT",
-    "libelle": "Nettoyage complet logement T4 (forfait)",
-    "domaine": "Nettoyage",
-    "unite": "u",
-    "prixCentimes": 20300,
-    "surDevisParDefaut": false,
-    "categorie": "SANS",
-    "aValider": false
-  },
-  {
-    "code": "NETTOYAGE_COMPLET_LOGEMENT_T5_FORFAIT",
-    "libelle": "Nettoyage complet logement T5 (forfait)",
-    "domaine": "Nettoyage",
-    "unite": "u",
-    "prixCentimes": 25100,
-    "surDevisParDefaut": false,
-    "categorie": "SANS",
-    "aValider": false
-  },
-  {
-    "code": "NETTOYAGE_COMPLET_LOGEMENT_T6_FORFAIT",
-    "libelle": "Nettoyage complet logement T6 (forfait)",
-    "domaine": "Nettoyage",
-    "unite": "u",
-    "prixCentimes": 26200,
+    "unite": "forfait",
+    "prixCentimes": 6000,
     "surDevisParDefaut": false,
     "categorie": "SANS",
     "aValider": false

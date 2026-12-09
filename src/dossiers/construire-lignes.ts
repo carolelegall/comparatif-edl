@@ -12,8 +12,12 @@ export const PIECE_FRAIS_INTERVENTION = "Prise en charge et déplacement";
 
 /** Le ménage est regroupé en une seule ligne pour tout le logement, dans sa propre rubrique. */
 const MENAGE = { code: "MENAGE_A_L_HEURE", rubrique: "Ménage", element: "Ménage de l'ensemble du logement" };
-/** Détartrage : l'IA compte les éléments entartrés par pièce ; un forfait unique selon le total (1 à 2, ou 3 et plus). */
-const DETARTRAGE = { petit: "DETARTRAGE_FORFAIT_1_A_2_ELEMENTS", grand: "DETARTRAGE_FORFAIT_3_ELEMENTS_ET_PLUS", seuil: 3 };
+/** Détartrage : l'IA compte les éléments entartrés par pièce ; un forfait unique selon le total (1-2, 3-7, 8 et plus). */
+const DETARTRAGE = [
+  { code: "DETARTRAGE_FORFAIT_1_A_2_ELEMENTS", min: 1 },
+  { code: "DETARTRAGE_FORFAIT_3_A_7_ELEMENTS", min: 3 },
+  { code: "DETARTRAGE_FORFAIT_8_ELEMENTS_ET_PLUS", min: 8 },
+] as const;
 
 const heures = (h: number) => `${String(h).replace(".", ",")} h`;
 
@@ -35,7 +39,8 @@ type Constat = Comparaison["constats"][number];
 /**
  * Transforme les constats proposés par l'IA en lignes chiffrées.
  * DEGRADATION, MANQUANT et NETTOYAGE deviennent des lignes chiffrées ; REPRIS_PROPRIETAIRE devient une ligne à 0 €,
- * 0 % locataire et « à vérifier » (l'agence contrôle que le propriétaire a bien récupéré l'objet) ; le reste va dans `horsTableau`.
+ * 0 % locataire et « à vérifier » (l'agence contrôle que le propriétaire a bien récupéré l'objet) ; LAISSE_PAR_LOCATAIRE devient
+ * une ligne « à vérifier » sans vétusté, prix et part locative laissés à l'agence ; le reste va dans `horsTableau`.
  */
 export function construireLignes(
   c: Comparaison,
@@ -66,7 +71,9 @@ export function construireLignes(
       continue;
     }
     const reprisProprietaire = k.type === "REPRIS_PROPRIETAIRE";
-    const poste = k.posteCode && !reprisProprietaire ? postes.get(k.posteCode) : undefined;
+    // Laissé par le locataire : ligne à vérifier, prix et part locative à saisir par l'agence, sans vétusté.
+    const laisse = k.type === "LAISSE_PAR_LOCATAIRE";
+    const poste = k.posteCode && !reprisProprietaire && !laisse ? postes.get(k.posteCode) : undefined;
     let aVerifierCat = false;
     let cat: CategorieVetuste;
     if (k.type !== "DEGRADATION") {
@@ -89,6 +96,8 @@ export function construireLignes(
     let origine: LigneConstruite["origine"] = "ESTIME_IA";
     if (reprisProprietaire) {
       prixUnitaireCentimes = 0;
+    } else if (laisse) {
+      prixUnitaireCentimes = null;
     } else if (poste) {
       surDevis = poste.surDevisParDefaut;
       prixUnitaireCentimes = surDevis ? null : poste.prixCentimes;
@@ -96,9 +105,9 @@ export function construireLignes(
     } else if (k.prixEstimeEuros !== null && Number.isFinite(k.prixEstimeEuros) && k.prixEstimeEuros >= 0) {
       prixUnitaireCentimes = Math.round(k.prixEstimeEuros * 100);
     }
-    const prixManquant = !poste && prixUnitaireCentimes === null;
+    const prixManquant = !poste && prixUnitaireCentimes === null && !laisse;
     const corps = corpsDeMetier(poste?.domaine ?? k.domaine);
-    const posteInconnu = !!k.posteCode && !poste && !reprisProprietaire;
+    const posteInconnu = !!k.posteCode && !poste && !reprisProprietaire && !laisse;
 
     lignes.push({
       piece: k.piece,
@@ -113,20 +122,20 @@ export function construireLignes(
       domaine: k.domaine,
       categorieId: cat.id,
       // Repris par le propriétaire : 0 % figé (pctModifie), pour qu'un changement de dates ne le recalcule pas.
-      ...(reprisProprietaire ? { pctModifie: true } : {}),
-      pctLocataire: reprisProprietaire ? 0 : pctLocataire({ code: cat.code, libelle: cat.libelle, type: cat.type, dureeVieAns: cat.dureeVieAns }, etatEntree, ctx.dureeAnnees),
+      ...(reprisProprietaire || laisse ? { pctModifie: true } : {}),
+      pctLocataire: reprisProprietaire ? 0 : laisse ? null : pctLocataire({ code: cat.code, libelle: cat.libelle, type: cat.type, dureeVieAns: cat.dureeVieAns }, etatEntree, ctx.dureeAnnees),
       quantite: quantiteValide ? k.quantite : 1,
       unite: k.unite.trim() || "u",
       prixUnitaireCentimes,
       surDevis,
       origine,
       posteId: poste?.id ?? null,
-      aVerifier: reprisProprietaire || k.incertain || etatEntree === "NC" || !quantiteValide || aVerifierCat || prixManquant || posteInconnu,
+      aVerifier: reprisProprietaire || laisse || k.incertain || etatEntree === "NC" || !quantiteValide || aVerifierCat || prixManquant || posteInconnu,
       photoRefs: k.photoRefs,
     });
   }
   regrouperMenage(lignes, postes.get(MENAGE.code));
-  regrouperDetartrage(lignes, postes.get(DETARTRAGE.petit), postes.get(DETARTRAGE.grand));
+  regrouperDetartrage(lignes, DETARTRAGE.map((d) => ({ min: d.min, poste: postes.get(d.code) })));
   // Un corps de métier ne donne lieu à un forfait que si le locataire lui doit réellement quelque chose (après vétusté).
   for (const l of lignes) {
     const corps = corpsDeMetier(l.posteId ? (postesParId.get(l.posteId)?.domaine ?? l.domaine) : l.domaine);
@@ -233,13 +242,14 @@ function regrouperMenage(lignes: LigneConstruite[], poste: Poste | undefined): v
   }));
 }
 
-/** Tout le détartrage en UNE ligne : forfait 1 à 2 éléments, ou 3 éléments et plus, selon le total du logement. */
-function regrouperDetartrage(lignes: LigneConstruite[], petit: Poste | undefined, grand: Poste | undefined): void {
-  if (!petit || !grand) return;
-  const { retirees, ordrePiece } = extraire(lignes, [petit.id, grand.id]);
+/** Tout le détartrage en UNE ligne : le forfait du palier atteint par le nombre total d'éléments entartrés du logement. */
+function regrouperDetartrage(lignes: LigneConstruite[], paliers: { min: number; poste: Poste | undefined }[]): void {
+  const connus = paliers.filter((p): p is { min: number; poste: Poste } => !!p.poste);
+  if (connus.length === 0) return;
+  const { retirees, ordrePiece } = extraire(lignes, connus.map((p) => p.poste.id));
   if (retirees.length === 0) return;
   const elements = Math.max(1, Math.round(retirees.reduce((t, l) => t + l.quantite, 0)));
-  const poste = elements >= DETARTRAGE.seuil ? grand : petit;
+  const poste = [...connus].sort((x, y) => y.min - x.min).find((p) => elements >= p.min)?.poste ?? connus[0].poste;
   const detail = retirees.map((l) => `${l.piece} : ${l.travaux}`).join(" ; ");
   lignes.push(synthese(retirees, {
     piece: "Détartrage",

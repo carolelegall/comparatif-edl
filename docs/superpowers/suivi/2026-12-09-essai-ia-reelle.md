@@ -181,3 +181,16 @@ Points soumis à l'administratrice :
 - **Ménage : 14 h (770 €)**. Le logement est rendu très sale (« non nettoyé » partout, taches de peinture sur les prises, les éclairages et les VMC). Le temps compté est-il réaliste, ou faut-il un plafond, ou un forfait « nettoyage complet T… » au-delà d'un certain nombre d'heures ?
 - **Détartrage** : 11 éléments, dont plusieurs « tartre un peu ». La règle « un peu = aucune retenue » doit-elle aussi s'appliquer au tartre ?
 - **Peintures « mal peint »** (le locataire a repeint) : sur devis mais à 0 % après 15 ans de vétusté. Faut-il garder ces lignes pour information, ou ne pas les créer ?
+
+## Retour de l'administratrice sur le 4e essai (9 décembre, soir)
+
+- **Nettoyage complet du logement** : sur devis (un seul poste, qui remplace les forfaits T1 à T6 de la grille). Il s'applique dès que toutes les pièces ont plusieurs éléments non nettoyés. Les éléments « non nettoyé » ne sont alors plus comptés en ménage à l'heure ; seuls restent les adhésifs, autocollants et taches de peinture.
+- **Tartre** : la règle « un peu » ne s'applique pas, le tartre se compte toujours. Forfaits : 1 à 2 éléments, 20 € ; 3 à 7, 40 € ; 8 et plus, 60 €.
+- **Refixation de poignée** : 0,25 h. **Porte de placard à refixer** : 0,5 h par porte.
+- **Joint silicone** : toujours préciser baignoire, douche, évier ou lavabo.
+- **Crochets** : collé, « dépose et nettoyage spécifique (sous réserve de dégradation cachée) », 8 € l'unité ; fixé, « dépose et rebouchage spécifique des trous », 12 € l'unité. Ils ne passent plus par le ménage.
+- **Extérieurs** : une ligne séparée par tâche (tonte, taille, élagage, désherbage, nettoyage…), toujours sur devis.
+- **Une ligne d'imputation par observation** de l'état des lieux de sortie : jamais de regroupement (sauf le ménage et le détartrage, regroupés à la demande de l'administratrice).
+- **Fiche DCL** : 2 € l'unité.
+- **« Laissé par le locataire »** : une ligne par objet, à vérifier, sans vétusté ; prix, unité et part locative laissés à l'agence (nouveau type de constat `LAISSE_PAR_LOCATAIRE`).
+- Bibliothèque : 155 postes. Le test de cohérence entre consignes et bibliothèque reconnaît aussi les types de constat.
