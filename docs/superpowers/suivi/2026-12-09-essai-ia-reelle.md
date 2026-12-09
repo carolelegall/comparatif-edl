@@ -108,3 +108,13 @@ Coût : 24 169 jetons en entrée et 15 614 en sortie, soit 0,41 $ (≈ 0,36 €)
 - **Trous dans la faïence** : rebouchage avec façonnage des joints, 10 € par trou, sans vétusté (nouveau poste).
 - **Ménage** : l'administratrice compte 1,25 h (5 éléments × 0,25 h) là où l'IA a compté 6,25 h. Règle précisée : des traces ou taches « un peu » ne se comptent pas (usage normal). On compte seulement (1) un élément en mauvais état à la sortie (« beaucoup », « important ») ; (2) un élément en état d'usage à la sortie avec des traces d'importance « moyen », seulement s'il était en bon état à l'entrée sans traces notées. Adhésifs, autocollants, graisse et saleté se comptent toujours, sauf s'ils étaient déjà notés à l'entrée (confirmé). 0,25 h par élément retenu, 0,5 h si l'élément est en mauvais état.
 - Bibliothèque : 149 postes. Pas de nouvel appel à l'IA.
+
+## Vérification finale des règles du jour sur le 2e dossier (comparaison seule)
+
+Coût : 24 937 jetons en entrée et 12 060 en sortie, soit 0,34 $ (≈ 0,30 €) ; 2 min 10.
+
+- **Ménage** : 1,5 h (82,50 €), 6 éléments : autocollant de la boîte aux lettres ; adhésifs sur la fenêtre et la porte-fenêtre ; graisses brûlées sur la plaque ; crochets adhésifs sur les fenêtres des deux chambres. Les traces « un peu » ne sont plus comptées. L'administratrice attendait environ 1,25 h.
+- **Détartrage** : 4 éléments, 40 €. **Serrure de porte d'entrée** : sur devis. **Joints silicone** et **flexible** : 100 % (sans vétusté). **Faïence** : 4 trous × 10 € = 40 €.
+- Autres clés : clé de garage 15 €, clés des chambres 2 × 15 €.
+- Total net : 848,56 € avec 5 lignes de prise en charge et déplacement ; 628,56 € avec la seule ligne commune ; plus 5 lignes sur devis.
+- À voir : les carreaux de faïence décollés ou cassés sont estimés par l'IA (270 € et 80 €) au lieu d'être sur devis ; les ampoules déclenchent un forfait électricité.
