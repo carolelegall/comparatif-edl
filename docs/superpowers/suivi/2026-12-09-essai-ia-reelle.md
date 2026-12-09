@@ -194,3 +194,16 @@ Points soumis à l'administratrice :
 - **Fiche DCL** : 2 € l'unité.
 - **« Laissé par le locataire »** : une ligne par objet, à vérifier, sans vétusté ; prix, unité et part locative laissés à l'agence (nouveau type de constat `LAISSE_PAR_LOCATAIRE`).
 - Bibliothèque : 155 postes. Le test de cohérence entre consignes et bibliothèque reconnaît aussi les types de constat.
+
+## Relance du 4e dossier : deux échecs, puis relecture des consignes (9 décembre, fin de soirée)
+
+- **Échec 1** : réponse coupée (« Unterminated string »). La limite de 32 000 jetons inclut la réflexion de l'IA ; la comparaison de ce dossier (250 éléments à la sortie) la dépassait. Limite portée à 64 000 jetons.
+- **Échec 2** : une seule ligne rendue (usure normale de la boîte aux lettres) au lieu d'une soixantaine. Cause non établie. Le journal indique désormais la raison de fin de chaque réponse (`fin=`).
+- Coût des deux échecs : environ 1,15 $ (≈ 1 €). Pas de nouvel essai, à la demande de l'administratrice : on relit d'abord les consignes, sans coût.
+- **Relecture et réécriture des consignes de comparaison**, avec les mêmes règles, classées en sections (Méthode, Une ligne par observation, Ce qui n'est pas imputé, Types particuliers, Ménage et détartrage, Postes particuliers, Champs). Problèmes corrigés :
+  - Aucune consigne n'exigeait de parcourir **toutes** les pièces et tous les éléments : ajoutée, avec un rappel qu'un logement rendu en mauvais état compte souvent plusieurs dizaines de constats.
+  - **Contradiction** : « ne regroupe jamais » contre « une ligne par pièce pour les objets repris par le propriétaire ». Les trois exceptions sont maintenant listées (ménage, détartrage, objets repris).
+  - **Ambiguïté** entre règles générales et règles particulières (par exemple « meuble en mauvais état, sur devis » contre « plan de travail gonflé, 40 € ») : les règles particulières priment, désormais écrit.
+  - La règle « une ligne par observation » figurait deux fois avec des formulations différentes : fusionnée.
+  - L'IA devait lister chaque usure normale, ce qui allonge et renchérit la réponse : elle ne les signale plus que si elles éclairent un choix.
+  - La règle de refixation couvre aussi « mal fixé », et le rebouchage les trous de pointe, comme dans les essais précédents.
