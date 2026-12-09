@@ -207,3 +207,15 @@ Points soumis à l'administratrice :
   - La règle « une ligne par observation » figurait deux fois avec des formulations différentes : fusionnée.
   - L'IA devait lister chaque usure normale, ce qui allonge et renchérit la réponse : elle ne les signale plus que si elles éclairent un choix.
   - La règle de refixation couvre aussi « mal fixé », et le rebouchage les trous de pointe, comme dans les essais précédents.
+
+## Relance de la villa avec les consignes réécrites : réussie
+
+Coût : 35 934 jetons en entrée et 31 861 en sortie, soit 0,78 $ (≈ 0,68 €) ; 5 min 39 ; fin normale (`end_turn`).
+
+82 lignes, dont 27 sur devis et 4 « laissé par le locataire » à compléter. Total net : 1 665,75 € avec 5 lignes de prise en charge et déplacement ; 1 445,75 € avec la seule ligne commune.
+
+Règles du jour vérifiées : crochets collés (8 €) ou fixés (12 €) précisés ; fiches DCL à 2 € ; poignées à 0,25 h ; extérieurs une ligne par tâche, sur devis ; objets laissés par le locataire, une ligne par objet, à compléter ; détartrage de 12 éléments, 60 € ; joints précisés (évier, lavabo, baignoire, douche) ; une ligne par observation.
+
+Points soumis à l'administratrice :
+- **Ménage 13 h (715 €)** : le nettoyage complet ne s'est pas appliqué, car le garage et l'entrée n'ont pas plusieurs éléments « non nettoyé » (règle « toutes les pièces » appliquée à la lettre).
+- **Joints silicone déjà moisis ou en mauvais état à l'entrée** (baignoire, douche) : imputés, car « toujours imputables », alors que « déjà noté à l'entrée = pas imputé ». Quelle règle l'emporte ?
