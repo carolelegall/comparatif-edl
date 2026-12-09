@@ -251,3 +251,9 @@ Coût : 37 573 jetons en entrée et 29 626 en sortie, soit 0,74 $ (≈ 0,65 €)
 - Affichage corrigé : la durée de la pièce apparaît une seule fois, juste après son nom (« Garage (15 min) : … »).
 - **Élément non décrit à l'entrée** : réputé reçu en bon état (présomption légale, article 1731 du Code civil). Consigne ajoutée pour l'IA. Le calcul de vétusté traitait déjà un état d'entrée « non constaté » comme un bon état.
 - Sur chaque ligne dont l'élément n'est pas décrit à l'entrée, la case du constat d'entrée indique « bon état » avec la mention « Élément non décrit à l'entrée : réputé en bon état (article 1731 du Code civil) ». La ligne reste « à vérifier », au cas où l'élément figurerait à l'entrée sous un autre nom.
+
+## Pour la prochaine séance (10 décembre)
+
+- **Choisir l'hébergeur** (UE) avec l'administratrice : présenter 2 ou 3 options simples, avec leurs prix. Ensuite : nom de domaine, service d'envoi d'e-mails (SMTP), demande de « rétention zéro » auprès d'Anthropic, installation (Docker, HTTPS, sauvegardes), puis un essai complet en conditions réelles. Estimation donnée : 1 à 2 semaines, selon les démarches.
+- Écran de gestion de la bibliothèque pour les deux administrateurs : quand elle le souhaitera.
+- Crédits d'IA utilisés le 9 décembre : environ 9,80 € (4 analyses complètes, 7 comparaisons seules, dont 2 ratées).
