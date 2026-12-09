@@ -125,7 +125,7 @@ export function ProgressionAnalyse({ dossierId }: { dossierId: string }) {
         {echec ? "L'analyse n'a pas abouti" : "Analyse en cours…"}
       </h1>
       <p className="mt-1 text-sm text-muted-foreground">
-        {echec ? "Aucun document n'est perdu : vous pouvez relancer l'analyse." : "Cela prend en général une à deux minutes. Vous pouvez laisser cette page ouverte."}
+        {echec ? "Aucun document n'est perdu : vous pouvez relancer l'analyse." : "Cela prend en général 5 à 15 minutes selon la taille des documents. Vous pouvez laisser cette page ouverte ou revenir plus tard."}
       </p>
 
       {echec ? (

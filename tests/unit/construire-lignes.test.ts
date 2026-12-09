@@ -36,6 +36,13 @@ describe("construireLignes", () => {
     const { lignes } = construireLignes(comp([{ prixEstimeEuros: 18.5 }]), ctx());
     expect(lignes[0]).toMatchObject({ prixUnitaireCentimes: 1850, origine: "ESTIME_IA", posteId: null, surDevis: false });
   });
+  it("objet repris par le propriétaire : ligne gardée, 0 €, 0 % locataire, à vérifier", () => {
+    const { lignes } = construireLignes(
+      comp([{ type: "REPRIS_PROPRIETAIRE", posteCode: "TRINGLE", prixEstimeEuros: 400, etatEntreeLibelle: "Bon" }]),
+      ctx(),
+    );
+    expect(lignes[0]).toMatchObject({ prixUnitaireCentimes: 0, pctLocataire: 0, pctModifie: true, aVerifier: true, posteId: null, origine: "ESTIME_IA", categorieId: "c4", surDevis: false });
+  });
   it("usure normale et sécurité hors tableau", () => {
     const r = construireLignes(comp([{ type: "USURE_NORMALE" }, { type: "SECURITE" }]), ctx());
     expect(r.lignes).toHaveLength(0);

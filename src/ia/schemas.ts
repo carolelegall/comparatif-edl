@@ -30,7 +30,7 @@ export const Comparaison = z.object({
     z.object({
       piece: z.string(),
       element: z.string(),
-      type: z.enum(["DEGRADATION", "USURE_NORMALE", "MANQUANT", "NETTOYAGE", "SECURITE"]),
+      type: z.enum(["DEGRADATION", "USURE_NORMALE", "MANQUANT", "NETTOYAGE", "SECURITE", "REPRIS_PROPRIETAIRE"]),
       etatEntreeLibelle: z.string(),
       observationEntree: z.string().nullable(),
       etatSortieLibelle: z.string(),

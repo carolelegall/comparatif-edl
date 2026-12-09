@@ -28,6 +28,7 @@ Règles impératives :
 - Usure normale (passage de NF à BE, de BE à EU, de NF à EU sans dégradation précise décrite) : type USURE_NORMALE.
 - Problème de sécurité (détecteur de fumée DAAF absent ou défectueux, prise arrachée, fils dénudés, garde-corps abîmé) : type SECURITE.
 - Élément présent à l'entrée et absent à la sortie (clé, équipement…) : type MANQUANT. Nettoyage insuffisant : type NETTOYAGE.
+- Élément (meuble, literie, vaisselle, équipement…) que l'état des lieux de sortie dit repris, récupéré ou enlevé par le propriétaire ou le bailleur : type REPRIS_PROPRIETAIRE, même s'il était abîmé. Ce n'est pas une dégradation imputable au locataire : l'agence vérifiera seulement que le propriétaire l'a bien récupéré. Regroupe en UNE seule ligne par pièce tous les objets repris de cette pièce (element : « Literie », « Vaisselle et ustensiles », « Mobilier »… ; quantite 1, unite « lot ») et énumère-les dans travaux : « Vérifier que le propriétaire a récupéré : … ». posteCode et prixEstimeEuros : null.
 - Recopie les libellés d'état (etatEntreeLibelle, etatSortieLibelle) et les observations tels qu'ils figurent dans les EDL ; chaîne vide si l'élément n'existe pas à l'entrée.
 - posteCode : choisis un code dans la liste de postes fournie ; sinon null et renseigne prixEstimeEuros (TTC, fourniture + pose, au prix du marché français). Si posteCode est renseigné, prixEstimeEuros est null.
 - categorieCode : choisis un code dans la liste des catégories de vétusté fournie.

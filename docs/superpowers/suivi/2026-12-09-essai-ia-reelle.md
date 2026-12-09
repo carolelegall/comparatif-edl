@@ -30,3 +30,12 @@ Tarifs : 4 $ / million de jetons en entrée, 20 $ / million en sortie. Aucun cac
 3. **États de sortie** : presque tous lus comme « Non constaté » ; les codes d'état du logiciel de sortie ne sont pas reconnus. Les états d'entrée, eux, sont lus (« Neuf »…).
 4. **Dépôt de garantie** non trouvé : à vérifier s'il figure dans les documents.
 5. **Durée annoncée** à l'écran (« une à deux minutes ») : il en faut une douzaine pour ce volume.
+
+## Corrections faites le 9 décembre (en attendant la nouvelle bibliothèque de prix)
+
+1. **États** : « Bon », « Mauvais », « D'usage », « État neuf », « Très mauvais », « Passable », « Usée » sont maintenant reconnus. Sur l'essai, tous les états écrits sont reconnus, à l'entrée comme à la sortie. Seuls restent « non constaté » les éléments sans état écrit (30 à l'entrée, 12 à la sortie). Conséquence : la vétusté utilise désormais le vrai état d'entrée (« D'usage » ou « Mauvais » réduisent la part du locataire).
+2. **Objets repris par le propriétaire** : nouveau type de constat `REPRIS_PROPRIETAIRE`. L'IA fait une ligne par pièce (« Literie », « Vaisselle et ustensiles », « Mobilier »), à 0 €, 0 % locataire figé (pas recalculé si les dates changent) et marquée « à vérifier ». Le texte des travaux énumère les objets à contrôler.
+3. **Dépôt de garantie** : il ne figure dans aucun des deux documents ; l'IA avait raison de ne pas le trouver. Il reste à saisir à la main.
+4. **Durée annoncée** : « 5 à 15 minutes selon la taille des documents ».
+
+Vérification : seule la comparaison a été relancée sur les deux lectures de l'essai (2 appels, environ 1,30 $ au total). Résultat : 54 lignes, dont 6 « repris par le propriétaire » à 0 € et 2 « sur devis ». Total net : environ 4 096 € (contre 11 526 €). Il reste les prix trop élevés, à commencer par les 12 arbustes à 2 160 €, en attente de la bibliothèque corrigée.

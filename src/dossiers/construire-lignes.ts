@@ -9,7 +9,8 @@ type Constat = Comparaison["constats"][number];
 
 /**
  * Transforme les constats proposés par l'IA en lignes chiffrées.
- * Seuls DEGRADATION, MANQUANT et NETTOYAGE deviennent des lignes ; le reste va dans `horsTableau`.
+ * DEGRADATION, MANQUANT et NETTOYAGE deviennent des lignes chiffrées ; REPRIS_PROPRIETAIRE devient une ligne à 0 €,
+ * 0 % locataire et « à vérifier » (l'agence contrôle que le propriétaire a bien récupéré l'objet) ; le reste va dans `horsTableau`.
  */
 export function construireLignes(
   c: Comparaison,
@@ -36,7 +37,8 @@ export function construireLignes(
       horsTableau.push(k);
       continue;
     }
-    const poste = k.posteCode ? postes.get(k.posteCode) : undefined;
+    const reprisProprietaire = k.type === "REPRIS_PROPRIETAIRE";
+    const poste = k.posteCode && !reprisProprietaire ? postes.get(k.posteCode) : undefined;
     let aVerifierCat = false;
     let cat: CategorieVetuste;
     if (k.type !== "DEGRADATION") {
@@ -57,7 +59,9 @@ export function construireLignes(
     let prixUnitaireCentimes: number | null = null;
     let surDevis = false;
     let origine: LigneConstruite["origine"] = "ESTIME_IA";
-    if (poste) {
+    if (reprisProprietaire) {
+      prixUnitaireCentimes = 0;
+    } else if (poste) {
       surDevis = poste.surDevisParDefaut;
       prixUnitaireCentimes = surDevis ? null : poste.prixCentimes;
       origine = surDevis ? "SUR_DEVIS" : "BIBLIOTHEQUE";
@@ -65,7 +69,7 @@ export function construireLignes(
       prixUnitaireCentimes = Math.round(k.prixEstimeEuros * 100);
     }
     const prixManquant = !poste && prixUnitaireCentimes === null;
-    const posteInconnu = !!k.posteCode && !poste;
+    const posteInconnu = !!k.posteCode && !poste && !reprisProprietaire;
 
     lignes.push({
       piece: k.piece,
@@ -79,14 +83,16 @@ export function construireLignes(
       travaux: k.travaux,
       domaine: k.domaine,
       categorieId: cat.id,
-      pctLocataire: pctLocataire({ code: cat.code, libelle: cat.libelle, type: cat.type, dureeVieAns: cat.dureeVieAns }, etatEntree, ctx.dureeAnnees),
+      // Repris par le propriétaire : 0 % figé (pctModifie), pour qu'un changement de dates ne le recalcule pas.
+      ...(reprisProprietaire ? { pctModifie: true } : {}),
+      pctLocataire: reprisProprietaire ? 0 : pctLocataire({ code: cat.code, libelle: cat.libelle, type: cat.type, dureeVieAns: cat.dureeVieAns }, etatEntree, ctx.dureeAnnees),
       quantite: quantiteValide ? k.quantite : 1,
       unite: k.unite.trim() || "u",
       prixUnitaireCentimes,
       surDevis,
       origine,
       posteId: poste?.id ?? null,
-      aVerifier: k.incertain || etatEntree === "NC" || !quantiteValide || aVerifierCat || prixManquant || posteInconnu,
+      aVerifier: reprisProprietaire || k.incertain || etatEntree === "NC" || !quantiteValide || aVerifierCat || prixManquant || posteInconnu,
       photoRefs: k.photoRefs,
     });
   }
