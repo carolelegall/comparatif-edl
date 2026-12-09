@@ -1,5 +1,5 @@
 import type { CategorieVetuste, Poste } from "@prisma/client";
-import { normaliserEtat } from "@/src/domain/etats";
+import { normaliserEtat, type Etat } from "@/src/domain/etats";
 import { pctLocataire } from "@/src/domain/vetuste";
 import type { Comparaison } from "@/src/ia/schemas";
 import { plafondPiece } from "@/src/ia/nettoyage";
@@ -9,6 +9,7 @@ export type LigneConstruite = NouvelleLigne & { photoRefs: string[] };
 
 /** Poste ajouté par le code (jamais proposé à l'IA) : un forfait par corps de métier qui intervient. */
 export const CODE_FORFAIT_DEPLACEMENT = "FORFAIT_PRISE_EN_CHARGE_ET_DEPLACEMENT";
+export const MENTION_NON_DECRIT = "Élément non décrit à l'entrée : réputé en bon état (article 1731 du Code civil)";
 export const PIECE_FRAIS_INTERVENTION = "Prise en charge et déplacement";
 
 /** Le ménage est regroupé en une seule ligne pour tout le logement, dans sa propre rubrique. */
@@ -86,7 +87,9 @@ export function construireLignes(
       cat = categorie("DEFAUT");
       aVerifierCat = true;
     }
-    const etatEntree = normaliserEtat(k.etatEntreeLibelle);
+    // Élément absent ou non décrit à l'entrée : réputé reçu en bon état (article 1731 du Code civil), et dit sur la ligne.
+    const nonDecrit = normaliserEtat(k.etatEntreeLibelle) === "NC";
+    const etatEntree: Etat = nonDecrit ? "BE" : normaliserEtat(k.etatEntreeLibelle);
     const quantiteValide = Number.isFinite(k.quantite) && k.quantite > 0;
     const ordre = compteurs.get(k.piece) ?? 0;
     compteurs.set(k.piece, ordre + 1);
@@ -114,7 +117,9 @@ export function construireLignes(
       ordre,
       element: k.element,
       etatEntree,
-      obsEntree: k.observationEntree,
+      obsEntree: nonDecrit
+        ? [MENTION_NON_DECRIT, k.observationEntree].filter(Boolean).join(" — ")
+        : k.observationEntree,
       etatSortie: normaliserEtat(k.etatSortieLibelle),
       obsSortie: k.observationSortie,
       travaux: k.travaux,
@@ -129,7 +134,7 @@ export function construireLignes(
       surDevis,
       origine,
       posteId: poste?.id ?? null,
-      aVerifier: reprisProprietaire || laisse || k.incertain || etatEntree === "NC" || !quantiteValide || aVerifierCat || prixManquant || posteInconnu,
+      aVerifier: reprisProprietaire || laisse || k.incertain || nonDecrit || !quantiteValide || aVerifierCat || prixManquant || posteInconnu,
       photoRefs: k.photoRefs,
     });
   }

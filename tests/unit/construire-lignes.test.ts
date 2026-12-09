@@ -107,6 +107,12 @@ describe("construireLignes", () => {
     const { lignes } = construireLignes(comp([{ type: "LAISSE_PAR_LOCATAIRE", element: "Étagère", posteCode: "TRINGLE", prixEstimeEuros: 50 }]), ctx(15));
     expect(lignes[0]).toMatchObject({ prixUnitaireCentimes: null, pctLocataire: null, pctModifie: true, aVerifier: true, posteId: null, categorieId: "c4", surDevis: false });
   });
+  it("élément non décrit à l'entrée : réputé en bon état, et dit sur la ligne", () => {
+    const { lignes } = construireLignes(comp([{ etatEntreeLibelle: "", observationEntree: null }, { etatEntreeLibelle: "Non constaté", observationEntree: "vide" }]), ctx(3));
+    expect(lignes[0]).toMatchObject({ etatEntree: "BE", obsEntree: "Élément non décrit à l'entrée : réputé en bon état (article 1731 du Code civil)" });
+    expect(lignes[1].obsEntree).toBe("Élément non décrit à l'entrée : réputé en bon état (article 1731 du Code civil) — vide");
+    expect(lignes[0].pctLocataire).toBe(construireLignes(comp([{ etatEntreeLibelle: "Bon état" }]), ctx(3)).lignes[0].pctLocataire);
+  });
   it("usure normale et sécurité hors tableau", () => {
     const r = construireLignes(comp([{ type: "USURE_NORMALE" }, { type: "SECURITE" }]), ctx());
     expect(r.lignes).toHaveLength(0);
