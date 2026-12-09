@@ -31,15 +31,38 @@ async function dossierAvecFichiers() {
 }
 
 describe("servirFichier", () => {
-  it("miniature d'une photo : JPEG de 360 px au plus ; sans effet sur un document", async () => {
-    const { agence, doc, photo } = await dossierAvecFichiers();
+  it("miniature d'une photo : fabriquée une fois, conservée sous {cle}.mini.jpg, puis relue sans recalcul", async () => {
+    const { agence, photo } = await dossierAvecFichiers();
     const grande = await sharp({ create: { width: 1200, height: 800, channels: 3, background: "#369" } }).jpeg().toBuffer();
     await stockage().ecrire(photo.cle, grande, "image/jpeg");
     const r = await servirFichier(agence.id, photo.id, { miniature: true });
     const m = await sharp(Buffer.from(await r.arrayBuffer())).metadata();
     expect([m.format, m.width, m.height]).toEqual(["jpeg", 360, 240]);
-    const d = await servirFichier(agence.id, doc.id, { miniature: true });
-    expect(d.headers.get("Content-Type")).toBe("application/pdf");
+    const stockee = await stockage().lire(`${photo.cle}.mini.jpg`);
+    expect((await sharp(stockee).metadata()).width).toBe(360);
+    // Si on remplaçait l'original, la miniature stockée resterait servie : elle n'est pas recalculée.
+    await stockage().ecrire(photo.cle, Buffer.from("corrompu"), "image/jpeg");
+    const r2 = await servirFichier(agence.id, photo.id, { miniature: true });
+    expect(Buffer.from(await r2.arrayBuffer()).equals(stockee)).toBe(true);
+  });
+
+  it("document JPEG : servi tel quel, jamais redimensionné", async () => {
+    const { agence } = await dossierAvecFichiers();
+    const dossier = await prisma.dossier.findFirstOrThrow({ where: { agenceId: agence.id } });
+    const grande = await sharp({ create: { width: 1200, height: 800, channels: 3, background: "#369" } }).jpeg().toBuffer();
+    const cle = `agences/${agence.id}/dossiers/${dossier.id}/${randomUUID()}.jpg`;
+    await stockage().ecrire(cle, grande, "image/jpeg");
+    const doc = await prisma.document.create({ data: { dossierId: dossier.id, type: "ENTREE", nomFichier: "e.jpg", cle, mime: "image/jpeg", taille: grande.length } });
+    const r = await servirFichier(agence.id, doc.id, { miniature: true });
+    expect(Buffer.from(await r.arrayBuffer()).equals(grande)).toBe(true);
+    await expect(stockage().lire(`${cle}.mini.jpg`)).rejects.toThrow();
+  });
+
+  it("image corrompue : l'original est servi (200), pas d'erreur 500", async () => {
+    const { agence, photo } = await dossierAvecFichiers(); // contenu factice : pas une vraie image
+    const r = await servirFichier(agence.id, photo.id, { miniature: true });
+    expect(r.status).toBe(200);
+    expect([...Buffer.from(await r.arrayBuffer())]).toEqual([0xff, 0xd8, 0xff, 1, 2]);
   });
 
   it("sert un document de l'agence avec les bons en-têtes", async () => {

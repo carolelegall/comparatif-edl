@@ -1,4 +1,4 @@
-import sharp from "sharp";
+import { cleMiniature, fabriquerMiniature } from "./miniature";
 import { prisma } from "@/src/db";
 import { FichierIntrouvable, stockage } from "@/src/stockage/stockage";
 
@@ -16,6 +16,7 @@ export async function servirFichier(agenceId: string, id: string, options: { min
   };
   const doc = await prisma.document.findFirst({ where: { id, dossier: { agenceId } } });
   let cle: string;
+  let photoServie = false;
   if (doc) {
     cle = doc.cle;
     entetes["Content-Type"] = doc.mime;
@@ -24,7 +25,13 @@ export async function servirFichier(agenceId: string, id: string, options: { min
     const photo = await prisma.photo.findFirst({ where: { id, dossier: { agenceId } } });
     if (!photo) return nonTrouve();
     cle = photo.cle;
+    photoServie = true;
     entetes["Content-Type"] = "image/jpeg";
+  }
+  if (options.miniature && photoServie) {
+    // Miniature déjà fabriquée : l'original n'est même pas lu.
+    const mini = await stockage().lire(cleMiniature(cle)).catch(() => null);
+    if (mini) return new Response(new Uint8Array(mini), { status: 200, headers: entetes });
   }
   let data: Buffer;
   try {
@@ -34,9 +41,18 @@ export async function servirFichier(agenceId: string, id: string, options: { min
     console.error("Lecture du stockage impossible", e);
     throw e;
   }
-  if (options.miniature && entetes["Content-Type"] === "image/jpeg") {
-    // Aperçu léger pour les vignettes et les grilles (la photo d'origine reste inchangée en stockage).
-    data = await sharp(data).rotate().resize({ width: 360, height: 360, fit: "inside", withoutEnlargement: true }).jpeg({ quality: 75 }).toBuffer();
-  }
+  if (options.miniature && photoServie) data = await miniatureDe(cle, data);
   return new Response(new Uint8Array(data), { status: 200, headers: entetes });
+}
+
+/** Fabrique et conserve la miniature d'une photo antérieure ; image illisible ou trop grande : l'original est servi. */
+async function miniatureDe(cle: string, original: Buffer): Promise<Buffer> {
+  try {
+    const mini = await fabriquerMiniature(original);
+    await stockage().ecrire(cleMiniature(cle), mini, "image/jpeg").catch((e) => console.error("Écriture de la miniature impossible", e));
+    return mini;
+  } catch (e) {
+    console.error("Miniature impossible, image d'origine servie", e);
+    return original;
+  }
 }

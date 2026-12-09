@@ -36,7 +36,7 @@ export async function ajusterTaille(
     courant = await Promise.all(
       courant.map(async (p) => ({
         ...p,
-        jpeg: await sharp(p.jpeg).resize(1024, 1024, { fit: "inside", withoutEnlargement: true }).jpeg({ quality: 70 }).toBuffer(),
+        jpeg: await sharp(p.jpeg, { limitInputPixels: 100_000_000 }).resize(1024, 1024, { fit: "inside", withoutEnlargement: true }).jpeg({ quality: 70 }).toBuffer(),
       })),
     );
   }

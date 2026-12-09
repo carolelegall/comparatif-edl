@@ -18,7 +18,7 @@ type Props = {
   ajouterLigne: (piece: string) => Promise<boolean>;
 };
 
-const COLONNES = ["Élément", "Entrée", "Sortie", "Photo", "Travaux", "Domaine", "Vétusté", "Qté", "Unité", "PU TTC", "Total TTC", ""];
+const COLONNES = ["Élément", "Entrée", "Sortie", "Photo", "Travaux", "Domaine", "Qté", "Unité", "PU TTC", "Part locataire", "Total TTC", ""];
 
 /** Tableau des imputations : une ligne par dégradation, regroupées par pièce (repliables, sous-total net). */
 export function TableauImputations({ lignes, photosDossier, actions, ajouterLigne }: Props) {
@@ -51,7 +51,7 @@ export function TableauImputations({ lignes, photosDossier, actions, ajouterLign
           <thead>
             <tr className="border-b bg-muted/40 text-left">
               {COLONNES.map((c, i) => (
-                <th key={i} scope="col" className={cn("h-9 whitespace-nowrap px-2.5 text-[11px] font-medium uppercase tracking-wide text-muted-foreground", ["Vétusté", "Qté", "PU TTC", "Total TTC"].includes(c) && "text-right")}>
+                <th key={i} scope="col" className={cn("h-9 whitespace-nowrap px-2.5 text-[11px] font-medium uppercase tracking-wide text-muted-foreground", ["Part locataire", "Qté", "PU TTC", "Total TTC"].includes(c) && "text-right")}>
                   {c}
                 </th>
               ))}

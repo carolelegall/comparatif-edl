@@ -1,4 +1,5 @@
 import sharp from "sharp";
+import { fabriquerMiniature } from "@/src/fichiers/miniature";
 import { versJpeg } from "@/src/fichiers/images-pdf";
 
 describe("versJpeg", () => {
@@ -23,6 +24,11 @@ describe("versJpeg", () => {
     const q85 = (await versJpeg(bruit)).length;
     const q80 = (await sharp(bruit).jpeg({ quality: 80 }).toBuffer()).length;
     expect(q85).toBeGreaterThan(q80);
+  });
+  it("refuse une image de plus de 100 mégapixels (bombe de décompression)", async () => {
+    const bombe = await sharp({ create: { width: 11000, height: 11000, channels: 3, background: "#000" } }).png({ compressionLevel: 9 }).toBuffer();
+    await expect(versJpeg(bombe)).rejects.toThrow(/pixel/i);
+    await expect(fabriquerMiniature(bombe)).rejects.toThrow(/pixel/i);
   });
   it("applique l'orientation EXIF", async () => {
     const tourne = await sharp({ create: { width: 400, height: 200, channels: 3, background: "#963" } }).jpeg().withMetadata({ orientation: 6 }).toBuffer();

@@ -111,8 +111,8 @@ test.describe("Écran du dossier", () => {
     await expect(groupe(page, "Salon").getByTestId("sous-total")).toHaveText(euros("27,00"));
 
     // Pourcentage hors bornes
-    await murs.getByRole("button", { name: /^Vétusté/ }).click();
-    await murs.getByRole("textbox", { name: "Vétusté" }).fill("150");
+    await murs.getByRole("button", { name: /^Part locataire/ }).click();
+    await murs.getByRole("textbox", { name: "Part locataire" }).fill("150");
     await page.keyboard.press("Enter");
     await expect(murs.getByRole("alert")).toBeVisible();
     expect(envois).toEqual([]);
@@ -130,8 +130,8 @@ test.describe("Écran du dossier", () => {
     await expect(page.getByTestId("recap-incompletes")).toContainText("1 ligne incomplète");
     await expect(recap(page, "net-imputations")).toHaveText(euros("77,00"));
 
-    await robinet.getByRole("button", { name: /^Montant du devis/ }).click();
-    await robinet.getByRole("textbox", { name: "Montant du devis" }).fill("450");
+    await robinet.getByRole("button", { name: /^Montant du devis TTC/ }).click();
+    await robinet.getByRole("textbox", { name: "Montant du devis TTC" }).fill("450");
     await page.keyboard.press("Enter");
     await expect(robinet).not.toContainText("montant manquant");
     await expect(robinet).toContainText(euros("450,00"));
@@ -252,14 +252,14 @@ test.describe("Écran du dossier", () => {
     const d = await agence.semerDetaille();
     await prisma.ligne.update({ where: { id: d.lignes.Parquet }, data: { pctModifie: true } });
     await page.goto(`/dossiers/${d.id}`);
-    await expect(ligne(page, "Murs").getByRole("button", { name: /^Vétusté/ })).toContainText("40 %"); // 60 % à charge du locataire
+    await expect(ligne(page, "Murs").getByRole("button", { name: /^Part locataire/ })).toContainText("60 %"); // part locataire, abattement 40 %
 
     await page.getByRole("button", { name: /^Date d'entrée/ }).click();
     await page.getByLabel("Date d'entrée", { exact: true }).fill("2018-01-01");
     await page.keyboard.press("Enter");
     await expect(page.getByTestId("duree")).toHaveText(/5 ans/);
-    await expect(ligne(page, "Murs").getByRole("button", { name: /^Vétusté/ })).toContainText("60 %");
-    await expect(ligne(page, "Parquet").getByRole("button", { name: /^Vétusté/ })).toContainText("50 %");
+    await expect(ligne(page, "Murs").getByRole("button", { name: /^Part locataire/ })).toContainText("40 %");
+    await expect(ligne(page, "Parquet").getByRole("button", { name: /^Part locataire/ })).toContainText("50 %");
     await expect(page.getByTestId("champ-dateEntree").getByText("à vérifier")).toHaveCount(0);
 
     // Dates inversées : alerte, vétusté conservée.
@@ -267,10 +267,46 @@ test.describe("Écran du dossier", () => {
     await page.getByLabel("Date de sortie", { exact: true }).fill("2017-01-01");
     await page.keyboard.press("Enter");
     await expect(page.getByRole("alert").filter({ hasText: "antérieure" })).toBeVisible();
-    await expect(ligne(page, "Murs").getByRole("button", { name: /^Vétusté/ })).toContainText("60 %");
+    await expect(ligne(page, "Murs").getByRole("button", { name: /^Part locataire/ })).toContainText("40 %");
 
     await page.reload();
     await expect(page.getByRole("alert").filter({ hasText: "antérieure" })).toBeVisible();
+  });
+
+  test("part locataire modifiable ; ligne sur devis : montant TTC du devis en PU, net dans le total", async ({ page, agence }) => {
+    const d = await agence.semerDetaille();
+    await prisma.ligne.update({ where: { id: d.lignes.Robinet }, data: { surDevis: true, origine: "SUR_DEVIS", montantDevisCentimes: 45000, pctLocataire: 60 } });
+    await page.goto(`/dossiers/${d.id}`);
+    const robinet = ligne(page, "Robinet");
+    await expect(robinet.getByRole("button", { name: /^Montant du devis TTC/ })).toContainText(euros("450,00"));
+    await expect(robinet.getByRole("button", { name: /^Part locataire/ })).toContainText("60 %");
+    await expect(robinet).toContainText(euros("270,00")); // net dans la colonne Total
+    await robinet.getByRole("button", { name: /^Montant du devis TTC/ }).click();
+    await expect(robinet.getByRole("textbox", { name: "Montant du devis TTC" })).toHaveValue("450,00");
+    await page.keyboard.press("Escape");
+
+    const murs = ligne(page, "Murs");
+    await murs.getByRole("button", { name: /^Part locataire/ }).click();
+    await murs.getByRole("textbox", { name: "Part locataire" }).fill("50");
+    await page.keyboard.press("Enter");
+    await expect(murs.getByRole("button", { name: /^Part locataire/ })).toContainText("abattement 50 %");
+    await expect(groupe(page, "Salon").getByTestId("sous-total")).toHaveText(euros("25,00")); // 10 € + 15 €
+  });
+
+  test("date saisie à moitié : message, rien n'est envoyé, la date n'est pas effacée", async ({ page, agence }) => {
+    const d = await agence.semerDetaille();
+    const envois: string[] = [];
+    page.on("request", (r) => r.method() === "PATCH" && envois.push(r.url()));
+    await page.goto(`/dossiers/${d.id}`);
+    await page.getByRole("button", { name: /^Date de sortie/ }).click();
+    const champ = page.getByLabel("Date de sortie", { exact: true });
+    await champ.press("Delete"); // le jour est effacé, mois et année restent : date incomplète (valeur lue « vide »)
+    await champ.press("Enter");
+    await expect(page.getByRole("alert").filter({ hasText: /incomplète/ })).toBeVisible();
+    expect(envois).toEqual([]);
+    await champ.press("Escape");
+    await expect(page.getByRole("button", { name: /^Date de sortie/ })).toContainText("01/01/2023");
+    expect((await prisma.dossier.findUniqueOrThrow({ where: { id: d.id } })).dateSortie).not.toBeNull();
   });
 
   test("ajouter une ligne et une pièce, supprimer une ligne, replier une pièce", async ({ page, agence }) => {

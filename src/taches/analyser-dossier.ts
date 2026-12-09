@@ -7,6 +7,7 @@ import { DELAI_ANALYSE_PERIMEE_MS } from "@/src/domain/statuts";
 import { extrairePhotosPdf, versJpeg } from "@/src/fichiers/images-pdf";
 import { ErreurIA, type ClientIA, type Role } from "@/src/ia/client";
 import type { EdlExtrait } from "@/src/ia/schemas";
+import { clesPhoto, cleMiniature, fabriquerMiniature } from "@/src/fichiers/miniature";
 import { cleFichier, stockage } from "@/src/stockage/stockage";
 
 const MSG_ILLISIBLE = "Le document n'a pas pu être lu. Vérifiez qu'il s'agit bien d'un état des lieux lisible.";
@@ -95,6 +96,12 @@ async function lireRole(
       const cle = cleFichier(agenceId, dossierId, randomUUID(), "jpg");
       await stockage().ecrire(cle, p.data, "image/jpeg");
       ecrites.push(cle);
+      try {
+        await stockage().ecrire(cleMiniature(cle), await fabriquerMiniature(p.data), "image/jpeg");
+        ecrites.push(cleMiniature(cle));
+      } catch (e) {
+        console.error("Miniature non créée (elle sera fabriquée à la demande)", e);
+      }
       const refIA = `${prefixe}${++n}`;
       lot.push({ id: randomUUID(), cle, page: p.page, refIA, documentId: doc.id });
       pourIA.push({ ref: refIA, page: p.page, jpeg: p.data });
@@ -267,7 +274,7 @@ export async function analyserDossier(
       { timeout: 60_000, maxWait: 10_000 },
     );
 
-    for (const a of anciennes) await stockage().supprimer(a.cle).catch((e) => console.error("Suppression d'une ancienne photo impossible", e));
+    for (const a of anciennes) for (const c of clesPhoto(a.cle)) await stockage().supprimer(c).catch((e) => console.error("Suppression d'une ancienne photo impossible", e));
     return { reessayer: false };
   } catch (err) {
     for (const cle of ecrites) await stockage().supprimer(cle).catch(() => {});

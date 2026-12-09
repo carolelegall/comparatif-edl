@@ -9,6 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { calculerRecap } from "@/src/domain/recap";
 import type { DossierVue, EtatDossierVue, LigneVue, PhotoVue, RetenueVue } from "@/src/dossiers/vue";
 import { appelerApi, envoiFichier, ErreurApi } from "./api-dossier";
+import { afficher, creerSuivi, demarrer, echouer, imposer, reussir, type Suivi } from "./suivi-optimiste";
 import { AutresRetenues } from "./autres-retenues";
 import { EnteteDossier } from "./entete-dossier";
 import type { ActionsLigne } from "./ligne-imputation";
@@ -23,7 +24,7 @@ const STATUTS = {
   VALIDE: { libelle: "Validé", variante: "secondary" },
 } as const;
 
-const trier = (l: LigneVue[]) => [...l].sort((a, b) => a.ordrePiece - b.ordrePiece || a.ordre - b.ordre);
+const trier2 = (l: Suivi<LigneVue>[]) => [...l].sort((a, b) => a.confirme.ordrePiece - b.confirme.ordrePiece || a.confirme.ordre - b.confirme.ordre);
 
 /**
  * Écran d'un dossier : l'état vient du serveur, chaque modification est envoyée à l'API puis remplacée par la
@@ -31,14 +32,16 @@ const trier = (l: LigneVue[]) => [...l].sort((a, b) => a.ordrePiece - b.ordrePie
  */
 export function EcranDossier({ initial }: { initial: EtatDossierVue }) {
   const router = useRouter();
-  const [dossier, setDossier] = useState<DossierVue>(initial.dossier);
-  const [lignes, setLignes] = useState<LigneVue[]>(initial.lignes);
+  const [suiviDossier, setSuiviDossier] = useState(() => creerSuivi<DossierVue>(initial.dossier));
+  const [suivis, setSuivis] = useState(() => initial.lignes.map((l) => creerSuivi<LigneVue>(l)));
+  const dossier = afficher(suiviDossier);
+  const lignes = useMemo(() => suivis.map((s) => afficher(s)), [suivis]);
+  const sequence = useRef(0); // numéro croissant de chaque requête de modification
+  const suivreLigne = (id: string, f: (s: Suivi<LigneVue>) => Suivi<LigneVue>) =>
+    setSuivis((ss) => ss.map((s) => (s.confirme.id === id ? f(s) : s)));
   const [retenues, setRetenues] = useState<RetenueVue[]>(initial.retenues);
   const [enCours, setEnCours] = useState(0);
   const [enregistre, setEnregistre] = useState(false);
-  const versions = useRef(new Map<string, number>());
-  const lignesRef = useRef(lignes);
-  lignesRef.current = lignes;
 
   const recap = useMemo(
     () => calculerRecap({ lignes, autresRetenuesCentimes: retenues.map((r) => r.montantCentimes), depotCentimes: dossier.depotCentimes }),
@@ -70,25 +73,20 @@ export function EcranDossier({ initial }: { initial: EtatDossierVue }) {
     }
   };
 
-  const remplacerLigne = (l: LigneVue) => setLignes((ls) => ls.map((x) => (x.id === l.id ? l : x)));
+  const remplacerLigne = (l: LigneVue) => { const n = ++sequence.current; suivreLigne(l.id, (s) => imposer(s, n, l)); };
   const actions: ActionsLigne = {
     executer,
     onLigne: remplacerLigne,
     async modifier(id, corps, local) {
-      const avant = lignesRef.current.find((l) => l.id === id);
-      if (!avant) return;
-      const version = (versions.current.get(id) ?? 0) + 1;
-      versions.current.set(id, version);
-      remplacerLigne({ ...avant, ...local });
+      const n = ++sequence.current;
+      suivreLigne(id, (s) => demarrer(s, n, local));
       const r = await executer(() => appelerApi<{ ligne: LigneVue }>(`/api/lignes/${id}`, { method: "PATCH", json: corps }));
-      if (versions.current.get(id) !== version) return; // une modification plus récente de cette ligne est en route
-      if (r.ok) remplacerLigne(r.valeur.ligne);
-      else remplacerLigne(avant);
+      suivreLigne(id, (s) => (r.ok ? reussir(s, n, r.valeur.ligne) : echouer(s, n))); // échec : retour à la version enregistrée
     },
     async supprimer(id) {
       const r = await executer(() => appelerApi(`/api/lignes/${id}`, { method: "DELETE" }));
       if (!r.ok) return;
-      setLignes((ls) => ls.filter((x) => x.id !== id));
+      setSuivis((ss) => ss.filter((s) => s.confirme.id !== id));
     },
     async joindreDevis(id, fichier) {
       const r = await executer(() => appelerApi<{ ligne: LigneVue }>(`/api/lignes/${id}/devis`, { method: "POST", formData: envoiFichier(fichier) }));
@@ -98,20 +96,16 @@ export function EcranDossier({ initial }: { initial: EtatDossierVue }) {
 
   async function ajouterLigne(piece: string) {
     const r = await executer(() => appelerApi<{ ligne: LigneVue }>(`/api/dossiers/${dossier.id}/lignes`, { method: "POST", json: { piece } }));
-    if (r.ok) setLignes((ls) => trier([...ls, r.valeur.ligne]));
+    if (r.ok) setSuivis((ss) => trier2([...ss, creerSuivi(r.valeur.ligne)]));
     return r.ok;
   }
 
   async function modifierEntete(corps: Record<string, unknown>, local: Partial<DossierVue>) {
-    const avant = dossier;
-    setDossier((d) => ({ ...d, ...local }));
+    const n = ++sequence.current;
+    setSuiviDossier((s) => demarrer(s, n, local));
     const r = await executer(() => appelerApi<{ dossier: DossierVue; lignes: LigneVue[] }>(`/api/dossiers/${dossier.id}`, { method: "PATCH", json: corps }));
-    if (!r.ok) return setDossier(avant);
-    setDossier((d) => ({ ...r.valeur.dossier, statut: d.statut }));
-    if (r.valeur.lignes.length) {
-      const maj = new Map(r.valeur.lignes.map((l) => [l.id, l]));
-      setLignes((ls) => ls.map((l) => maj.get(l.id) ?? l));
-    }
+    setSuiviDossier((s) => (r.ok ? reussir(s, n, r.valeur.dossier) : echouer(s, n)));
+    if (r.ok) for (const l of r.valeur.lignes) remplacerLigne(l);
   }
 
   async function ajouterRetenue(libelle: string, montant: string) {
@@ -126,7 +120,7 @@ export function EcranDossier({ initial }: { initial: EtatDossierVue }) {
 
   async function basculerValidation() {
     const r = await executer(() => appelerApi<{ statut: DossierVue["statut"] }>(`/api/dossiers/${dossier.id}/validation`, { method: "POST" }));
-    if (r.ok) setDossier((d) => ({ ...d, statut: r.valeur.statut }));
+    if (r.ok) setSuiviDossier((s) => imposer(s, ++sequence.current, { ...s.confirme, statut: r.valeur.statut }));
   }
 
   async function supprimerDossier() {

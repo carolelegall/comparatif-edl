@@ -35,9 +35,9 @@ const quantite = (s: string): ResultatSaisie<number> => {
   const n = parserNombre(s);
   return n === null || n <= 0 || n > 1_000_000 ? { ok: false, message: "Quantité invalide : saisissez un nombre supérieur à 0." } : { ok: true, valeur: n };
 };
-const vetuste = (s: string): ResultatSaisie<number> => {
+const partLocataire = (s: string): ResultatSaisie<number> => {
   const n = parserNombre(s);
-  return n === null || n > 100 ? { ok: false, message: "Pourcentage invalide : entre 0 et 100." } : { ok: true, valeur: n };
+  return n === null || n > 100 ? { ok: false, message: "Pourcentage invalide : saisissez un nombre entre 0 et 100." } : { ok: true, valeur: n };
 };
 
 const PASTILLES = {
@@ -121,28 +121,6 @@ export function LigneImputation({ ligne: l, photosDossier, actions }: { ligne: L
       </td>
       <td className="px-1 py-2">
         <CelluleEditable
-          etiquette="Vétusté" align="droite"
-          affichage={
-            abattement === null ? (
-              <span className="text-xs font-medium text-amber-700">à compléter</span>
-            ) : (
-              <>
-                <span className="tabular-nums">{formaterPct(abattement)}</span>
-                <span className="block text-[11px] text-muted-foreground">locataire {formaterPct(l.pctLocataire!)}</span>
-              </>
-            )
-          }
-          texteAccessible={abattement === null ? "à compléter" : `${formaterPct(abattement)}, part locataire ${formaterPct(l.pctLocataire!)}`}
-          saisieInitiale={abattement === null ? "" : nombreVersSaisie(abattement)}
-          valider={vetuste}
-          onSave={(a) => {
-            const part = Math.round((100 - a) * 100) / 100;
-            modifier({ pct: part }, { pctLocataire: part, pctModifie: true });
-          }}
-        />
-      </td>
-      <td className="px-1 py-2">
-        <CelluleEditable
           etiquette="Quantité" align="droite" affichage={<span className="tabular-nums">{l.quantite.toLocaleString("fr-FR")}</span>}
           texteAccessible={String(l.quantite)} saisieInitiale={nombreVersSaisie(l.quantite)} valider={quantite}
           onSave={(v) => modifier({ quantite: v }, { quantite: v, ...(l.surDevis ? {} : { origine: "MODIFIE" as const }) })}
@@ -156,7 +134,20 @@ export function LigneImputation({ ligne: l, photosDossier, actions }: { ligne: L
       </td>
       <td className="px-1 py-2">
         {l.surDevis ? (
-          <p className="px-1.5 py-1 text-right text-muted-foreground">—</p>
+          <CelluleEditable
+            etiquette="Montant du devis TTC" align="droite"
+            affichage={
+              l.montantDevisCentimes === null ? (
+                <span className="text-xs font-medium text-amber-700">montant manquant</span>
+              ) : (
+                <span className="tabular-nums">{formaterEuros(l.montantDevisCentimes)}</span>
+              )
+            }
+            texteAccessible={l.montantDevisCentimes === null ? "montant manquant" : formaterEuros(l.montantDevisCentimes)}
+            saisieInitiale={l.montantDevisCentimes === null ? "" : centimesVersSaisie(l.montantDevisCentimes)}
+            valider={montant}
+            onSave={(c) => modifier({ montantDevis: centimesVersTexte(c) }, { montantDevisCentimes: c })}
+          />
         ) : (
           <CelluleEditable
             etiquette="Prix unitaire TTC" align="droite"
@@ -171,24 +162,28 @@ export function LigneImputation({ ligne: l, photosDossier, actions }: { ligne: L
           <Badge className={cn("px-2 py-0 text-[11px]", pastille.classe)}>{pastille.libelle}</Badge>
         </div>
       </td>
+      <td className="px-1 py-2">
+        <CelluleEditable
+          etiquette="Part locataire" align="droite"
+          affichage={
+            l.pctLocataire === null ? (
+              <span className="text-xs font-medium text-amber-700">à compléter</span>
+            ) : (
+              <>
+                <span className="font-medium tabular-nums">{formaterPct(l.pctLocataire)}</span>
+                <span className="block text-[11px] text-muted-foreground">abattement {formaterPct(abattement!)}</span>
+              </>
+            )
+          }
+          texteAccessible={l.pctLocataire === null ? "à compléter" : `${formaterPct(l.pctLocataire)}, abattement de vétusté ${formaterPct(abattement!)}`}
+          saisieInitiale={l.pctLocataire === null ? "" : nombreVersSaisie(l.pctLocataire)}
+          valider={partLocataire}
+          onSave={(part) => modifier({ pct: part }, { pctLocataire: part, pctModifie: true })}
+        />
+      </td>
       <td className="px-1 py-2 text-right">
-        {l.surDevis ? (
-          <CelluleEditable
-            etiquette="Montant du devis" align="droite"
-            affichage={
-              l.montantDevisCentimes === null ? (
-                <span className="text-xs font-medium text-amber-700">montant manquant</span>
-              ) : (
-                <span className="font-semibold tabular-nums">{formaterEuros(net ?? l.montantDevisCentimes)}</span>
-              )
-            }
-            texteAccessible={l.montantDevisCentimes === null ? "montant manquant" : formaterEuros(l.montantDevisCentimes)}
-            saisieInitiale={l.montantDevisCentimes === null ? "" : centimesVersSaisie(l.montantDevisCentimes)}
-            valider={montant}
-            onSave={(c) => modifier({ montantDevis: centimesVersTexte(c) }, { montantDevisCentimes: c })}
-          />
-        ) : brut === null ? (
-          <p className="px-1.5 py-1 text-xs font-medium text-amber-700">montant manquant</p>
+        {brut === null ? (
+          <p className="px-1.5 py-1 text-xs font-medium text-amber-700">{l.surDevis ? "—" : "montant manquant"}</p>
         ) : (
           <p className="px-1.5 py-1 font-semibold tabular-nums">{net === null ? "—" : formaterEuros(net)}</p>
         )}

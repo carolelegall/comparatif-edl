@@ -35,6 +35,9 @@ export function CelluleEditable<T>({
   const [erreur, setErreur] = useState<string | null>(null);
   const idErreur = useId();
   const bouton = useRef<HTMLButtonElement>(null);
+  const champ = useRef<HTMLInputElement>(null);
+  // Date saisie à moitié : le champ lit alors « vide » sans l'être (aucun évènement de saisie n'est émis).
+  const incomplet = () => champ.current?.validity.badInput === true;
   const ferme = useRef(false); // fermeture déjà décidée : le blur qui suit ne doit rien refaire
   const rendreLeFocus = useRef(false);
 
@@ -61,6 +64,10 @@ export function CelluleEditable<T>({
 
   /** Valide la saisie ; renvoie false (et affiche le message) si elle est invalide. */
   function confirmer(texte: string, avecFocus: boolean): boolean {
+    if (incomplet()) {
+      setErreur("Date incomplète ou invalide : saisissez jour, mois et année.");
+      return false;
+    }
     if (texte.trim() === saisieInitiale.trim()) {
       fermer(avecFocus);
       return true;
@@ -89,8 +96,8 @@ export function CelluleEditable<T>({
     } else if (e.key === "Enter") {
       e.preventDefault();
       confirmer(texte, true);
-    } else if (e.key === "Tab" && texte.trim() !== saisieInitiale.trim()) {
-      const r = valider(texte);
+    } else if (e.key === "Tab" && (incomplet() || texte.trim() !== saisieInitiale.trim())) {
+      const r = incomplet() ? { ok: false as const, message: "Date incomplète ou invalide : saisissez jour, mois et année." } : valider(texte);
       if (!r.ok) {
         e.preventDefault(); // on ne quitte pas une saisie invalide : le message reste affiché
         setErreur(r.message);
@@ -143,6 +150,7 @@ export function CelluleEditable<T>({
         </select>
       ) : (
         <input
+          ref={champ}
           autoFocus
           onFocus={(e) => e.currentTarget.select()}
           type={type === "date" ? "date" : "text"}

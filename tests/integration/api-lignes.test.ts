@@ -225,9 +225,11 @@ describe("photos d'une ligne", () => {
     expect((await retirer(agence.id, l1.id, id)).status).toBe(200);
     expect(await prisma.photo.count({ where: { id } })).toBe(1); // encore liée à l2
     expect(existsSync(path.join(racine, photo.cle))).toBe(true);
+    expect(existsSync(path.join(racine, `${photo.cle}.mini.jpg`))).toBe(true); // miniature créée à l'import
     expect((await retirer(agence.id, l2.id, id)).status).toBe(200);
     expect(await prisma.photo.count({ where: { id } })).toBe(0);
     expect(existsSync(path.join(racine, photo.cle))).toBe(false);
+    expect(existsSync(path.join(racine, `${photo.cle}.mini.jpg`))).toBe(false);
     expect((await retirer(agence.id, l2.id, id)).status).toBe(404); // déjà retirée
 
     const extraite = await prisma.photo.create({ data: { dossierId: dossier.id, cle: "x", source: "EXTRAITE" } });
@@ -287,8 +289,8 @@ describe("autres retenues, validation, suppression", () => {
     await joindreDevisApi(agence.id, l1.id, fichier("fichier", pdf(), "d.pdf", "application/pdf"));
     const doc = await prisma.document.create({ data: { dossierId: dossier.id, type: "SORTIE", nomFichier: "s.pdf", cle: `agences/${agence.id}/dossiers/${dossier.id}/s.pdf`, mime: "application/pdf", taille: 5 } });
     await stockage().ecrire(doc.cle, pdf(), "application/pdf");
-    const cles = [doc.cle, ...(await prisma.photo.findMany({ where: { dossierId: dossier.id } })).map((p) => p.cle), ...(await prisma.document.findMany({ where: { dossierId: dossier.id, type: "DEVIS" } })).map((d) => d.cle)];
-    expect(cles).toHaveLength(3);
+    const cles = [doc.cle, ...(await prisma.photo.findMany({ where: { dossierId: dossier.id } })).flatMap((p) => [p.cle, `${p.cle}.mini.jpg`]), ...(await prisma.document.findMany({ where: { dossierId: dossier.id, type: "DEVIS" } })).map((d) => d.cle)];
+    expect(cles).toHaveLength(4);
     expect((await supprimerDossierApi(autre.id, dossier.id)).status).toBe(404);
     expect(await prisma.dossier.count({ where: { id: dossier.id } })).toBe(1);
     expect((await supprimerDossierApi(agence.id, dossier.id)).status).toBe(200);

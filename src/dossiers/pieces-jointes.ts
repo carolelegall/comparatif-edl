@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { prisma } from "@/src/db";
 import { versJpeg } from "@/src/fichiers/images-pdf";
+import { clesPhoto, cleMiniature, fabriquerMiniature } from "@/src/fichiers/miniature";
 import { cleFichier, stockage } from "@/src/stockage/stockage";
 import { ErreurRequete } from "./api";
 import { NonTrouve } from "./depot";
@@ -44,7 +45,7 @@ export async function nettoyerPhotosImportees(dossierId: string, photoIds: strin
   });
   if (orphelines.length === 0) return;
   await prisma.photo.deleteMany({ where: { id: { in: orphelines.map((p) => p.id) } } });
-  await supprimerFichiers(orphelines.map((p) => p.cle));
+  await supprimerFichiers(orphelines.flatMap((p) => clesPhoto(p.cle)));
 }
 
 /** Importe une photo (JPEG ou PNG déjà contrôlé) : ré-encodée en JPEG, stockée, ajoutée aux photos de la ligne. */
@@ -59,11 +60,16 @@ export async function importerPhoto(agenceId: string, ligneId: string, data: Buf
   const cle = cleFichier(agenceId, l.dossierId, randomUUID(), "jpg");
   await stockage().ecrire(cle, jpeg, "image/jpeg");
   try {
+    await stockage().ecrire(cleMiniature(cle), await fabriquerMiniature(jpeg), "image/jpeg");
+  } catch (e) {
+    console.error("Miniature non créée (elle sera fabriquée à la demande)", e);
+  }
+  try {
     await prisma.photo.create({
       data: { dossierId: l.dossierId, cle, source: "IMPORTEE", lignes: { create: { ligneId: l.id } } },
     });
   } catch (e) {
-    await supprimerFichiers([cle]);
+    await supprimerFichiers(clesPhoto(cle));
     throw e;
   }
   return vue(agenceId, ligneId);
@@ -145,5 +151,5 @@ export async function supprimerDossierComplet(agenceId: string, id: string): Pro
   if (!d) throw new NonTrouve("Dossier introuvable");
   const { count } = await prisma.dossier.deleteMany({ where: { id, agenceId } });
   if (count === 0) throw new NonTrouve("Dossier introuvable");
-  await supprimerFichiers([...d.documents.map((x) => x.cle), ...d.photos.map((x) => x.cle)]);
+  await supprimerFichiers([...d.documents.map((x) => x.cle), ...d.photos.flatMap((x) => clesPhoto(x.cle))]);
 }
