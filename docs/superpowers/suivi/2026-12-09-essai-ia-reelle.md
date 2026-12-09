@@ -74,3 +74,13 @@ Résultat : 45 lignes. L'occupation dure 15 ans, donc la vétusté est totale (0
 Constats :
 - **Forfaits** : ils étaient ajoutés même pour un corps de métier dont toutes les lignes sont à 0 % après vétusté (plomberie, électricité). Corrigé : un forfait n'est ajouté que si le locataire doit réellement quelque chose à ce corps de métier.
 - **Petits postes passés « sur devis »** : clés non restituées, ampoules, etc. Ce sont d'anciens postes non couverts par la grille. Un prix fixe serait plus logique (question posée à l'administratrice).
+
+## Retour de l'administratrice sur le 2e essai, et corrections (9 décembre, soir)
+
+- **Petits postes à prix fixe** (validés) : clé 15 €, clé sécurisée 60 €, badge 35 €, télécommande 50 €, clé de boîte aux lettres 10 €, ampoule 8 €. Ils ne sont plus sur devis.
+- **Postes mélangés** dans une même ligne (support de placard à refixer + traces ; tartre + ménage) : nouvelle règle pour l'IA. Les travaux de nature ou de corps de métier différents ne sont jamais mélangés dans une ligne (réparation, ménage et détartrage séparés).
+- **Ménage** : une seule ligne « Ménage de l'ensemble du logement » (rubrique « Ménage »), avec le total d'heures à 55 €/h et le détail pièce par pièce. L'IA propose une ligne par pièce (poste `MENAGE_A_L_HEURE`), et le code les regroupe.
+- **Détartrage** : même principe, dans une rubrique « Détartrage » (nouveau poste `DETARTRAGE_A_L_HEURE`, 55 €/h).
+- **Choc sur porte de garage** : indemnité forfaitaire de 50 € (nouveau poste, sans vétusté).
+- **Débarras du garage** : sur devis (nouveau poste). Le débarrassage du logement et de la cave garde son prix.
+- Bibliothèque : 146 postes. Non vérifié avec la vraie IA (pas de nouvel appel, à la demande de l'administratrice).

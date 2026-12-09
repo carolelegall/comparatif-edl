@@ -10,6 +10,14 @@ export type LigneConstruite = NouvelleLigne & { photoRefs: string[] };
 export const CODE_FORFAIT_DEPLACEMENT = "FORFAIT_PRISE_EN_CHARGE_ET_DEPLACEMENT";
 export const PIECE_FRAIS_INTERVENTION = "Prise en charge et déplacement";
 
+/** Postes à l'heure regroupés en une seule ligne pour tout le logement (ménage, détartrage), dans leur propre rubrique. */
+const REGROUPEMENTS_HEURES = [
+  { code: "MENAGE_A_L_HEURE", rubrique: "Ménage", element: "Ménage de l'ensemble du logement" },
+  { code: "DETARTRAGE_A_L_HEURE", rubrique: "Détartrage", element: "Détartrage de l'ensemble du logement" },
+] as const;
+
+const heures = (h: number) => `${String(h).replace(".", ",")} h`;
+
 /** Corps de métier qui donnent lieu à un forfait de prise en charge et déplacement. */
 const CORPS_AVEC_FORFAIT: { nom: string; motifs: RegExp }[] = [
   { nom: "Électricité", motifs: /electri/ },
@@ -118,6 +126,7 @@ export function construireLignes(
       photoRefs: k.photoRefs,
     });
   }
+  for (const r of REGROUPEMENTS_HEURES) regrouperHeures(lignes, r, postes.get(r.code));
   // Un corps de métier ne donne lieu à un forfait que si le locataire lui doit réellement quelque chose (après vétusté).
   for (const l of lignes) {
     const corps = corpsDeMetier(l.posteId ? (postesParId.get(l.posteId)?.domaine ?? l.domaine) : l.domaine);
@@ -179,5 +188,40 @@ function ajouterForfaitsDeplacement(
       aVerifier: plusieurs,
       photoRefs: [],
     });
+  });
+}
+
+/**
+ * Remplace toutes les lignes d'un poste à l'heure (ménage, détartrage) par UNE ligne pour tout le logement :
+ * total des heures, et détail pièce par pièce dans l'intitulé (« Cuisine : tartre sur l'évier (0,5 h) ; … »).
+ */
+function regrouperHeures(
+  lignes: LigneConstruite[],
+  r: (typeof REGROUPEMENTS_HEURES)[number],
+  poste: Poste | undefined,
+): void {
+  if (!poste) return;
+  const aRegrouper = lignes.filter((l) => l.posteId === poste.id);
+  if (aRegrouper.length === 0) return;
+  const total = Math.round(aRegrouper.reduce((t, l) => t + l.quantite, 0) * 100) / 100;
+  const detail = aRegrouper.map((l) => `${l.piece} : ${l.travaux} (${heures(l.quantite)})`).join(" ; ");
+  const constats = aRegrouper.map((l) => (l.obsSortie ? `${l.piece} : ${l.obsSortie}` : null)).filter(Boolean).join(" ; ");
+  const premiere = aRegrouper[0];
+  for (const l of aRegrouper) lignes.splice(lignes.indexOf(l), 1);
+  lignes.push({
+    ...premiere,
+    piece: r.rubrique,
+    ordrePiece: lignes.reduce((m, l) => Math.max(m, l.ordrePiece + 1), 0),
+    ordre: 0,
+    element: r.element,
+    etatEntree: "NC",
+    obsEntree: null,
+    etatSortie: "NC",
+    obsSortie: constats || null,
+    travaux: `${r.rubrique} : ${heures(total)} au total. ${detail}`,
+    quantite: total,
+    unite: poste.unite,
+    aVerifier: aRegrouper.some((l) => l.aVerifier),
+    photoRefs: aRegrouper.flatMap((l) => l.photoRefs),
   });
 }

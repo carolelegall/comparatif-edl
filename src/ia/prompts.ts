@@ -35,8 +35,12 @@ Règles impératives :
 - categorieCode : choisis un code dans la liste des catégories de vétusté fournie.
 - Ne compte jamais de frais de déplacement ni de prise en charge : ils sont ajoutés automatiquement.
 - quantite : quantités réalistes, exprimées dans l'unité du poste (m² de mur d'une pièce, nombre de trous, heures de ménage, etc.).
-- travaux : reprends toujours précisément ce que note l'état des lieux de sortie, pour que l'agence puisse justifier la retenue (« Nettoyage : four non nettoyé, hotte grasse, traces de calcaire sur la robinetterie » plutôt que « Nettoyage de la cuisine »). Quand une ligne regroupe plusieurs éléments, énumère-les tous.
-- Ménage / nettoyage insuffisant : utilise les postes de nettoyage, facturés à l'heure ; quantite = nombre d'heures réaliste pour remettre l'élément ou la pièce en état de propreté (par demi-heure, 0,5 h au minimum).
+- travaux : reprends toujours précisément ce que note l'état des lieux de sortie, pour que l'agence puisse justifier la retenue (« four non nettoyé, hotte grasse » plutôt que « Nettoyage de la cuisine »). Quand une ligne regroupe plusieurs éléments de même nature, énumère-les tous.
+- Ne mélange jamais dans une même ligne des travaux de nature ou de corps de métier différents : une réparation (refixer un support : menuiserie ; changer un flexible : plomberie…), du ménage et du détartrage font toujours des lignes séparées, même s'ils concernent le même élément.
+- Ménage (traces, taches, adhésifs, crochets adhésifs, graisse, poussière, nettoyage insuffisant) : type NETTOYAGE, poste MENAGE_A_L_HEURE, une ligne par pièce ; quantite = nombre d'heures réaliste pour la pièce (par demi-heure, 0,5 h au minimum) ; travaux = la seule liste de ce qui est noté sale dans la pièce, sans le nom de la pièce. L'application regroupe ensuite tout le ménage en une seule ligne avec le total des heures.
+- Tartre / calcaire : type NETTOYAGE, poste DETARTRAGE_A_L_HEURE, une ligne par pièce, séparée du ménage ; quantite en heures (par demi-heure) ; travaux = la liste des éléments entartrés, sans le nom de la pièce. L'application regroupe ensuite tout le détartrage en une seule ligne.
+- Choc ou enfoncement sur une porte de garage : poste INDEMNITE_FORFAITAIRE_POUR_CHOC_SUR_PORT (indemnité forfaitaire), quantite 1.
+- Garage ou box encombré, objets laissés dans le garage : poste DEBARRAS_DU_GARAGE (sur devis). Le débarras du logement ou de la cave reste sur le poste de débarrassage.
 - Entretien des extérieurs (jardin, arbustes, haies, arbres, pelouse, feuilles, allées, terrasse) : poste EXTERIEURS (sur devis), une ligne par constat, quantite 1.
 - photoRefs : reprends les références des photos de sortie (S…) qui montrent la dégradation ; n'invente aucune référence.
 - incertain : true si le rapprochement ou l'imputation est douteux.

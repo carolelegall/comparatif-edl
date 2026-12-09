@@ -770,6 +770,16 @@
     "aValider": false
   },
   {
+    "code": "INDEMNITE_FORFAITAIRE_POUR_CHOC_SUR_PORT",
+    "libelle": "Indemnité forfaitaire pour choc sur porte de garage",
+    "domaine": "Divers",
+    "unite": "u",
+    "prixCentimes": 5000,
+    "surDevisParDefaut": false,
+    "categorie": "SANS",
+    "aValider": false
+  },
+  {
     "code": "MAIN_D_OEUVRE_A_L_HEURE",
     "libelle": "Main d'œuvre (à l'heure)",
     "domaine": "Divers",
@@ -786,6 +796,16 @@
     "unite": "u",
     "prixCentimes": 5500,
     "surDevisParDefaut": false,
+    "categorie": "SANS",
+    "aValider": false
+  },
+  {
+    "code": "DEBARRAS_DU_GARAGE",
+    "libelle": "Débarras du garage",
+    "domaine": "Divers",
+    "unite": "u",
+    "prixCentimes": 0,
+    "surDevisParDefaut": true,
     "categorie": "SANS",
     "aValider": false
   },
@@ -902,6 +922,16 @@
   {
     "code": "MENAGE_A_L_HEURE",
     "libelle": "Ménage (à l'heure)",
+    "domaine": "Nettoyage",
+    "unite": "h",
+    "prixCentimes": 5500,
+    "surDevisParDefaut": false,
+    "categorie": "SANS",
+    "aValider": false
+  },
+  {
+    "code": "DETARTRAGE_A_L_HEURE",
+    "libelle": "Détartrage (à l'heure)",
     "domaine": "Nettoyage",
     "unite": "h",
     "prixCentimes": 5500,
@@ -1035,7 +1065,7 @@
     "domaine": "Électricité",
     "unite": "u",
     "prixCentimes": 800,
-    "surDevisParDefaut": true,
+    "surDevisParDefaut": false,
     "categorie": "SANS",
     "aValider": false
   },
@@ -1255,7 +1285,7 @@
     "domaine": "Clés et accès",
     "unite": "u",
     "prixCentimes": 1500,
-    "surDevisParDefaut": true,
+    "surDevisParDefaut": false,
     "categorie": "SANS",
     "aValider": false
   },
@@ -1265,7 +1295,7 @@
     "domaine": "Clés et accès",
     "unite": "u",
     "prixCentimes": 6000,
-    "surDevisParDefaut": true,
+    "surDevisParDefaut": false,
     "categorie": "SANS",
     "aValider": false
   },
@@ -1275,7 +1305,7 @@
     "domaine": "Clés et accès",
     "unite": "u",
     "prixCentimes": 3500,
-    "surDevisParDefaut": true,
+    "surDevisParDefaut": false,
     "categorie": "SANS",
     "aValider": false
   },
@@ -1285,7 +1315,7 @@
     "domaine": "Clés et accès",
     "unite": "u",
     "prixCentimes": 5000,
-    "surDevisParDefaut": true,
+    "surDevisParDefaut": false,
     "categorie": "SANS",
     "aValider": false
   },
@@ -1295,7 +1325,7 @@
     "domaine": "Clés et accès",
     "unite": "u",
     "prixCentimes": 1000,
-    "surDevisParDefaut": true,
+    "surDevisParDefaut": false,
     "categorie": "SANS",
     "aValider": false
   },

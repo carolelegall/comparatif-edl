@@ -67,6 +67,20 @@ describe("construireLignes", () => {
     expect(seul.find((l) => l.posteId === "pf")!.aVerifier).toBe(false);
     expect(construireLignes(comp([{ domaine: "Plomberie", prixEstimeEuros: 20 }]), ctx()).lignes).toHaveLength(1);
   });
+  it("tout le ménage regroupé en une ligne avec le total des heures et le détail par pièce", () => {
+    const menage = { id: "pm", code: "MENAGE_A_L_HEURE", libelle: "Ménage (à l'heure)", domaine: "Nettoyage", unite: "h", prixCentimes: 5500, surDevisParDefaut: false, aValider: false, categorieId: "c4" } as Poste;
+    const c = comp([
+      { piece: "Cuisine", type: "NETTOYAGE", posteCode: "MENAGE_A_L_HEURE", quantite: 1.5, travaux: "graisses brûlées sur la plaque", photoRefs: ["S1"] },
+      { piece: "Cuisine", posteCode: "TRINGLE" },
+      { piece: "Chambre", type: "NETTOYAGE", posteCode: "MENAGE_A_L_HEURE", quantite: 0.5, travaux: "traces noires sur la porte", photoRefs: ["S2"] },
+    ]);
+    const { lignes } = construireLignes(c, { postes: [...postes, menage], categories, dureeAnnees: 3 });
+    const m = lignes.filter((l) => l.posteId === "pm");
+    expect(m).toHaveLength(1);
+    expect(m[0]).toMatchObject({ piece: "Ménage", quantite: 2, unite: "h", prixUnitaireCentimes: 5500, photoRefs: ["S1", "S2"] });
+    expect(m[0].travaux).toBe("Ménage : 2 h au total. Cuisine : graisses brûlées sur la plaque (1,5 h) ; Chambre : traces noires sur la porte (0,5 h)");
+    expect(lignes.map((l) => l.piece)).toEqual(["Cuisine", "Ménage"]);
+  });
   it("usure normale et sécurité hors tableau", () => {
     const r = construireLignes(comp([{ type: "USURE_NORMALE" }, { type: "SECURITE" }]), ctx());
     expect(r.lignes).toHaveLength(0);
