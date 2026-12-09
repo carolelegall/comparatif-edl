@@ -1,4 +1,7 @@
 import type { Page } from "@playwright/test";
+import { prisma } from "@/src/db";
+import { StockageLocal } from "@/src/stockage/stockage";
+import { CSP_DOCUMENT, CSP_IMAGE } from "@/src/config/entetes-fichiers";
 import { test, expect } from "./fixtures";
 
 /** Directives de la CSP, indexées par nom. */
@@ -75,5 +78,24 @@ test.describe("En-têtes de sécurité", () => {
     await page.getByRole("button", { name: "Valider le dossier" }).click();
     await expect(page.getByTestId("statut")).toHaveText("Validé");
     expect(problemes).toEqual([]);
+  });
+
+  test("fichiers déposés : CSP restrictive et nosniff (image : tout interdit ; document : scripts interdits, lecteur PDF préservé)", async ({ page, agence }) => {
+    const d = await agence.semerDetaille();
+    const photo = await prisma.photo.findFirstOrThrow({ where: { dossierId: d.id } });
+    const rep = await page.request.get(`/api/fichiers/${photo.id}`);
+    expect(rep.status()).toBe(200);
+    expect(rep.headers()["content-security-policy"]).toBe(CSP_IMAGE);
+    expect(rep.headers()["content-security-policy"]).toContain("default-src 'none'");
+    expect(rep.headers()["x-content-type-options"]).toBe("nosniff");
+
+    const cle = `agences/${agence.id}/dossiers/${d.id}/securite.pdf`;
+    await new StockageLocal("./.donnees-e2e").ecrire(cle, Buffer.from("%PDF-1.4\n%%EOF\n"));
+    const doc = await prisma.document.create({ data: { dossierId: d.id, type: "ENTREE", nomFichier: "securite.pdf", cle, mime: "application/pdf", taille: 15 } });
+    const repDoc = await page.request.get(`/api/fichiers/${doc.id}`);
+    expect(repDoc.status()).toBe(200);
+    expect(repDoc.headers()["content-security-policy"]).toBe(CSP_DOCUMENT);
+    expect(repDoc.headers()["content-type"]).toBe("application/pdf");
+    expect(repDoc.headers()["x-content-type-options"]).toBe("nosniff");
   });
 });

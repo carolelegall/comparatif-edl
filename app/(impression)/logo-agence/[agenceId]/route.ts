@@ -1,3 +1,4 @@
+import { CSP_IMAGE } from "@/src/config/entetes-fichiers";
 import type { NextRequest } from "next/server";
 import { lireLogoImpression, signatureLogoValide } from "@/src/agence/logo-impression";
 
@@ -14,6 +15,6 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ agenceId: s
   const logo = await lireLogoImpression(agenceId, fichier);
   if (!logo) return introuvable();
   return new Response(new Uint8Array(logo.data), {
-    headers: { "Content-Type": logo.mime, "Cache-Control": "private, max-age=1800", "X-Content-Type-Options": "nosniff" },
+    headers: { "Content-Type": logo.mime, "Cache-Control": "private, max-age=1800", "X-Content-Type-Options": "nosniff", "Content-Security-Policy": CSP_IMAGE },
   });
 }

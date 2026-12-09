@@ -21,8 +21,8 @@ cp .env.example .env
 
 | Variable | Valeur |
 | --- | --- |
-| `POSTGRES_PASSWORD` | un mot de passe long, au hasard |
-| `APP_SECRET` | généré avec `openssl rand -base64 48` |
+| `POSTGRES_PASSWORD` | un mot de passe au hasard généré avec `openssl rand -hex 32` (**pas** `-base64` : ses caractères `/`, `+`, `=` cassent l'adresse de connexion à la base) |
+| `APP_SECRET` | généré avec `openssl rand -base64 48` (32 caractères minimum) |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM` | les paramètres de votre serveur d'e-mails |
 | `ANTHROPIC_API_KEY` | votre clé d'API (ou `IA_FAUSSE=1` pour une démonstration, voir plus bas) |
 
@@ -34,9 +34,11 @@ docker compose exec app npm run seed  # charge la bibliothèque de prix et les c
 docker compose exec app npm run creer-compte -- --nom "Agence Exemple" --email contact@agence-exemple.fr
 ```
 
-La dernière commande affiche un **mot de passe généré, une seule fois** : transmettez-le en main propre à l'utilisatrice. L'application répond ensuite sur `http://localhost:3000`.
+La dernière commande affiche un **mot de passe généré, une seule fois** : transmettez-le en main propre à l'utilisatrice. L'application répond ensuite sur `http://localhost:3000` (depuis la machine elle-même seulement, voir « HTTPS et reverse proxy »).
 
 Les migrations de la base sont appliquées automatiquement à chaque démarrage de l'application.
+
+**Contrôle au démarrage** : en production, l'application et le travailleur refusent de démarrer si `APP_SECRET` (32 caractères minimum), `DATABASE_URL`, `SMTP_HOST`, `SMTP_FROM` ou `ANTHROPIC_API_KEY` (sauf `IA_FAUSSE=1`) manquent ; le message, en français, liste ce qu'il faut corriger (`docker compose logs app`). Une variable laissée vide dans `.env` compte comme absente.
 
 Services : `db` (PostgreSQL 16, non exposé à l'extérieur), `app` (le site, port 3000), `worker` (l'analyse en arrière-plan : sans lui, les dossiers restent « en attente »), `sauvegarde` (voir plus bas).
 
@@ -59,10 +61,12 @@ Les sauvegardes de plus de 14 jours sont supprimées. **Copiez régulièrement `
 
 ```bash
 docker compose up -d db
+docker compose stop app worker sauvegarde     # indispensable : plus personne ne doit utiliser la base pendant la restauration
 # 1. la base (remplace le contenu actuel)
 docker compose exec -T db pg_restore -U edl -d edl --clean --if-exists --no-owner < sauvegardes/base_AAAA-MM-JJ_HHMM.dump
 # 2. les fichiers
 docker compose run --rm --no-deps -v "$PWD/sauvegardes:/sauvegardes:ro" --entrypoint sh app -c "tar -xzf /sauvegardes/fichiers_AAAA-MM-JJ_HHMM.tar.gz -C /donnees"
+# 3. tout redémarrer
 docker compose up -d
 ```
 
@@ -79,7 +83,7 @@ Les migrations s'appliquent au redémarrage de `app`. Faites une sauvegarde avan
 
 ## HTTPS et reverse proxy
 
-L'application écoute en HTTP sur le port 3000 ; **en production, placez-la derrière un reverse proxy qui gère HTTPS** (Caddy, Nginx, Traefik, ou celui de l'hébergeur) et ne publiez pas d'autre port. Les cookies de session sont marqués « Secure » : sans HTTPS, la connexion ne fonctionnera pas.
+L'application écoute en HTTP ; **en production, placez-la derrière un reverse proxy qui gère HTTPS** (Caddy, Nginx, Traefik…) **installé sur la machine hôte** et qui transmet vers `http://127.0.0.1:3000`. Le docker-compose ne publie le port que sur `127.0.0.1` : l'application n'est pas joignable directement depuis Internet. **Ne changez pas cela en `3000:3000`** : Docker contourne le pare-feu de la machine (ufw, firewalld), le port serait alors ouvert en clair à tous, ce qui permettrait d'éviter le proxy et de falsifier `X-Forwarded-For`. Le port se change avec `PORT` dans `.env`. Les cookies de session sont marqués « Secure » : sans HTTPS, la connexion ne fonctionnera pas.
 
 Deux réglages importants :
 

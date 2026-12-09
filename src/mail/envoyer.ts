@@ -1,3 +1,4 @@
+import { env, envEntier, envOuDefaut } from "@/src/config/env";
 import nodemailer, { type Transporter } from "nodemailer";
 
 export type MailEnvoye = { a: string; sujet: string; texte: string };
@@ -18,20 +19,20 @@ export async function envoyerMail(a: string, sujet: string, texte: string): Prom
     memoire.push({ a, sujet, texte });
     return;
   }
-  const hote = process.env.SMTP_HOST;
+  const hote = env("SMTP_HOST");
   if (!hote) {
     if (process.env.NODE_ENV === "production") throw new Error("SMTP_HOST non configuré.");
     console.log(`[mail] À : ${a}\n[mail] Sujet : ${sujet}\n${texte}\n`);
     return;
   }
-  const port = Number(process.env.SMTP_PORT ?? 587);
+  const port = envEntier("SMTP_PORT", 587);
   transportSmtp ??= nodemailer.createTransport({
     host: hote,
     port,
     secure: port === 465,
-    auth: process.env.SMTP_USER ? { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS } : undefined,
+    auth: env("SMTP_USER") ? { user: env("SMTP_USER"), pass: process.env.SMTP_PASS } : undefined,
   });
-  await transportSmtp.sendMail({ from: process.env.SMTP_FROM ?? "no-reply@localhost", to: a, subject: sujet, text: texte });
+  await transportSmtp.sendMail({ from: envOuDefaut("SMTP_FROM", "no-reply@localhost"), to: a, subject: sujet, text: texte });
 }
 
 // Aides réservées aux tests (transport mémoire).

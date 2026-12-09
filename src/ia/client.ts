@@ -1,3 +1,4 @@
+import { env, envBool, envOuDefaut } from "@/src/config/env";
 import Anthropic from "@anthropic-ai/sdk";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import { readFileSync } from "node:fs";
@@ -46,12 +47,12 @@ function verifierEntree(e: EntreeExtraction) {
 
 function fixture(role: Role): EdlExtrait {
   const f = role === "SORTIE" ? "edl-sortie.json" : "edl-entree.json";
-  const dossier = process.env.IA_FIXTURES_DIR ?? path.join(path.dirname(fileURLToPath(import.meta.url)), "../../tests/fixtures/ia");
+  const dossier = envOuDefaut("IA_FIXTURES_DIR", path.join(path.dirname(fileURLToPath(import.meta.url)), "../../tests/fixtures/ia"));
   return JSON.parse(readFileSync(path.join(dossier, f), "utf8"));
 }
 
 function fixtureComparaison(): Comparaison {
-  const dossier = process.env.IA_FIXTURES_DIR ?? path.join(path.dirname(fileURLToPath(import.meta.url)), "../../tests/fixtures/ia");
+  const dossier = envOuDefaut("IA_FIXTURES_DIR", path.join(path.dirname(fileURLToPath(import.meta.url)), "../../tests/fixtures/ia"));
   return JSON.parse(readFileSync(path.join(dossier, "comparaison.json"), "utf8"));
 }
 
@@ -87,7 +88,7 @@ export class FauxClientIA implements ClientIA {
 
 const EFFORTS = ["low", "medium", "high", "xhigh", "max"] as const;
 function effort(): (typeof EFFORTS)[number] {
-  const v = process.env.IA_EFFORT as (typeof EFFORTS)[number] | undefined;
+  const v = env("IA_EFFORT") as (typeof EFFORTS)[number] | undefined;
   return v && EFFORTS.includes(v) ? v : "medium";
 }
 
@@ -136,7 +137,7 @@ export class ClientClaude implements ClientIA {
     try {
       // Streaming obligatoire pour max_tokens élevé (le SDK refuse sinon la requête non diffusée).
       const flux = this.sdk.beta.messages.stream({
-        model: process.env.IA_MODELE ?? "claude-opus-5-5",
+        model: envOuDefaut("IA_MODELE", "claude-opus-5-5"),
         max_tokens: 32000,
         system,
         betas: ["server-side-fallback-2026-07-01"],
@@ -172,5 +173,5 @@ export class ClientClaude implements ClientIA {
 }
 
 export function clientIA(): ClientIA {
-  return process.env.IA_FAUSSE ? new FauxClientIA() : new ClientClaude();
+  return envBool("IA_FAUSSE") ? new FauxClientIA() : new ClientClaude();
 }

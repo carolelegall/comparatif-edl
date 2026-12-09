@@ -52,5 +52,6 @@ ENV STOCKAGE_DIR=/donnees \
 VOLUME /donnees
 EXPOSE 3000
 
-# Application : migrations puis serveur. Le service « worker » du compose remplace cette commande par « npm run worker ».
-CMD ["sh", "-c", "npx prisma migrate deploy && exec npx next start -p 3000"]
+# Application : migrations puis serveur (port PORT, 3000 par défaut). Binaires appelés directement (pas de npx/npm en PID 1) ;
+# le compose ajoute « init: true » pour récupérer les processus orphelins de Chromium. Le service « worker » remplace cette commande.
+CMD ["sh", "-c", "node_modules/.bin/prisma migrate deploy && exec node_modules/.bin/next start -p ${PORT:-3000}"]

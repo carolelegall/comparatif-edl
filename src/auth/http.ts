@@ -1,3 +1,4 @@
+import { envOuDefaut } from "@/src/config/env";
 import type { NextRequest } from "next/server";
 
 export const COOKIE_ETAPE = "etape";
@@ -13,7 +14,7 @@ export function optionsCookie(maxAge: number) {
  * forgeables par le client, sont ignorées. Repli sur X-Real-IP ; sinon null (pas de limite par IP).
  */
 export function ipClient(req: { headers: Pick<Headers, "get"> }): string | null {
-  const brut = Number.parseInt(process.env.TRUSTED_PROXY_HOPS ?? "1", 10);
+  const brut = Number.parseInt(envOuDefaut("TRUSTED_PROXY_HOPS", "1"), 10);
   const sauts = Number.isInteger(brut) && brut >= 1 ? brut : 1;
   const entrees = (req.headers.get("x-forwarded-for") ?? "").split(",").map((e) => e.trim()).filter(Boolean);
   const ip = entrees[entrees.length - sauts] ?? req.headers.get("x-real-ip")?.trim();

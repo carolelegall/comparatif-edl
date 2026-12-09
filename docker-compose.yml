@@ -5,6 +5,8 @@ x-application: &application
   build: .
   image: comparatif-edl:latest
   restart: unless-stopped
+  # Processus d'init en PID 1 : récupère les processus orphelins de Chromium (sinon zombies).
+  init: true
   env_file: .env
   environment:
     # Surcharge DATABASE_URL du .env (qui vise localhost en développement) : dans Docker, la base s'appelle « db ».
@@ -35,11 +37,13 @@ services:
     depends_on:
       db:
         condition: service_healthy
+    # Publié sur la machine hôte uniquement : le reverse proxy HTTPS (sur l'hôte) est la seule entrée.
+    # Ne remplacez pas par "3000:3000" : Docker contourne le pare-feu (ufw) et l'application serait joignable en clair.
     ports:
-      - "3000:3000"
-    # Commande de l'image : « prisma migrate deploy » puis « next start -p 3000 ».
+      - "127.0.0.1:${PORT:-3000}:${PORT:-3000}"
+    # Commande de l'image : « prisma migrate deploy » puis « next start -p $PORT ».
     healthcheck:
-      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/connexion').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:'+(process.env.PORT||3000)+'/connexion').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
       interval: 10s
       timeout: 5s
       retries: 12
@@ -47,7 +51,7 @@ services:
 
   worker:
     <<: *application
-    command: ["npm", "run", "worker"]
+    command: ["node_modules/.bin/tsx", "src/worker.ts"]
     # Attend l'application : c'est elle qui applique les migrations au démarrage.
     depends_on:
       app:
@@ -56,6 +60,7 @@ services:
   # Sauvegarde quotidienne (base + fichiers déposés) dans ./sauvegardes, 14 jours conservés. Restauration : README.
   sauvegarde:
     image: postgres:16
+    init: true
     restart: unless-stopped
     depends_on:
       db:
@@ -74,9 +79,11 @@ services:
       - |
         while true; do
           d=$$(date +%Y-%m-%d_%H%M)
-          pg_dump --format=custom --file=/sauvegardes/base_$$d.dump && tar -czf /sauvegardes/fichiers_$$d.tar.gz -C /donnees . \
+          # Écriture sous un nom provisoire puis renommage : jamais de sauvegarde tronquée qui ressemble à une bonne.
+          pg_dump --format=custom --file=/sauvegardes/base_$$d.dump.tmp && tar -czf /sauvegardes/fichiers_$$d.tar.gz.tmp -C /donnees . \
+            && mv /sauvegardes/base_$$d.dump.tmp /sauvegardes/base_$$d.dump && mv /sauvegardes/fichiers_$$d.tar.gz.tmp /sauvegardes/fichiers_$$d.tar.gz \
             && echo "Sauvegarde $$d terminée" || echo "ÉCHEC de la sauvegarde $$d"
-          find /sauvegardes -type f \( -name 'base_*.dump' -o -name 'fichiers_*.tar.gz' \) -mtime +14 -delete
+          find /sauvegardes -type f \( -name 'base_*' -o -name 'fichiers_*' \) -mtime +14 -delete
           sleep 86400
         done
 

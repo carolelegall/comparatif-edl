@@ -1,3 +1,4 @@
+import { CSP_IMAGE } from "@/src/config/entetes-fichiers";
 import { ErreurRequete, repondre } from "@/src/dossiers/api";
 import { ErreurIdentite, lireCorpsIdentite, lireIdentite, modifierIdentite } from "./identite";
 import { enregistrerLogo, lireLogo, retirerLogo } from "./logo";
@@ -39,6 +40,6 @@ export async function lireLogoApi(agenceId: string): Promise<Response> {
   const logo = await lireLogo(agenceId);
   if (!logo) return new Response(null, { status: 404 });
   return new Response(new Uint8Array(logo.data), {
-    headers: { "Content-Type": logo.mime, "Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff" },
+    headers: { "Content-Type": logo.mime, "Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff", "Content-Security-Policy": CSP_IMAGE },
   });
 }

@@ -1,3 +1,4 @@
+import { env, envOuDefaut } from "@/src/config/env";
 import { createWriteStream } from "node:fs";
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import type { Readable } from "node:stream";
@@ -114,7 +115,7 @@ export class StockageS3 implements Stockage {
 }
 
 function exiger(nom: string): string {
-  const v = process.env[nom];
+  const v = env(nom);
   if (!v) throw new Error(`Variable d'environnement manquante : ${nom}`);
   return v;
 }
@@ -123,15 +124,15 @@ function exiger(nom: string): string {
 let instanceS3: StockageS3 | undefined;
 
 export function stockage(): Stockage {
-  if ((process.env.STOCKAGE ?? "local") === "s3") {
+  if (envOuDefaut("STOCKAGE", "local") === "s3") {
     return (instanceS3 ??= new StockageS3(exiger("S3_BUCKET"), {
-      endpoint: process.env.S3_ENDPOINT,
+      endpoint: env("S3_ENDPOINT"),
       region: exiger("S3_REGION"),
       accessKeyId: exiger("S3_ACCESS_KEY_ID"),
       secretAccessKey: exiger("S3_SECRET_ACCESS_KEY"),
     }));
   }
-  return new StockageLocal(process.env.STOCKAGE_DIR ?? "./.donnees");
+  return new StockageLocal(envOuDefaut("STOCKAGE_DIR", "./.donnees"));
 }
 
 export function cleFichier(agenceId: string, dossierId: string, uuid: string, ext: string): string {

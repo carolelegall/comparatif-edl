@@ -1,3 +1,4 @@
+import { env, portApplication } from "@/src/config/env";
 import { existsSync } from "node:fs";
 import { chromium, type Browser, type Page } from "playwright-core";
 import { prisma } from "@/src/db";
@@ -11,10 +12,11 @@ const CHROMIUM_PAR_DEFAUT = "/opt/pw-browsers/chromium";
 const DELAI_MS = 30_000;
 
 /** Adresse interne de l'application, telle que le navigateur sans tête la joint (jamais l'adresse publique). */
-const urlInterne = () => process.env.APP_URL_INTERNE || `http://127.0.0.1:${process.env.PORT ?? 3000}`;
+const urlInterne = () => env("APP_URL_INTERNE") ?? `http://127.0.0.1:${portApplication()}`;
 
 function cheminChromium(): string | undefined {
-  if (process.env.CHROMIUM_PATH) return process.env.CHROMIUM_PATH;
+  const chemin = env("CHROMIUM_PATH");
+  if (chemin) return chemin;
   return existsSync(CHROMIUM_PAR_DEFAUT) ? CHROMIUM_PAR_DEFAUT : undefined; // sinon : navigateur installé par Playwright
 }
 

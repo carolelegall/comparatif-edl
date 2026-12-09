@@ -1,4 +1,5 @@
 import { cleMiniature, fabriquerMiniature } from "./miniature";
+import { CSP_DOCUMENT, CSP_IMAGE } from "@/src/config/entetes-fichiers";
 import { prisma } from "@/src/db";
 import { FichierIntrouvable, stockage } from "@/src/stockage/stockage";
 
@@ -13,6 +14,7 @@ export async function servirFichier(agenceId: string, id: string, options: { min
   const entetes: Record<string, string> = {
     "Cache-Control": "private, max-age=3600",
     "X-Content-Type-Options": "nosniff",
+    "Content-Security-Policy": CSP_IMAGE,
   };
   const doc = await prisma.document.findFirst({ where: { id, dossier: { agenceId } } });
   let cle: string;
@@ -20,6 +22,7 @@ export async function servirFichier(agenceId: string, id: string, options: { min
   if (doc) {
     cle = doc.cle;
     entetes["Content-Type"] = doc.mime;
+    entetes["Content-Security-Policy"] = CSP_DOCUMENT;
     entetes["Content-Disposition"] = `inline; filename*=UTF-8''${encodeURIComponent(doc.nomFichier)}`;
   } else {
     const photo = await prisma.photo.findFirst({ where: { id, dossier: { agenceId } } });

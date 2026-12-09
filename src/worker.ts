@@ -1,8 +1,10 @@
 import "dotenv/config";
+import { verifierConfiguration } from "@/src/config/env";
 import { clientIA } from "@/src/ia/client";
 import { demarrerTravailleur } from "@/src/taches/file";
 
 async function main() {
+  verifierConfiguration(); // production : arrêt immédiat avec un message clair si le .env est incomplet
   const arreter = await demarrerTravailleur(clientIA());
   console.log("Travailleur d'analyse démarré.");
 

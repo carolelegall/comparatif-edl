@@ -1,3 +1,4 @@
+import { CSP_IMAGE } from "@/src/config/entetes-fichiers";
 import type { NextRequest } from "next/server";
 import { lirePhotoImpression, signaturePhotoValide } from "@/src/export/photo-impression";
 
@@ -13,6 +14,6 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ id: string;
   const jpeg = await lirePhotoImpression(id, photoId);
   if (!jpeg) return introuvable();
   return new Response(new Uint8Array(jpeg), {
-    headers: { "Content-Type": "image/jpeg", "Cache-Control": "private, max-age=1800", "X-Content-Type-Options": "nosniff" },
+    headers: { "Content-Type": "image/jpeg", "Cache-Control": "private, max-age=1800", "X-Content-Type-Options": "nosniff", "Content-Security-Policy": CSP_IMAGE },
   });
 }
