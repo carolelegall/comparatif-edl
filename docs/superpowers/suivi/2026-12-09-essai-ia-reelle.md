@@ -106,5 +106,5 @@ Coût : 24 169 jetons en entrée et 15 614 en sortie, soit 0,41 $ (≈ 0,36 €)
 - **Clé de la porte d'entrée non restituée** : cas à part. Changement complet de la serrure, sur devis (nouveau poste, serrurerie). Les autres clés gardent leur prix (libellés précisés : « hors porte d'entrée »).
 - **Joints silicone** et **flexible de douche qui fuit** : toujours imputables, sans vétusté (postes passés en catégorie SANS ; la catégorie L5 ne concerne plus que l'abattant WC).
 - **Trous dans la faïence** : rebouchage avec façonnage des joints, 10 € par trou, sans vétusté (nouveau poste).
-- **Ménage** : l'administratrice compte 1,25 h (5 éléments × 0,25 h) là où l'IA a compté 6,25 h ; la règle de comptage est à préciser avec elle (question posée).
+- **Ménage** : l'administratrice compte 1,25 h (5 éléments × 0,25 h) là où l'IA a compté 6,25 h. Règle précisée : des traces ou taches « un peu » ne se comptent pas (usage normal). On compte seulement (1) un élément en mauvais état à la sortie (« beaucoup », « important ») ; (2) un élément en état d'usage à la sortie avec des traces d'importance « moyen », seulement s'il était en bon état à l'entrée sans traces notées. Adhésifs, autocollants, graisse et saleté se comptent toujours. 0,25 h par élément retenu, 0,5 h si l'élément est en mauvais état.
 - Bibliothèque : 149 postes. Pas de nouvel appel à l'IA.
