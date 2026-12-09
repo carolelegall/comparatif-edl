@@ -530,11 +530,21 @@
     "aValider": false
   },
   {
-    "code": "JOINT_SANITAIRE_SILICONE_TOUT_APPAREIL",
-    "libelle": "Joint sanitaire silicone (tout appareil)",
+    "code": "REFECTION_DE_JOINT_SILICONE_0_5_H_PAR_JO",
+    "libelle": "Réfection de joint silicone (0,5 h par joint, à l'heure)",
+    "domaine": "Plomberie",
+    "unite": "h",
+    "prixCentimes": 5500,
+    "surDevisParDefaut": false,
+    "categorie": "SANS",
+    "aValider": false
+  },
+  {
+    "code": "REMPLACEMENT_DU_JOINT_DE_FLEXIBLE_DE_DOU",
+    "libelle": "Remplacement du joint de flexible de douche",
     "domaine": "Plomberie",
     "unite": "u",
-    "prixCentimes": 3286,
+    "prixCentimes": 400,
     "surDevisParDefaut": false,
     "categorie": "SANS",
     "aValider": false

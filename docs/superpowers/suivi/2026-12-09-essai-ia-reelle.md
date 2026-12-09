@@ -118,3 +118,10 @@ Coût : 24 937 jetons en entrée et 12 060 en sortie, soit 0,34 $ (≈ 0,30 €)
 - Autres clés : clé de garage 15 €, clés des chambres 2 × 15 €.
 - Total net : 848,56 € avec 5 lignes de prise en charge et déplacement ; 628,56 € avec la seule ligne commune ; plus 5 lignes sur devis.
 - À voir : les carreaux de faïence décollés ou cassés sont estimés par l'IA (270 € et 80 €) au lieu d'être sur devis ; les ampoules déclenchent un forfait électricité.
+
+## Joints et flexible (9 décembre, fin de journée)
+
+- **Flexible qui fuit** : on remplace seulement le joint du flexible, 4 € (nouveau poste, sans vétusté). Le flexible n'est changé que s'il est percé ou étiré à la sortie et noté en bon état à l'entrée.
+- **Joint silicone** : 0,5 h par joint à 55 €/h, en plomberie, sans vétusté (le poste « Joint sanitaire » de la grille, à 32,86 €, est remplacé).
+- Faïence (carreaux décollés ou cassés estimés par l'IA) et forfait électricité déclenché par les ampoules : laissés tels quels (« pour le reste c'est parfait »).
+- Bibliothèque : 150 postes.
