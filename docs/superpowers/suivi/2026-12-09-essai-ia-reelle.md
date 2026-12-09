@@ -219,3 +219,8 @@ Règles du jour vérifiées : crochets collés (8 €) ou fixés (12 €) préci
 Points soumis à l'administratrice :
 - **Ménage 13 h (715 €)** : le nettoyage complet ne s'est pas appliqué, car le garage et l'entrée n'ont pas plusieurs éléments « non nettoyé » (règle « toutes les pièces » appliquée à la lettre).
 - **Joints silicone déjà moisis ou en mauvais état à l'entrée** (baignoire, douche) : imputés, car « toujours imputables », alors que « déjà noté à l'entrée = pas imputé ». Quelle règle l'emporte ?
+
+## État d'entrée et nettoyage complet (9 décembre, nuit)
+
+- **Règle générale** : un élément en bon état à l'entrée et en mauvais état à la sortie est imputable. Un élément déjà en mauvais état à l'entrée et en mauvais état à la sortie ne l'est pas, joints silicone compris.
+- **Nettoyage complet** : il ne concerne que les pièces habitables ; le garage, la cave et les extérieurs sont toujours comptés à part, en ménage à l'heure. Il se déclenche quand au moins **40 %** des éléments des pièces habitables de la sortie sont notés en défaut de nettoyage (« non nettoyé », « sale », « encrassé »…). C'est l'**application** qui compte (`src/ia/nettoyage.ts`), pas l'IA : elle donne à l'IA le résultat et la décision. Taux mesurés sur les essais : 1er dossier 0,5 % ; 2e 0 % ; villa 14 % (28 éléments sur 202), donc ménage à l'heure pour la villa.

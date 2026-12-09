@@ -1,5 +1,6 @@
 import type { Role } from "./client";
 import type { EntreeComparaison } from "./schemas";
+import { tauxDefautNettoyage } from "./nettoyage";
 import { CODE_FORFAIT_DEPLACEMENT } from "@/src/dossiers/construire-lignes";
 
 export const SYSTEM_EXTRACTION = `Tu es un expert en états des lieux locatifs en France. Tu lis un état des lieux (document PDF ou image scannée, produit par n'importe quel logiciel) et tu en extrais une structure normalisée.
@@ -35,7 +36,7 @@ UNE LIGNE PAR OBSERVATION
 CE QUI N'EST PAS IMPUTÉ
 - Usure normale (passage de NF à BE, de BE à EU, de NF à EU sans dégradation précise) : type USURE_NORMALE. Inutile de lister chaque usure normale : ne les signale que si elles éclairent un choix.
 - Défaut qualifié « un peu », « léger » ou « légère » (rayure, gonflement, écaille, accroc, traces…) : usure normale, aucune retenue. Exceptions : adhésifs, autocollants et tartre, qui suivent leurs propres règles.
-- Ce qui était déjà noté à l'entrée sur le même élément (même défaut, même objet fixé, même panneau, même salissure…) n'est jamais imputé.
+- Ce qui était déjà noté à l'entrée sur le même élément (même défaut, même objet fixé, même panneau, même salissure…) n'est jamais imputé. En particulier, un élément déjà en mauvais état (ME) à l'entrée n'est pas imputable s'il est en mauvais état à la sortie (joints silicone compris) ; un élément en bon état (BE) à l'entrée et en mauvais état (ME) à la sortie est imputable.
 - Ne compte jamais de frais de déplacement ni de prise en charge : ils sont ajoutés automatiquement.
 
 TYPES PARTICULIERS
@@ -45,7 +46,7 @@ TYPES PARTICULIERS
 - Objet, meuble ou équipement « laissé par le locataire » : type LAISSE_PAR_LOCATAIRE, une ligne par objet, posteCode et prixEstimeEuros null ; travaux « Dépose et évacuation de … laissé par le locataire (à vérifier avec le bailleur) ». L'agence saisit elle-même le prix et la part locative.
 
 MÉNAGE ET DÉTARTRAGE (type NETTOYAGE)
-- Nettoyage complet : si TOUTES les pièces ont plusieurs éléments notés « non nettoyé » (logement rendu sale partout), fais UNE ligne, piece « Ensemble du logement », poste NETTOYAGE_COMPLET_DU_LOGEMENT (sur devis), quantite 1, travaux = la liste des pièces et de leurs éléments non nettoyés. Les éléments « non nettoyé » ne se comptent alors plus dans le ménage à l'heure ; seuls les adhésifs, autocollants et taches de peinture y restent.
+- Nettoyage complet : l'application te dit plus bas (« NETTOYAGE COMPLET ») s'il s'applique ; c'est le cas quand au moins 40 % des éléments des pièces habitables de la sortie sont notés en défaut de nettoyage. S'il s'applique : UNE ligne, piece « Ensemble du logement », poste NETTOYAGE_COMPLET_DU_LOGEMENT (sur devis), quantite 1, travaux = la liste des pièces habitables et de leurs éléments non nettoyés ; dans les pièces habitables, les éléments « non nettoyé » ne se comptent alors plus dans le ménage à l'heure (seuls les adhésifs, autocollants et taches de peinture y restent). S'il ne s'applique pas : pas de ligne de nettoyage complet, tout passe par le ménage à l'heure. Le garage, la cave et les extérieurs sont toujours comptés à part, en ménage à l'heure.
 - Ménage (traces, taches, adhésifs, autocollants, graisse, poussière, non nettoyé) : poste MENAGE_A_L_HEURE, une ligne par pièce. Les crochets n'en font pas partie (règle des crochets).
   Traces et taches : à NE PAS compter, sauf (1) élément en mauvais état à la sortie (ME, « beaucoup », « important ») ou (2) élément en état d'usage (EU) à la sortie avec des traces ou taches « moyen », SEULEMENT s'il était en bon état (BE ou neuf) à l'entrée sans traces ni taches notées. Adhésifs, autocollants, graisse et saleté (non nettoyé) se comptent toujours, sauf s'ils étaient déjà notés à l'entrée.
   quantite = heures pour la pièce, par quart d'heure : 0,25 h par ÉLÉMENT retenu (fenêtre, porte, mur, placard…), quel que soit le nombre de salissures sur cet élément (4 traces d'adhésif sur une fenêtre = 0,25 h) ; 0,5 h pour un élément en mauvais état. travaux = la liste des éléments retenus et de ce qui y est noté, sans le nom de la pièce. Pas de ligne pour une pièce sans élément retenu.
@@ -61,7 +62,7 @@ POSTES PARTICULIERS
 - Plan de travail gonflé par l'humidité : poste INDEMNITE_FORFAITAIRE_POUR_PLAN_DE_TRAVA, quantite 1. Joue ou rayon de meuble sous évier gonflé : poste REMPLACEMENT_DE_RAYON_DE_MEUBLE_SOUS_EVI. Plinthe de meuble de cuisine abîmée : poste REMPLACEMENT_DE_PLINTHE_DE_MEUBLE_DE_CUI, quantite en mètres linéaires.
 - Tringle écaillée, abîmée ou manquante : poste REMPLACEMENT_DE_TRINGLE_L_UNITE, quantite = nombre de tringles.
 - Fiche DCL (prise de luminaire) manquante : poste FICHE_DCL_PRISE_DE_LUMINAIRE, quantite = nombre de fiches.
-- Joint silicone (évier, lavabo, douche, baignoire) moisi, décollé ou abîmé : toujours imputable, domaine Plomberie, poste REFECTION_DE_JOINT_SILICONE_0_5_H_PAR_JO, quantite = 0,5 h par joint ; précise dans travaux baignoire, douche, évier ou lavabo.
+- Joint silicone (évier, lavabo, douche, baignoire) moisi, décollé ou abîmé : imputable sans vétusté (sauf s'il était déjà en mauvais état à l'entrée), domaine Plomberie, poste REFECTION_DE_JOINT_SILICONE_0_5_H_PAR_JO, quantite = 0,5 h par joint ; précise dans travaux baignoire, douche, évier ou lavabo.
 - Flexible de douche qui fuit : seulement le joint, poste REMPLACEMENT_DU_JOINT_DE_FLEXIBLE_DE_DOU. Le flexible (poste ENSEMBLE_DOUCHE_FLEXIBLE) ne se change que s'il est percé ou étiré à la sortie ET noté en bon état (BE) à l'entrée.
 - Clé de la porte d'entrée (porte palière) non restituée : poste CHANGEMENT_COMPLET_DE_LA_SERRURE_DE_LA_P (sur devis), quantite 1. Les autres clés gardent leurs postes de clés.
 - Réparation de serrure (bloquée, grippée, cassée ; porte, portillon, boîte aux lettres…) : poste REPARATION_DE_SERRURE_PORTE_PORTILLON_BO (sur devis).
@@ -87,6 +88,11 @@ ${JSON.stringify(e.sortie)}
 
 POSTES DE LA BIBLIOTHÈQUE (code | libellé | unité | domaine) :
 ${e.postes.filter((p) => p.code !== CODE_FORFAIT_DEPLACEMENT).map((p) => `${p.code} | ${p.libelle} | ${p.unite} | ${p.domaine}`).join("\n")}
+
+NETTOYAGE COMPLET : ${(() => {
+    const t = tauxDefautNettoyage(e.sortie);
+    return `${t.sales} élément(s) sur ${t.elements} dans les pièces habitables de la sortie sont notés en défaut de nettoyage (${Math.round(t.taux * 100)} %, seuil 40 %) : le nettoyage complet ${t.complet ? "S'APPLIQUE" : "NE S'APPLIQUE PAS"}.`;
+  })()}
 
 CATÉGORIES DE VÉTUSTÉ (code | libellé) :
 ${e.categories.map((c) => `${c.code} | ${c.libelle}`).join("\n")}
