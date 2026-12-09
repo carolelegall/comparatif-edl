@@ -240,3 +240,12 @@ Règles de l'administratrice, toutes intégrées :
 - Durées affichées en heures et minutes (« 1 h 05 ») ; montants au centime (minutes exactes × 55 €/h).
 - Essais passés : les trois dossiers relèvent du nettoyage ciblé (villa : 14 % des éléments, 90 % des pièces touchées).
 - Bibliothèque : 158 postes.
+
+## Relance de la villa avec le tableau des temps
+
+Coût : 37 573 jetons en entrée et 29 626 en sortie, soit 0,74 $ (≈ 0,65 €) ; 3 min 37 ; fin normale.
+
+- **Ménage : 6 h (329,82 €)** au lieu de 13 h (715 €). Cinq pièces sont ramenées à leur temps maximum : cuisine + séjour 2 h 05, salle de bains 55 min, WC 25 min, chambres 25 min. Détail par élément avec ses minutes (exemple : 13 prises non nettoyées, 65 min).
+- Détartrage : 12 éléments, 60 €. 75 lignes, dont 27 sur devis et 4 à compléter. Total net : 1 151,18 € avec 5 lignes de prise en charge et déplacement ; 931,18 € avec la seule ligne commune.
+- Les joints silicone de la baignoire et de la douche, déjà en mauvais état à l'entrée, ne sont plus imputés. Les joints de l'évier (« usé » à la sortie) et du lavabo (non décrit à l'entrée, « décollé » à la sortie) ne le sont pas non plus : question posée à l'administratrice.
+- Affichage corrigé : la durée de la pièce apparaît une seule fois, juste après son nom (« Garage (15 min) : … »).

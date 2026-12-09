@@ -253,10 +253,10 @@ function regrouperMenage(lignes: LigneConstruite[], poste: Poste | undefined): v
     const plafond = plafondPiece(piece);
     if (plafond !== null && p.heures > plafond) {
       total += plafond;
-      return `${piece} : nettoyage de la pièce (${duree(plafond)}, temps maximum de la pièce) — ${p.travaux.join(" ; ")}`;
+      return `${piece} (${duree(plafond)}) : nettoyage de la pièce, temps maximum de la pièce — ${p.travaux.join(" ; ")}`;
     }
     total += p.heures;
-    return `${piece} : ${p.travaux.join(" ; ")} (${duree(p.heures)})`;
+    return `${piece} (${duree(p.heures)}) : ${p.travaux.join(" ; ")}`;
   });
   total = Math.round(total * 10000) / 10000;
   lignes.push(synthese(retirees, {
