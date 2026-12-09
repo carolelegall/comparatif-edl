@@ -146,7 +146,8 @@ export class ClientClaude implements ClientIA {
       const flux = this.sdk.beta.messages.stream(
         {
         model: envOuDefaut("IA_MODELE", "claude-opus-5-5"),
-        max_tokens: 32000,
+        // La réflexion de l'IA compte dans cette limite : un gros dossier (comparaison de 60 lignes et plus) dépasse 32 000 jetons.
+        max_tokens: 64000,
         system,
         betas: ["server-side-fallback-2026-07-01"],
         fallbacks: "default",

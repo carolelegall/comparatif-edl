@@ -47,7 +47,7 @@ describe("ClientClaude", () => {
     expect(r.nouvelleAdresseLocataire).toBe("8 rue des Mimosas, 44000 Nantes");
     const { body, headers } = corps[0];
     expect(body.model).toBe("claude-opus-5-5");
-    expect(body.max_tokens).toBe(32000);
+    expect(body.max_tokens).toBe(64000);
     expect(body.stream).toBe(true);
     expect(body.output_config.effort).toBe("medium");
     expect(body.output_config.format.type).toBe("json_schema");
