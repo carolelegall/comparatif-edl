@@ -100,3 +100,11 @@ Coût : 24 169 jetons en entrée et 15 614 en sortie, soit 0,41 $ (≈ 0,36 €)
 - **Porte de garage** : indemnité de 50 €. **Débarras du garage** : sur devis. **Clé sécurisée** : 60 €.
 - 33 lignes, dont 8 sur devis. Total net : 863,88 € avec 4 forfaits de déplacement ; 698,88 € si l'agence ne garde que la ligne commune.
 - Points soumis à l'administratrice : les refixations sont chiffrées en main-d'œuvre (0,25 à 0,5 h à 55 €/h) sans vétusté ; 24 € d'ampoules déclenchent un forfait électricité de 55 € ; la clé de garage et les clés des chambres, relevées au 1er passage, n'apparaissent plus (lecture incertaine du nombre de clés sur l'entrée manuscrite).
+
+## Retour sur la vérification (9 décembre, soir)
+
+- **Clé de la porte d'entrée non restituée** : cas à part. Changement complet de la serrure, sur devis (nouveau poste, serrurerie). Les autres clés gardent leur prix (libellés précisés : « hors porte d'entrée »).
+- **Joints silicone** et **flexible de douche qui fuit** : toujours imputables, sans vétusté (postes passés en catégorie SANS ; la catégorie L5 ne concerne plus que l'abattant WC).
+- **Trous dans la faïence** : rebouchage avec façonnage des joints, 10 € par trou, sans vétusté (nouveau poste).
+- **Ménage** : l'administratrice compte 1,25 h (5 éléments × 0,25 h) là où l'IA a compté 6,25 h ; la règle de comptage est à préciser avec elle (question posée).
+- Bibliothèque : 149 postes. Pas de nouvel appel à l'IA.

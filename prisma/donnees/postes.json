@@ -516,7 +516,7 @@
     "unite": "u",
     "prixCentimes": 2921,
     "surDevisParDefaut": false,
-    "categorie": "L5",
+    "categorie": "SANS",
     "aValider": false
   },
   {
@@ -530,13 +530,13 @@
     "aValider": false
   },
   {
-    "code": "JOINT_SANITAIRE_TOUT_APPAREIL",
-    "libelle": "Joint sanitaire (tout appareil)",
+    "code": "JOINT_SANITAIRE_SILICONE_TOUT_APPAREIL",
+    "libelle": "Joint sanitaire silicone (tout appareil)",
     "domaine": "Plomberie",
     "unite": "u",
     "prixCentimes": 3286,
     "surDevisParDefaut": false,
-    "categorie": "L5",
+    "categorie": "SANS",
     "aValider": false
   },
   {
@@ -750,6 +750,16 @@
     "aValider": false
   },
   {
+    "code": "REBOUCHAGE_DE_TROU_DANS_LA_FAIENCE_AVEC_",
+    "libelle": "Rebouchage de trou dans la faïence avec façonnage des joints (par trou)",
+    "domaine": "Divers",
+    "unite": "u",
+    "prixCentimes": 1000,
+    "surDevisParDefaut": false,
+    "categorie": "SANS",
+    "aValider": false
+  },
+  {
     "code": "REMPLACEMENT_DE_JOINT_D_HUISSERIE",
     "libelle": "Remplacement de joint d'huisserie",
     "domaine": "Divers",
@@ -803,6 +813,16 @@
     "code": "DEBARRAS_DU_GARAGE",
     "libelle": "Débarras du garage",
     "domaine": "Divers",
+    "unite": "u",
+    "prixCentimes": 0,
+    "surDevisParDefaut": true,
+    "categorie": "SANS",
+    "aValider": false
+  },
+  {
+    "code": "CHANGEMENT_COMPLET_DE_LA_SERRURE_DE_LA_P",
+    "libelle": "Changement complet de la serrure de la porte d'entrée (clé non restituée)",
+    "domaine": "Serrurerie",
     "unite": "u",
     "prixCentimes": 0,
     "surDevisParDefaut": true,
@@ -1291,7 +1311,7 @@
   },
   {
     "code": "CLE_PORTE",
-    "libelle": "Clé non restituée : reproduction ou remplacement",
+    "libelle": "Clé non restituée, hors porte d'entrée (chambre, placard, garage, cave…) : reproduction",
     "domaine": "Clés et accès",
     "unite": "u",
     "prixCentimes": 1500,
@@ -1301,7 +1321,7 @@
   },
   {
     "code": "CLE_SECURISEE",
-    "libelle": "Clé sécurisée non restituée (reproduction)",
+    "libelle": "Clé sécurisée non restituée, hors porte d'entrée (reproduction)",
     "domaine": "Clés et accès",
     "unite": "u",
     "prixCentimes": 6000,
