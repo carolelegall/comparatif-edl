@@ -62,7 +62,7 @@ Choix de l'administratrice : **A**. Construction par étapes (voir §11).
 
 ## 5. Rôles et comptes
 
-**Administrateurs** : la propriétaire du produit est **administratrice principale** ; elle peut ajouter et supprimer d'autres administrateurs (chacun avec son propre identifiant et la double authentification). Elle ne peut pas être supprimée. Les autres administrateurs ont les mêmes droits qu'elle, sauf la gestion des administrateurs. *[Répartition des droits : choix du concepteur.]* Chaque action d'un administrateur est tracée à son nom.
+**Administrateurs** : la propriétaire du produit est **administratrice principale** ; elle peut ajouter et supprimer d'autres administrateurs (chacun avec son propre identifiant et la double authentification). Elle ne peut pas être supprimée. Les autres administrateurs ont les mêmes droits qu'elle, sauf la gestion des administrateurs. *[Répartition des droits : choix du concepteur.]* Les modifications de la bibliothèque de prix et des grilles ne sont pas tracées au nom de l'administrateur qui les fait *(demandé le 9 décembre 2026)*.
 
 Droits des administrateurs :
 - Gère la bibliothèque de prix de base et les grilles de vétusté.

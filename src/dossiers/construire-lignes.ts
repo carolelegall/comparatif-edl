@@ -125,8 +125,8 @@ export function construireLignes(
 
 /**
  * Rubrique « Prise en charge et déplacement » : un forfait par corps de métier concerné (électricité, plomberie, nettoyage,
- * serrurerie, menuiserie). S'il y a plusieurs corps de métier, une ligne « globale » s'y ajoute et toutes sont « à vérifier » :
- * l'agence garde soit la ligne globale, soit les forfaits par corps de métier, en supprimant les autres.
+ * serrurerie, menuiserie). S'il y a plusieurs corps de métier, une ligne commune « Prise en charge et déplacement » s'y ajoute et toutes sont « à vérifier » :
+ * l'agence garde soit la ligne commune, soit les forfaits par corps de métier, en supprimant les autres.
  */
 function ajouterForfaitsDeplacement(
   lignes: LigneConstruite[],
@@ -146,8 +146,8 @@ function ajouterForfaitsDeplacement(
   }));
   if (plusieurs) {
     forfaits.push({
-      element: "Prise en charge et déplacement — forfait global",
-      travaux: `Forfait global de prise en charge et déplacement (${[...corpsChiffres].map((c) => c.toLowerCase()).join(", ")}) : à garder à la place des forfaits par corps de métier, ou à supprimer`,
+      element: "Prise en charge et déplacement",
+      travaux: `Prise en charge et déplacement (${[...corpsChiffres].map((c) => c.toLowerCase()).join(", ")}) : à garder à la place des lignes par corps de métier, ou à supprimer`,
       domaine: "Divers",
     });
   }
