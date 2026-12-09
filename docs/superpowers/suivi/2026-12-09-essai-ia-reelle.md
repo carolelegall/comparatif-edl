@@ -125,3 +125,4 @@ Coût : 24 937 jetons en entrée et 12 060 en sortie, soit 0,34 $ (≈ 0,30 €)
 - **Joint silicone** : 0,5 h par joint à 55 €/h, en plomberie, sans vétusté (le poste « Joint sanitaire » de la grille, à 32,86 €, est remplacé).
 - Faïence (carreaux décollés ou cassés estimés par l'IA) et forfait électricité déclenché par les ampoules : laissés tels quels (« pour le reste c'est parfait »).
 - Bibliothèque : 150 postes.
+- **Prix arrondis à l'euro le plus proche** dans toute la bibliothèque (demande de l'administratrice) : 46,81 € → 47 € ; 27,67 € → 28 € ; 130,17 € → 130 €… Les prix déjà en base ont été mis à jour directement, car le seed n'écrase jamais un prix validé.
