@@ -8,13 +8,15 @@ export type LigneConstruite = NouvelleLigne & { photoRefs: string[] };
 
 /** Poste ajouté par le code (jamais proposé à l'IA) : un forfait par corps de métier qui intervient. */
 export const CODE_FORFAIT_DEPLACEMENT = "FORFAIT_PRISE_EN_CHARGE_ET_DEPLACEMENT";
-export const PIECE_FRAIS_INTERVENTION = "Frais d'intervention";
+export const PIECE_FRAIS_INTERVENTION = "Prise en charge et déplacement";
 
 /** Corps de métier qui donnent lieu à un forfait de prise en charge et déplacement. */
 const CORPS_AVEC_FORFAIT: { nom: string; motifs: RegExp }[] = [
   { nom: "Électricité", motifs: /electri/ },
   { nom: "Plomberie", motifs: /plomb/ },
   { nom: "Nettoyage", motifs: /nettoy|menage|hygien/ },
+  { nom: "Serrurerie", motifs: /serrur/ },
+  { nom: "Menuiserie", motifs: /menuis/ },
 ];
 
 function corpsDeMetier(domaine: string): string | null {
@@ -122,8 +124,9 @@ export function construireLignes(
 }
 
 /**
- * Un « forfait prise en charge et déplacement » par corps de métier concerné (électricité, plomberie, nettoyage), dans une
- * rubrique à part. S'il y en a plusieurs, ils sont « à vérifier » : l'agence peut n'en garder qu'un (bouton Supprimer).
+ * Rubrique « Prise en charge et déplacement » : un forfait par corps de métier concerné (électricité, plomberie, nettoyage,
+ * serrurerie, menuiserie). S'il y a plusieurs corps de métier, une ligne « globale » s'y ajoute et toutes sont « à vérifier » :
+ * l'agence garde soit la ligne globale, soit les forfaits par corps de métier, en supprimant les autres.
  */
 function ajouterForfaitsDeplacement(
   lignes: LigneConstruite[],
@@ -135,18 +138,31 @@ function ajouterForfaitsDeplacement(
   const cat = poste && categoriesParId.get(poste.categorieId);
   if (!poste || !cat || corpsChiffres.size === 0) return;
   const ordrePiece = lignes.reduce((m, l) => Math.max(m, l.ordrePiece + 1), 0);
-  [...corpsChiffres].forEach((corps, ordre) => {
+  const plusieurs = corpsChiffres.size > 1;
+  const forfaits: { element: string; travaux: string; domaine: string }[] = [...corpsChiffres].map((corps) => ({
+    element: `Prise en charge et déplacement — ${corps}`,
+    travaux: `Forfait prise en charge et déplacement (${corps.toLowerCase()})`,
+    domaine: corps,
+  }));
+  if (plusieurs) {
+    forfaits.push({
+      element: "Prise en charge et déplacement — forfait global",
+      travaux: `Forfait global de prise en charge et déplacement (${[...corpsChiffres].map((c) => c.toLowerCase()).join(", ")}) : à garder à la place des forfaits par corps de métier, ou à supprimer`,
+      domaine: "Divers",
+    });
+  }
+  forfaits.forEach((f, ordre) => {
     lignes.push({
       piece: PIECE_FRAIS_INTERVENTION,
       ordrePiece,
       ordre,
-      element: `Forfait prise en charge et déplacement — ${corps}`,
+      element: f.element,
       etatEntree: "NC",
       obsEntree: null,
       etatSortie: "NC",
       obsSortie: null,
-      travaux: `Forfait prise en charge et déplacement (${corps.toLowerCase()})`,
-      domaine: corps,
+      travaux: f.travaux,
+      domaine: f.domaine,
       categorieId: cat.id,
       pctLocataire: pctLocataire({ code: cat.code, libelle: cat.libelle, type: cat.type, dureeVieAns: cat.dureeVieAns }, "NC", null),
       quantite: 1,
@@ -155,7 +171,7 @@ function ajouterForfaitsDeplacement(
       surDevis: poste.surDevisParDefaut,
       origine: poste.surDevisParDefaut ? "SUR_DEVIS" : "BIBLIOTHEQUE",
       posteId: poste.id,
-      aVerifier: corpsChiffres.size > 1,
+      aVerifier: plusieurs,
       photoRefs: [],
     });
   });

@@ -57,3 +57,10 @@ Vérification : seule la comparaison a été relancée sur les deux lectures de 
 - **Forfait prise en charge et déplacement (55 €)** : ajouté automatiquement par le code, jamais par l'IA. Un forfait par corps de métier qui a au moins une ligne chiffrée hors devis (électricité, plomberie, nettoyage), dans une rubrique « Frais d'intervention ». S'il y en a plusieurs, ils sont « à vérifier » : l'agence n'en garde qu'un si elle le souhaite (Supprimer). Corps de métier concernés : la liste `CORPS_AVEC_FORFAIT` dans `construire-lignes.ts`.
 - **Seed** : le fichier `postes.json` fait foi ; un poste qui n'y figure plus est retiré de la base.
 - Toujours **aucun nouvel appel à l'IA** : la vérification réelle se fera en une seule fois, quand la bibliothèque sera définitive.
+
+## Précisions de l'administratrice (9 décembre, suite)
+
+- La rubrique des forfaits s'appelle **« Prise en charge et déplacement »**.
+- Corps de métier qui donnent lieu à un forfait : **nettoyage, électricité, plomberie, serrurerie, menuiserie**. Dans la bibliothèque, la grille « Menuiserie / serrurerie » est séparée en deux domaines : Serrurerie (8 postes : canons, gâche, judas, verrou, rive bloc, serrures de boîte aux lettres et de cave) et Menuiserie.
+- S'il y a plusieurs corps de métier, une **ligne globale** s'ajoute aux forfaits par corps de métier. Toutes ces lignes sont « à vérifier » : l'agence garde soit la ligne globale, soit les forfaits par corps de métier, et supprime les autres.
+- **Deux administrateurs** géreront la bibliothèque. C'est déjà prévu par la conception (§ Administrateurs : administratrice principale et administrateurs ajoutés, mêmes droits sauf la gestion des administrateurs, actions tracées au nom de chacun). L'écran de gestion de la bibliothèque n'existe pas encore ; en attendant, les modifications passent par le tableur.

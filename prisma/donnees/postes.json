@@ -150,29 +150,9 @@
     "aValider": false
   },
   {
-    "code": "ATTACHE_FLEAU_DE_VOLET_PLASTIQUE",
-    "libelle": "Attache (fléau) de volet plastique",
-    "domaine": "Menuiserie / serrurerie",
-    "unite": "u",
-    "prixCentimes": 2441,
-    "surDevisParDefaut": false,
-    "categorie": "L15",
-    "aValider": false
-  },
-  {
-    "code": "BALAI_DE_PORTE_JOINT_BAS_DE_PORTE_D_ENTR",
-    "libelle": "Balai de porte (joint bas de porte d'entrée)",
-    "domaine": "Menuiserie / serrurerie",
-    "unite": "u",
-    "prixCentimes": 2766,
-    "surDevisParDefaut": false,
-    "categorie": "L10",
-    "aValider": false
-  },
-  {
     "code": "CANON_DE_SERRURE_DE_SURETE_ORDINAIRE",
     "libelle": "Canon de serrure de sûreté ordinaire",
-    "domaine": "Menuiserie / serrurerie",
+    "domaine": "Serrurerie",
     "unite": "u",
     "prixCentimes": 2767,
     "surDevisParDefaut": false,
@@ -182,7 +162,7 @@
   {
     "code": "CANON_DE_SERRURE_DE_SURETE_PORTE_BLINDEE",
     "libelle": "Canon de serrure de sûreté porte blindée",
-    "domaine": "Menuiserie / serrurerie",
+    "domaine": "Serrurerie",
     "unite": "u",
     "prixCentimes": 12204,
     "surDevisParDefaut": false,
@@ -190,19 +170,9 @@
     "aValider": false
   },
   {
-    "code": "ETAGERE_DE_PLACARD_L_UNITE",
-    "libelle": "Étagère de placard (l'unité)",
-    "domaine": "Menuiserie / serrurerie",
-    "unite": "u",
-    "prixCentimes": 6509,
-    "surDevisParDefaut": false,
-    "categorie": "L15",
-    "aValider": false
-  },
-  {
     "code": "GACHE_DE_SERRURE_PORTE_BLINDEE",
     "libelle": "Gâche de serrure porte blindée",
-    "domaine": "Menuiserie / serrurerie",
+    "domaine": "Serrurerie",
     "unite": "u",
     "prixCentimes": 1465,
     "surDevisParDefaut": false,
@@ -210,19 +180,9 @@
     "aValider": false
   },
   {
-    "code": "GRILLE_DE_VENTILATION_AUTOREGLABLE",
-    "libelle": "Grille de ventilation autoréglable",
-    "domaine": "Menuiserie / serrurerie",
-    "unite": "u",
-    "prixCentimes": 2767,
-    "surDevisParDefaut": false,
-    "categorie": "L10",
-    "aValider": false
-  },
-  {
     "code": "JUDAS_OPTIQUE",
     "libelle": "Judas optique",
-    "domaine": "Menuiserie / serrurerie",
+    "domaine": "Serrurerie",
     "unite": "u",
     "prixCentimes": 2441,
     "surDevisParDefaut": false,
@@ -230,99 +190,9 @@
     "aValider": false
   },
   {
-    "code": "LAME_DE_JALOUSIE",
-    "libelle": "Lame de jalousie",
-    "domaine": "Menuiserie / serrurerie",
-    "unite": "u",
-    "prixCentimes": 3254,
-    "surDevisParDefaut": false,
-    "categorie": "L15",
-    "aValider": false
-  },
-  {
-    "code": "LOQUETEAU_MAGNETIQUE",
-    "libelle": "Loqueteau magnétique",
-    "domaine": "Menuiserie / serrurerie",
-    "unite": "u",
-    "prixCentimes": 651,
-    "surDevisParDefaut": false,
-    "categorie": "L10",
-    "aValider": false
-  },
-  {
-    "code": "POIGNEE_DE_PLACARD",
-    "libelle": "Poignée de placard",
-    "domaine": "Menuiserie / serrurerie",
-    "unite": "u",
-    "prixCentimes": 813,
-    "surDevisParDefaut": false,
-    "categorie": "L10",
-    "aValider": false
-  },
-  {
-    "code": "PORTE_DE_BOITE_AUX_LETTRES",
-    "libelle": "Porte de boîte aux lettres",
-    "domaine": "Menuiserie / serrurerie",
-    "unite": "u",
-    "prixCentimes": 5696,
-    "surDevisParDefaut": false,
-    "categorie": "L15",
-    "aValider": false
-  },
-  {
-    "code": "RACCORD_DE_CHAMBRANLE_OU_CHAMPLAT",
-    "libelle": "Raccord de chambranle ou champlat",
-    "domaine": "Menuiserie / serrurerie",
-    "unite": "u",
-    "prixCentimes": 4067,
-    "surDevisParDefaut": false,
-    "categorie": "L20",
-    "aValider": false
-  },
-  {
-    "code": "RACCORD_DE_PLINTHE",
-    "libelle": "Raccord de plinthe",
-    "domaine": "Menuiserie / serrurerie",
-    "unite": "ml",
-    "prixCentimes": 895,
-    "surDevisParDefaut": false,
-    "categorie": "L15",
-    "aValider": false
-  },
-  {
-    "code": "RAIL_DE_JALOUSIE",
-    "libelle": "Rail de jalousie",
-    "domaine": "Menuiserie / serrurerie",
-    "unite": "u",
-    "prixCentimes": 6509,
-    "surDevisParDefaut": false,
-    "categorie": "L15",
-    "aValider": false
-  },
-  {
-    "code": "RAIL_DE_PORTE_DE_PLACARD_COULISSANTE",
-    "libelle": "Rail de porte de placard coulissante",
-    "domaine": "Menuiserie / serrurerie",
-    "unite": "u",
-    "prixCentimes": 6509,
-    "surDevisParDefaut": false,
-    "categorie": "L15",
-    "aValider": false
-  },
-  {
-    "code": "REFIXATION_DE_PAUMELLE",
-    "libelle": "Refixation de paumelle",
-    "domaine": "Menuiserie / serrurerie",
-    "unite": "u",
-    "prixCentimes": 976,
-    "surDevisParDefaut": false,
-    "categorie": "L10",
-    "aValider": false
-  },
-  {
     "code": "REMPLACEMENT_DE_VERROU",
     "libelle": "Remplacement de verrou",
-    "domaine": "Menuiserie / serrurerie",
+    "domaine": "Serrurerie",
     "unite": "u",
     "prixCentimes": 4067,
     "surDevisParDefaut": false,
@@ -332,7 +202,7 @@
   {
     "code": "RIVE_BLOC_POIGNEE_DE_PORTE",
     "libelle": "Rive bloc (poignée de porte)",
-    "domaine": "Menuiserie / serrurerie",
+    "domaine": "Serrurerie",
     "unite": "u",
     "prixCentimes": 2139,
     "surDevisParDefaut": false,
@@ -342,7 +212,7 @@
   {
     "code": "SERRURE_DE_BOITE_AUX_LETTRES",
     "libelle": "Serrure de boîte aux lettres",
-    "domaine": "Menuiserie / serrurerie",
+    "domaine": "Serrurerie",
     "unite": "u",
     "prixCentimes": 1626,
     "surDevisParDefaut": false,
@@ -352,7 +222,7 @@
   {
     "code": "SERRURE_DE_CAVE",
     "libelle": "Serrure de cave",
-    "domaine": "Menuiserie / serrurerie",
+    "domaine": "Serrurerie",
     "unite": "u",
     "prixCentimes": 2928,
     "surDevisParDefaut": false,
@@ -360,9 +230,139 @@
     "aValider": false
   },
   {
+    "code": "ATTACHE_FLEAU_DE_VOLET_PLASTIQUE",
+    "libelle": "Attache (fléau) de volet plastique",
+    "domaine": "Menuiserie",
+    "unite": "u",
+    "prixCentimes": 2441,
+    "surDevisParDefaut": false,
+    "categorie": "L15",
+    "aValider": false
+  },
+  {
+    "code": "BALAI_DE_PORTE_JOINT_BAS_DE_PORTE_D_ENTR",
+    "libelle": "Balai de porte (joint bas de porte d'entrée)",
+    "domaine": "Menuiserie",
+    "unite": "u",
+    "prixCentimes": 2766,
+    "surDevisParDefaut": false,
+    "categorie": "L10",
+    "aValider": false
+  },
+  {
+    "code": "ETAGERE_DE_PLACARD_L_UNITE",
+    "libelle": "Étagère de placard (l'unité)",
+    "domaine": "Menuiserie",
+    "unite": "u",
+    "prixCentimes": 6509,
+    "surDevisParDefaut": false,
+    "categorie": "L15",
+    "aValider": false
+  },
+  {
+    "code": "GRILLE_DE_VENTILATION_AUTOREGLABLE",
+    "libelle": "Grille de ventilation autoréglable",
+    "domaine": "Menuiserie",
+    "unite": "u",
+    "prixCentimes": 2767,
+    "surDevisParDefaut": false,
+    "categorie": "L10",
+    "aValider": false
+  },
+  {
+    "code": "LAME_DE_JALOUSIE",
+    "libelle": "Lame de jalousie",
+    "domaine": "Menuiserie",
+    "unite": "u",
+    "prixCentimes": 3254,
+    "surDevisParDefaut": false,
+    "categorie": "L15",
+    "aValider": false
+  },
+  {
+    "code": "LOQUETEAU_MAGNETIQUE",
+    "libelle": "Loqueteau magnétique",
+    "domaine": "Menuiserie",
+    "unite": "u",
+    "prixCentimes": 651,
+    "surDevisParDefaut": false,
+    "categorie": "L10",
+    "aValider": false
+  },
+  {
+    "code": "POIGNEE_DE_PLACARD",
+    "libelle": "Poignée de placard",
+    "domaine": "Menuiserie",
+    "unite": "u",
+    "prixCentimes": 813,
+    "surDevisParDefaut": false,
+    "categorie": "L10",
+    "aValider": false
+  },
+  {
+    "code": "PORTE_DE_BOITE_AUX_LETTRES",
+    "libelle": "Porte de boîte aux lettres",
+    "domaine": "Menuiserie",
+    "unite": "u",
+    "prixCentimes": 5696,
+    "surDevisParDefaut": false,
+    "categorie": "L15",
+    "aValider": false
+  },
+  {
+    "code": "RACCORD_DE_CHAMBRANLE_OU_CHAMPLAT",
+    "libelle": "Raccord de chambranle ou champlat",
+    "domaine": "Menuiserie",
+    "unite": "u",
+    "prixCentimes": 4067,
+    "surDevisParDefaut": false,
+    "categorie": "L20",
+    "aValider": false
+  },
+  {
+    "code": "RACCORD_DE_PLINTHE",
+    "libelle": "Raccord de plinthe",
+    "domaine": "Menuiserie",
+    "unite": "ml",
+    "prixCentimes": 895,
+    "surDevisParDefaut": false,
+    "categorie": "L15",
+    "aValider": false
+  },
+  {
+    "code": "RAIL_DE_JALOUSIE",
+    "libelle": "Rail de jalousie",
+    "domaine": "Menuiserie",
+    "unite": "u",
+    "prixCentimes": 6509,
+    "surDevisParDefaut": false,
+    "categorie": "L15",
+    "aValider": false
+  },
+  {
+    "code": "RAIL_DE_PORTE_DE_PLACARD_COULISSANTE",
+    "libelle": "Rail de porte de placard coulissante",
+    "domaine": "Menuiserie",
+    "unite": "u",
+    "prixCentimes": 6509,
+    "surDevisParDefaut": false,
+    "categorie": "L15",
+    "aValider": false
+  },
+  {
+    "code": "REFIXATION_DE_PAUMELLE",
+    "libelle": "Refixation de paumelle",
+    "domaine": "Menuiserie",
+    "unite": "u",
+    "prixCentimes": 976,
+    "surDevisParDefaut": false,
+    "categorie": "L10",
+    "aValider": false
+  },
+  {
     "code": "SONNETTE_MECANIQUE",
     "libelle": "Sonnette mécanique",
-    "domaine": "Menuiserie / serrurerie",
+    "domaine": "Menuiserie",
     "unite": "u",
     "prixCentimes": 1626,
     "surDevisParDefaut": false,

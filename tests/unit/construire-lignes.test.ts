@@ -51,11 +51,13 @@ describe("construireLignes", () => {
       { domaine: "electricite", prixEstimeEuros: 5 },
       { domaine: "Nettoyage", type: "REPRIS_PROPRIETAIRE" },
       { domaine: "Peinture", prixEstimeEuros: 30 },
+      { domaine: "Menuiserie", posteCode: "PEINTURE_PIECE" },
     ]);
     const { lignes } = construireLignes(c, { postes: [...postes, forfait], categories, dureeAnnees: 3 });
     const forfaits = lignes.filter((l) => l.posteId === "pf");
-    expect(forfaits.map((l) => l.domaine)).toEqual(["Électricité", "Plomberie"]);
-    expect(forfaits[0]).toMatchObject({ piece: "Frais d'intervention", prixUnitaireCentimes: 5500, pctLocataire: 100, aVerifier: true, quantite: 1 });
+    expect(forfaits.map((l) => l.domaine)).toEqual(["Électricité", "Plomberie", "Divers"]);
+    expect(forfaits[2].element).toBe("Prise en charge et déplacement — forfait global");
+    expect(forfaits[0]).toMatchObject({ piece: "Prise en charge et déplacement", prixUnitaireCentimes: 5500, pctLocataire: 100, aVerifier: true, quantite: 1 });
     expect(lignes.at(-1)!.posteId).toBe("pf");
     const seul = construireLignes(comp([{ domaine: "Plomberie", prixEstimeEuros: 20 }]), { postes: [...postes, forfait], categories, dureeAnnees: 3 }).lignes;
     expect(seul.filter((l) => l.posteId === "pf")).toHaveLength(1);
