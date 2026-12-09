@@ -10,11 +10,10 @@ export type LigneConstruite = NouvelleLigne & { photoRefs: string[] };
 export const CODE_FORFAIT_DEPLACEMENT = "FORFAIT_PRISE_EN_CHARGE_ET_DEPLACEMENT";
 export const PIECE_FRAIS_INTERVENTION = "Prise en charge et déplacement";
 
-/** Postes à l'heure regroupés en une seule ligne pour tout le logement (ménage, détartrage), dans leur propre rubrique. */
-const REGROUPEMENTS_HEURES = [
-  { code: "MENAGE_A_L_HEURE", rubrique: "Ménage", element: "Ménage de l'ensemble du logement" },
-  { code: "DETARTRAGE_A_L_HEURE", rubrique: "Détartrage", element: "Détartrage de l'ensemble du logement" },
-] as const;
+/** Le ménage est regroupé en une seule ligne pour tout le logement, dans sa propre rubrique. */
+const MENAGE = { code: "MENAGE_A_L_HEURE", rubrique: "Ménage", element: "Ménage de l'ensemble du logement" };
+/** Détartrage : l'IA compte les éléments entartrés par pièce ; un forfait unique selon le total (1 à 2, ou 3 et plus). */
+const DETARTRAGE = { petit: "DETARTRAGE_FORFAIT_1_A_2_ELEMENTS", grand: "DETARTRAGE_FORFAIT_3_ELEMENTS_ET_PLUS", seuil: 3 };
 
 const heures = (h: number) => `${String(h).replace(".", ",")} h`;
 
@@ -126,7 +125,8 @@ export function construireLignes(
       photoRefs: k.photoRefs,
     });
   }
-  for (const r of REGROUPEMENTS_HEURES) regrouperHeures(lignes, r, postes.get(r.code));
+  regrouperMenage(lignes, postes.get(MENAGE.code));
+  regrouperDetartrage(lignes, postes.get(DETARTRAGE.petit), postes.get(DETARTRAGE.grand));
   // Un corps de métier ne donne lieu à un forfait que si le locataire lui doit réellement quelque chose (après vétusté).
   for (const l of lignes) {
     const corps = corpsDeMetier(l.posteId ? (postesParId.get(l.posteId)?.domaine ?? l.domaine) : l.domaine);
@@ -191,37 +191,66 @@ function ajouterForfaitsDeplacement(
   });
 }
 
-/**
- * Remplace toutes les lignes d'un poste à l'heure (ménage, détartrage) par UNE ligne pour tout le logement :
- * total des heures, et détail pièce par pièce dans l'intitulé (« Cuisine : tartre sur l'évier (0,5 h) ; … »).
- */
-function regrouperHeures(
-  lignes: LigneConstruite[],
-  r: (typeof REGROUPEMENTS_HEURES)[number],
-  poste: Poste | undefined,
-): void {
-  if (!poste) return;
-  const aRegrouper = lignes.filter((l) => l.posteId === poste.id);
-  if (aRegrouper.length === 0) return;
-  const total = Math.round(aRegrouper.reduce((t, l) => t + l.quantite, 0) * 100) / 100;
-  const detail = aRegrouper.map((l) => `${l.piece} : ${l.travaux} (${heures(l.quantite)})`).join(" ; ");
-  const constats = aRegrouper.map((l) => (l.obsSortie ? `${l.piece} : ${l.obsSortie}` : null)).filter(Boolean).join(" ; ");
-  const premiere = aRegrouper[0];
-  for (const l of aRegrouper) lignes.splice(lignes.indexOf(l), 1);
-  lignes.push({
-    ...premiere,
-    piece: r.rubrique,
-    ordrePiece: lignes.reduce((m, l) => Math.max(m, l.ordrePiece + 1), 0),
+/** Retire de `lignes` celles du poste donné (dans l'ordre) ; ordre de rubrique suivant pour la ligne de synthèse. */
+function extraire(lignes: LigneConstruite[], posteIds: string[]): { retirees: LigneConstruite[]; ordrePiece: number } {
+  const retirees = lignes.filter((l) => l.posteId !== null && l.posteId !== undefined && posteIds.includes(l.posteId));
+  for (const l of retirees) lignes.splice(lignes.indexOf(l), 1);
+  return { retirees, ordrePiece: lignes.reduce((m, l) => Math.max(m, l.ordrePiece + 1), 0) };
+}
+
+const nombre = (x: number) => String(Math.round(x * 100) / 100).replace(".", ",");
+
+/** Ligne de synthèse construite à partir des lignes regroupées (constats et photos de toutes les pièces). */
+function synthese(retirees: LigneConstruite[], champs: Partial<LigneConstruite>): LigneConstruite {
+  const constats = retirees.map((l) => (l.obsSortie ? `${l.piece} : ${l.obsSortie}` : null)).filter(Boolean).join(" ; ");
+  return {
+    ...retirees[0],
     ordre: 0,
-    element: r.element,
     etatEntree: "NC",
     obsEntree: null,
     etatSortie: "NC",
     obsSortie: constats || null,
-    travaux: `${r.rubrique} : ${heures(total)} au total. ${detail}`,
+    aVerifier: retirees.some((l) => l.aVerifier),
+    photoRefs: retirees.flatMap((l) => l.photoRefs),
+    ...champs,
+  };
+}
+
+/** Tout le ménage en UNE ligne : total des heures, détail pièce par pièce (« Cuisine : graisse (0,5 h) ; … »). */
+function regrouperMenage(lignes: LigneConstruite[], poste: Poste | undefined): void {
+  if (!poste) return;
+  const { retirees, ordrePiece } = extraire(lignes, [poste.id]);
+  if (retirees.length === 0) return;
+  const total = Math.round(retirees.reduce((t, l) => t + l.quantite, 0) * 100) / 100;
+  const detail = retirees.map((l) => `${l.piece} : ${l.travaux} (${nombre(l.quantite)} h)`).join(" ; ");
+  lignes.push(synthese(retirees, {
+    piece: MENAGE.rubrique,
+    ordrePiece,
+    element: MENAGE.element,
+    travaux: `Ménage : ${nombre(total)} h au total. ${detail}`,
     quantite: total,
     unite: poste.unite,
-    aVerifier: aRegrouper.some((l) => l.aVerifier),
-    photoRefs: aRegrouper.flatMap((l) => l.photoRefs),
-  });
+  }));
+}
+
+/** Tout le détartrage en UNE ligne : forfait 1 à 2 éléments, ou 3 éléments et plus, selon le total du logement. */
+function regrouperDetartrage(lignes: LigneConstruite[], petit: Poste | undefined, grand: Poste | undefined): void {
+  if (!petit || !grand) return;
+  const { retirees, ordrePiece } = extraire(lignes, [petit.id, grand.id]);
+  if (retirees.length === 0) return;
+  const elements = Math.max(1, Math.round(retirees.reduce((t, l) => t + l.quantite, 0)));
+  const poste = elements >= DETARTRAGE.seuil ? grand : petit;
+  const detail = retirees.map((l) => `${l.piece} : ${l.travaux}`).join(" ; ");
+  lignes.push(synthese(retirees, {
+    piece: "Détartrage",
+    ordrePiece,
+    element: "Détartrage de l'ensemble du logement",
+    travaux: `Détartrage : ${elements} élément${elements > 1 ? "s" : ""} entartré${elements > 1 ? "s" : ""} (${poste.libelle}). ${detail}`,
+    quantite: 1,
+    unite: poste.unite,
+    posteId: poste.id,
+    prixUnitaireCentimes: poste.surDevisParDefaut ? null : poste.prixCentimes,
+    surDevis: poste.surDevisParDefaut,
+    origine: poste.surDevisParDefaut ? "SUR_DEVIS" : "BIBLIOTHEQUE",
+  }));
 }

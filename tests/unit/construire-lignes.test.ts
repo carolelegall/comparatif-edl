@@ -81,6 +81,18 @@ describe("construireLignes", () => {
     expect(m[0].travaux).toBe("Ménage : 2 h au total. Cuisine : graisses brûlées sur la plaque (1,5 h) ; Chambre : traces noires sur la porte (0,5 h)");
     expect(lignes.map((l) => l.piece)).toEqual(["Cuisine", "Ménage"]);
   });
+  it("détartrage : un forfait selon le nombre total d'éléments (20 € jusqu'à 2, 40 € à partir de 3)", () => {
+    const petit = { id: "d1", code: "DETARTRAGE_FORFAIT_1_A_2_ELEMENTS", libelle: "Détartrage, forfait 1 à 2 éléments", domaine: "Nettoyage", unite: "forfait", prixCentimes: 2000, surDevisParDefaut: false, aValider: false, categorieId: "c4" } as Poste;
+    const grand = { ...petit, id: "d3", code: "DETARTRAGE_FORFAIT_3_ELEMENTS_ET_PLUS", libelle: "Détartrage, forfait 3 éléments et plus", prixCentimes: 4000 } as Poste;
+    const d = (piece: string, n: number, travaux: string) => ({ piece, type: "NETTOYAGE" as const, posteCode: "DETARTRAGE_FORFAIT_1_A_2_ELEMENTS", quantite: n, travaux });
+    const ctxD = { postes: [...postes, petit, grand], categories, dureeAnnees: 3 };
+    const deux = construireLignes(comp([d("Cuisine", 1, "évier"), d("WC", 1, "cuvette")]), ctxD).lignes;
+    expect(deux).toHaveLength(1);
+    expect(deux[0]).toMatchObject({ piece: "Détartrage", posteId: "d1", quantite: 1, prixUnitaireCentimes: 2000 });
+    expect(deux[0].travaux).toBe("Détartrage : 2 éléments entartrés (Détartrage, forfait 1 à 2 éléments). Cuisine : évier ; WC : cuvette");
+    const trois = construireLignes(comp([d("Cuisine", 2, "évier, robinetterie"), d("Salle de bains", 1, "douchette")]), ctxD).lignes;
+    expect(trois[0]).toMatchObject({ posteId: "d3", prixUnitaireCentimes: 4000 });
+  });
   it("usure normale et sécurité hors tableau", () => {
     const r = construireLignes(comp([{ type: "USURE_NORMALE" }, { type: "SECURITE" }]), ctx());
     expect(r.lignes).toHaveLength(0);

@@ -930,11 +930,21 @@
     "aValider": false
   },
   {
-    "code": "DETARTRAGE_A_L_HEURE",
-    "libelle": "Détartrage (à l'heure)",
+    "code": "DETARTRAGE_FORFAIT_1_A_2_ELEMENTS",
+    "libelle": "Détartrage, forfait 1 à 2 éléments",
     "domaine": "Nettoyage",
-    "unite": "h",
-    "prixCentimes": 5500,
+    "unite": "forfait",
+    "prixCentimes": 2000,
+    "surDevisParDefaut": false,
+    "categorie": "SANS",
+    "aValider": false
+  },
+  {
+    "code": "DETARTRAGE_FORFAIT_3_ELEMENTS_ET_PLUS",
+    "libelle": "Détartrage, forfait 3 éléments et plus",
+    "domaine": "Nettoyage",
+    "unite": "forfait",
+    "prixCentimes": 4000,
     "surDevisParDefaut": false,
     "categorie": "SANS",
     "aValider": false

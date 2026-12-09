@@ -84,3 +84,8 @@ Constats :
 - **Choc sur porte de garage** : indemnité forfaitaire de 50 € (nouveau poste, sans vétusté).
 - **Débarras du garage** : sur devis (nouveau poste). Le débarrassage du logement et de la cave garde son prix.
 - Bibliothèque : 146 postes. Non vérifié avec la vraie IA (pas de nouvel appel, à la demande de l'administratrice).
+
+## Détartrage et temps de ménage (9 décembre, soir, suite)
+
+- **Détartrage au forfait** selon le nombre total d'éléments entartrés dans le logement : 1 à 2 éléments, 20 € ; 3 éléments et plus, 40 €. Deux postes de bibliothèque (`DETARTRAGE_FORFAIT_1_A_2_ELEMENTS`, `DETARTRAGE_FORFAIT_3_ELEMENTS_ET_PLUS`). L'IA compte les éléments par pièce ; le code fait le total et choisit le forfait. Un seul élément : 20 € (provisoire, question posée). Le poste « Détartrage WC » de la grille n'est plus proposé par les règles : tout le tartre passe par le forfait.
+- **Temps de ménage de référence**, au quart d'heure : adhésif ou crochet adhésif 0,25 h ; traces 0,25 h à 0,5 h selon leur importance ; taches 0,25 h.
