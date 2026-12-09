@@ -154,3 +154,7 @@ Points soumis à l'administratrice :
 - **Tringle écaillée** : 15 € l'unité. **Plinthe de meuble de cuisine** : 15 €/ml.
 - Nouveau test automatique : chaque poste cité dans les consignes de l'IA doit exister dans la bibliothèque.
 - Bibliothèque : 156 postes.
+- **Prise en charge et déplacement** (confirmé) : un forfait par corps de métier dès qu'il y a une imputation, plus la possibilité d'une seule ligne commune au même tarif. C'est le fonctionnement actuel.
+- **Rebouchages à 2 € et 5 €** : sans vétusté (confirmé).
+- **Sticker ou autocollant** : mention obligatoire dans les travaux, « décollement de sticker / autocollant et nettoyage spécifique des traces (sous réserve de dégradation cachée) ».
+- **Présentation** demandée : une ligne par dégradation, pièce par pièce, avec le constat d'entrée, le constat de sortie en dessous, la photo de la dégradation, les travaux, l'unité, le prix unitaire, la vétusté et le prix TTC. Le PDF actuel du 3e dossier a été remis à l'administratrice pour comparaison (photos placées sous la ligne, et non dans une colonne).
