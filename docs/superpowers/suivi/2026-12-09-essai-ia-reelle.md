@@ -266,3 +266,13 @@ Coût : 37 573 jetons en entrée et 29 626 en sortie, soit 0,74 $ (≈ 0,65 €)
 - Installation relancée avec succès ; le `.env` existant étant conservé, le compte administrateur a été créé à la main avec `creer-compte`.
 - Première connexion réussie en HTTPS sur le site en ligne (code reçu via Brevo).
 - Reste à faire : essai complet d'un dossier en ligne, demande de « rétention zéro » auprès d'Anthropic, copie des sauvegardes hors du serveur.
+
+## Premier essai en ligne et retours (10 décembre)
+
+- Analyse en échec (« service momentanément indisponible ») : la clé IA du serveur avait été collée trois fois (318 caractères) pendant l'installation. Remplacée (106 caractères), essai d'appel réussi depuis le travailleur, analyse relancée avec succès.
+- Retours de l'administratrice, intégrés :
+  - **Ménage** : chaque élément du détail a une croix pour le retirer (par exemple des adhésifs déjà visibles sur les photos d'entrée) et peut être remis ; heures, montant et texte des travaux sont recalculés, toujours plafonnés par pièce. Détail conservé dans `Ligne.detailMenage` (`src/domain/menage.ts`). Les dossiers analysés avant cette version n'ont pas ce détail : relancer l'analyse pour l'obtenir.
+  - **Sur devis sans montant** : plus de « montant manquant » ; la ligne affiche « sur devis » et le récapitulatif indique « N ligne(s) sur devis : montant(s) à venir, non compté(s) dans ce total » (à part des lignes incomplètes).
+  - **Pastille grise « Bibliothèque »** retirée (prix de la bibliothèque = cas normal) ; « Modifié », « Estimé IA » et « Sur devis » restent.
+  - **Refixation d'une poignée** : 10 min (0,17 h) au lieu de 0,25 h.
+- Crochets adhésifs non décrits à l'entrée mais visibles sur les photos d'entrée : la ligne de crochets se supprime avec « … » puis « Supprimer » (déjà possible).

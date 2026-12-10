@@ -16,6 +16,8 @@ export type Recap = {
   totalDu: number;
   aRestituer: number;
   lignesIncompletes: number;
+  /** Lignes sur devis dont le montant n'est pas encore saisi : non comptées, sans être des erreurs. */
+  lignesSurDevis: number;
 };
 
 export function montantsLigne(l: LigneCalcul): { brut: number | null; net: number | null } {
@@ -36,8 +38,13 @@ export function calculerRecap(p: {
   let totalBrut = 0;
   let netImputations = 0;
   let lignesIncompletes = 0;
+  let lignesSurDevis = 0;
   for (const ligne of p.lignes) {
     const { brut, net } = montantsLigne(ligne);
+    if (ligne.surDevis && brut === null) {
+      lignesSurDevis++;
+      continue;
+    }
     if (brut === null || net === null) {
       lignesIncompletes++;
       continue;
@@ -58,5 +65,6 @@ export function calculerRecap(p: {
     totalDu: Math.max(0, netRetenu - depot),
     aRestituer: Math.max(0, depot - netRetenu),
     lignesIncompletes,
+    lignesSurDevis,
   };
 }

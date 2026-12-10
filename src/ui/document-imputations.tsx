@@ -53,7 +53,7 @@ function CelluleUnitaire({ l }: { l: LigneVue }) {
   if (l.surDevis) {
     return (
       <>
-        {l.montantDevisCentimes === null ? <span className="manquant">montant manquant</span> : <span>{formaterEuros(l.montantDevisCentimes)}</span>}
+        {l.montantDevisCentimes !== null && <span>{formaterEuros(l.montantDevisCentimes)}</span>}
         <span className="petit">Sur devis</span>
       </>
     );
@@ -67,7 +67,7 @@ function CellulePct({ pct }: { pct: number | null }) {
 
 function CelluleTotal({ l }: { l: LigneVue }) {
   const { brut, net } = montantsLigne(l);
-  if (brut === null) return <span className="manquant">{l.surDevis ? "—" : "montant manquant"}</span>;
+  if (brut === null) return l.surDevis ? <span>sur devis</span> : <span className="manquant">montant manquant</span>;
   return (
     <>
       <span className="fort">{net === null ? "—" : formaterEuros(net)}</span>
@@ -236,6 +236,11 @@ export function DocumentImputations({ agenceNom, logoSrc, identite, etat, images
             <p className="incompletes">
               {recap.lignesIncompletes} ligne{recap.lignesIncompletes > 1 ? "s" : ""} incomplète{recap.lignesIncompletes > 1 ? "s" : ""} (montant manquant ou vétusté à compléter) :{" "}
               {recap.lignesIncompletes > 1 ? "non comptées" : "non comptée"} dans ce total.
+            </p>
+          )}
+          {recap.lignesSurDevis > 0 && (
+            <p className="sur-devis">
+              {recap.lignesSurDevis} ligne{recap.lignesSurDevis > 1 ? "s" : ""} sur devis : montant{recap.lignesSurDevis > 1 ? "s" : ""} à venir, non compté{recap.lignesSurDevis > 1 ? "s" : ""} dans ce total.
             </p>
           )}
         </section>

@@ -1,3 +1,4 @@
+import type { DetailMenage } from "@/src/domain/menage";
 import type { Etat, OrigineLigne, Statut } from "@prisma/client";
 
 /** Données du dossier telles que l'écran les manipule (sérialisables : aucune Date, aucun type Prisma d'exécution). */
@@ -29,6 +30,8 @@ export type LigneVue = {
   devisNom: string | null;
   origine: OrigineLigne;
   aVerifier: boolean;
+  /** Ligne de ménage : détail par pièce et par élément (null pour les autres lignes). */
+  detailMenage: DetailMenage | null;
   photos: PhotoVue[];
 };
 

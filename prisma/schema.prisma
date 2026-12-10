@@ -223,6 +223,8 @@ model Ligne {
   posteId              String?
   poste                Poste?           @relation(fields: [posteId], references: [id], onDelete: SetNull)
   aVerifier            Boolean          @default(false)
+  /// Ligne de ménage : détail par pièce et par élément (minutes, éléments retirés par l'agence).
+  detailMenage         Json?
   photos               LignePhoto[]
 
   @@index([dossierId])

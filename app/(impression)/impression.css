@@ -117,6 +117,7 @@ table.imputations tr, table.imputations tbody.ligne { break-inside: avoid; page-
 .recap .resultat { margin-top: 2mm; padding: 2.4mm 2.5mm; background: var(--accent-clair); border: 1.2pt solid var(--accent); font-weight: 700; font-size: 11pt; }
 .recap .resultat dd { font-weight: 700; font-size: 12pt; }
 .document .incompletes { margin-top: 2.5mm; padding: 1.8mm 2.5mm; border: 1pt solid var(--texte); font-size: 8pt; font-weight: 500; }
+.document .sur-devis { margin-top: 2.5mm; padding: 1.8mm 2.5mm; border: 0.5pt solid var(--texte); font-size: 8pt; }
 
 /* Identité de l'agence : sous le document à l'écran ; à l'impression elle est reprise dans la marge basse de chaque page
    (voir PiedIdentite), ce bloc n'est alors plus affiché. */

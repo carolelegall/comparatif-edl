@@ -2,6 +2,7 @@ import type { CategorieVetuste, Poste } from "@prisma/client";
 import { normaliserEtat, type Etat } from "@/src/domain/etats";
 import { pctLocataire } from "@/src/domain/vetuste";
 import type { Comparaison } from "@/src/ia/schemas";
+import { calculerMenage, decouperTravaux, type DetailMenage, type PieceMenage } from "@/src/domain/menage";
 import { plafondPiece } from "@/src/ia/nettoyage";
 import type { NouvelleLigne } from "./depot";
 
@@ -228,49 +229,35 @@ function synthese(retirees: LigneConstruite[], champs: Partial<LigneConstruite>)
   };
 }
 
-/** Durée lisible : « 40 min », « 1 h », « 1 h 05 ». */
-export function duree(heures: number): string {
-  const minutes = Math.round(heures * 60);
-  const h = Math.floor(minutes / 60);
-  const m = minutes % 60;
-  if (h === 0) return `${m} min`;
-  return m === 0 ? `${h} h` : `${h} h ${String(m).padStart(2, "0")}`;
-}
+export { duree } from "@/src/domain/menage";
 
 /**
  * Tout le ménage en UNE ligne : total des heures, détail pièce par pièce. Une pièce dont le temps dépasse son temps de
  * nettoyage complet (cuisine 1 h 30, salle de bains 55 min…) est ramenée à ce temps : « nettoyage de la pièce ».
+ * Le détail par élément est conservé (detailMenage) : l'agence peut retirer un élément, le total est alors recalculé.
  */
 function regrouperMenage(lignes: LigneConstruite[], poste: Poste | undefined): void {
   if (!poste) return;
   const { retirees, ordrePiece } = extraire(lignes, [poste.id]);
   if (retirees.length === 0) return;
-  // Une pièce peut avoir plusieurs lignes : on additionne avant de plafonner.
-  const parPiece = new Map<string, { heures: number; travaux: string[] }>();
+  // Une pièce peut avoir plusieurs lignes : leurs éléments sont réunis avant de plafonner.
+  const parPiece = new Map<string, PieceMenage>();
   for (const l of retirees) {
-    const p = parPiece.get(l.piece) ?? { heures: 0, travaux: [] };
-    p.heures += l.quantite;
-    p.travaux.push(l.travaux);
+    const plafond = plafondPiece(l.piece);
+    const p = parPiece.get(l.piece) ?? { piece: l.piece, plafondMinutes: plafond === null ? null : Math.round(plafond * 60), elements: [] };
+    p.elements.push(...decouperTravaux(l.travaux, l.quantite));
     parPiece.set(l.piece, p);
   }
-  let total = 0;
-  const detail = [...parPiece].map(([piece, p]) => {
-    const plafond = plafondPiece(piece);
-    if (plafond !== null && p.heures > plafond) {
-      total += plafond;
-      return `${piece} (${duree(plafond)}) : nettoyage de la pièce, temps maximum de la pièce — ${p.travaux.join(" ; ")}`;
-    }
-    total += p.heures;
-    return `${piece} (${duree(p.heures)}) : ${p.travaux.join(" ; ")}`;
-  });
-  total = Math.round(total * 10000) / 10000;
+  const detailMenage: DetailMenage = { pieces: [...parPiece.values()] };
+  const { heures, travaux } = calculerMenage(detailMenage);
   lignes.push(synthese(retirees, {
     piece: MENAGE.rubrique,
     ordrePiece,
     element: MENAGE.element,
-    travaux: `Ménage : ${duree(total)} au total. ${detail.join(" ; ")}`,
-    quantite: total,
+    travaux,
+    quantite: heures,
     unite: poste.unite,
+    detailMenage,
   }));
 }
 

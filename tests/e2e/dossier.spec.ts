@@ -24,7 +24,7 @@ test.describe("Écran du dossier", () => {
 
     await expect(groupe(page, "Salon").getByTestId("sous-total")).toHaveText(euros("27,00"));
     await expect(groupe(page, "Cuisine").getByTestId("sous-total")).toHaveText(euros("90,00"));
-    await expect(ligne(page, "Murs")).toContainText("Bibliothèque");
+    await expect(ligne(page, "Murs")).not.toContainText("Bibliothèque"); // prix de la bibliothèque : pas de pastille
     await expect(ligne(page, "Plaque de cuisson")).toContainText("Estimé IA");
     await expect(ligne(page, "Plaque de cuisson").getByTestId("a-verifier")).toBeVisible();
     await expect(ligne(page, "Murs").getByTestId("a-verifier")).toHaveCount(0);
@@ -135,8 +135,10 @@ test.describe("Écran du dossier", () => {
     await robinet.getByRole("button", { name: "Actions de la ligne" }).click();
     await page.getByRole("menuitem", { name: "Passer sur devis" }).click();
     await expect(robinet).toContainText("Sur devis");
-    await expect(robinet).toContainText("montant manquant");
-    await expect(page.getByTestId("recap-incompletes")).toContainText("1 ligne incomplète");
+    await expect(robinet).not.toContainText("montant manquant");
+    await expect(robinet).toContainText("sur devis");
+    await expect(page.getByTestId("recap-incompletes")).toHaveCount(0);
+    await expect(page.getByTestId("recap-sur-devis")).toContainText("1 ligne sur devis");
     await expect(recap(page, "net-imputations")).toHaveText(euros("77,00"));
 
     await robinet.getByRole("button", { name: /^Montant du devis TTC/ }).click();
@@ -144,7 +146,7 @@ test.describe("Écran du dossier", () => {
     await page.keyboard.press("Enter");
     await expect(robinet).not.toContainText("montant manquant");
     await expect(robinet).toContainText(euros("450,00"));
-    await expect(page.getByTestId("recap-incompletes")).toHaveCount(0);
+    await expect(page.getByTestId("recap-sur-devis")).toHaveCount(0);
     await expect(recap(page, "net-imputations")).toHaveText(euros("527,00"));
 
     await robinet.getByRole("button", { name: "Actions de la ligne" }).click();
@@ -561,6 +563,39 @@ test.describe("Écran du dossier", () => {
     const rep = await page.goto(`/dossiers/${dossier.id}`);
     expect(rep?.status()).toBe(404);
     await prisma.agence.delete({ where: { id: autre.id } });
+  });
+
+  test("ménage : retirer un élément recalcule les heures et le montant, puis le remettre", async ({ page, agence }) => {
+    const d = await agence.semerDetaille();
+    const sans = await prisma.categorieVetuste.findUniqueOrThrow({ where: { code: "SANS" } });
+    await prisma.ligne.create({
+      data: {
+        dossierId: d.id, piece: "Ménage", ordrePiece: 9, ordre: 0, element: "Ménage de l'ensemble du logement",
+        etatEntree: "NC", etatSortie: "NC", domaine: "Nettoyage", categorieId: sans.id, unite: "h", origine: "BIBLIOTHEQUE",
+        prixUnitaireCentimes: 6000, pctLocataire: 100, quantite: 40 / 60,
+        travaux: "Ménage : 40 min au total. Chambre (25 min) : nettoyage de la pièce, temps maximum de la pièce — sols (20 min) ; placard (20 min) ; Séjour (15 min) : fenêtre : adhésifs (15 min)",
+        detailMenage: { pieces: [
+          { piece: "Chambre", plafondMinutes: 25, elements: [{ texte: "sols (20 min)", minutes: 20, retire: false }, { texte: "placard (20 min)", minutes: 20, retire: false }] },
+          { piece: "Séjour", plafondMinutes: 35, elements: [{ texte: "fenêtre : adhésifs (15 min)", minutes: 15, retire: false }] },
+        ] },
+      },
+    });
+    await page.goto(`/dossiers/${d.id}`);
+    const menage = ligne(page, "Ménage de l'ensemble du logement");
+    await expect(menage.getByTestId("detail-menage")).toContainText("Ménage : 40 min au total");
+    await expect(menage).toContainText(euros("40,00"));
+
+    await menage.getByRole("button", { name: "Retirer « fenêtre : adhésifs (15 min) » du ménage" }).click();
+    await expect(menage.getByTestId("detail-menage")).toContainText("Ménage : 25 min au total");
+    await expect(menage).toContainText(euros("25,00"));
+    await page.reload();
+    await expect(menage.getByTestId("detail-menage")).toContainText("Ménage : 25 min au total");
+
+    await menage.getByRole("button", { name: "Remettre « fenêtre : adhésifs (15 min) » dans le ménage" }).click();
+    await expect(menage.getByTestId("detail-menage")).toContainText("Ménage : 40 min au total");
+    await expect(menage).toContainText(euros("40,00"));
+    const enBase = await prisma.ligne.findFirstOrThrow({ where: { dossierId: d.id, piece: "Ménage" } });
+    expect(enBase.travaux).toContain("fenêtre : adhésifs (15 min)");
   });
 
   // Capture pour la revue visuelle : CAPTURE_DOSSIER=/chemin/dossier.png npm run test:e2e -- tests/e2e/dossier.spec.ts -g capture

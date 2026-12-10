@@ -373,7 +373,7 @@ test.describe("Impression et PDF", () => {
     for (const y of corps) expect(y).toBeLessThan(841.9 - (45 / 25.4) * 72);
   });
 
-  test("devis, montant manquant, avertissement de lignes incomplètes, retenues ; exemple enregistré si EXEMPLE_PDF", async ({ agence }) => {
+  test("devis, devis sans montant, avertissement des lignes sur devis, retenues ; exemple enregistré si EXEMPLE_PDF", async ({ agence }) => {
     const d = await agence.semerDetaille();
     const sans = await prisma.categorieVetuste.findUniqueOrThrow({ where: { code: "SANS" } });
     const base = { dossierId: d.id, etatEntree: "BE" as const, etatSortie: "ME" as const, unite: "u", quantite: 1, categorieId: sans.id, domaine: "Menuiserie", origine: "SUR_DEVIS" as const };
@@ -408,9 +408,10 @@ test.describe("Impression et PDF", () => {
     const pdf = await genererPdf(agence.id, d.id);
     expect(nombreImages(pdf)).toBe(3); // 2 (Murs) + 1 (Porte) ; la photo au fichier absent et la photo corrompue sont retirées
     const texte = texteDuPdf(pdf);
-    for (const attendu of ["Chambre", "Porte de placard", "450,00 €", "Sur devis", "montant manquant", "Autres retenues", "Ménage", "Remplacement des clés", "1 ligne incomplète", "Total dû par le locataire 352,00 €"]) {
+    for (const attendu of ["Chambre", "Porte de placard", "450,00 €", "Sur devis", "sur devis", "Autres retenues", "Ménage", "Remplacement des clés", "1 ligne sur devis", "Total dû par le locataire 352,00 €"]) {
       expect(texte, attendu).toContain(attendu);
     }
+    expect(texte).not.toContain("montant manquant");
     if (process.env.EXEMPLE_PDF) writeFileSync(process.env.EXEMPLE_PDF, pdf);
   });
 });

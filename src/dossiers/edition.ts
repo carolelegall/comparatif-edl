@@ -1,7 +1,9 @@
 import type { Etat, Prisma } from "@prisma/client";
 import { prisma } from "@/src/db";
+import { basculerElement, calculerMenage, lireDetailMenage } from "@/src/domain/menage";
 import { dureeOccupationAnnees } from "@/src/domain/duree";
 import { pctLocataire } from "@/src/domain/vetuste";
+import { ErreurRequete } from "./api";
 import { ajouterLigne, majLigne, NonTrouve, type DonneesLigne } from "./depot";
 import type { DossierVue, LigneVue } from "./vue";
 import { dossierVue, inclureLigne, ligneVue, lireLigneVue } from "./vue-serveur";
@@ -23,6 +25,8 @@ export type ModificationLigne = {
   surDevis?: boolean;
   montantDevis?: number | null;
   aVerifier?: boolean;
+  /** Ligne de ménage : retirer (ou remettre) un élément du détail ; heures et travaux sont recalculés. */
+  menage?: { piece: number; element: number; retire: boolean };
 };
 
 /** Applique les règles métier d'une modification de ligne (origine du prix, vétusté) puis renvoie la ligne à jour. */
@@ -72,6 +76,16 @@ export async function modifierLigne(agenceId: string, ligneId: string, m: Modifi
     const { annees } = dureeOccupationAnnees(l.dossier.dateEntree, l.dossier.dateSortie);
     const pct = pctLocataire(l.categorie, m.etatEntree, annees);
     if (pct !== null) data.pctLocataire = pct;
+  }
+
+  if (m.menage !== undefined) {
+    const detail = lireDetailMenage(l.detailMenage);
+    const nouveau = detail && basculerElement(detail, m.menage.piece, m.menage.element, m.menage.retire);
+    if (!nouveau) throw new ErreurRequete(400, "Élément de ménage introuvable.");
+    const { heures, travaux } = calculerMenage(nouveau);
+    data.detailMenage = nouveau;
+    data.quantite = heures;
+    data.travaux = travaux;
   }
 
   await majLigne(agenceId, ligneId, data);

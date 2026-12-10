@@ -28,6 +28,7 @@ const modification = z
     surDevis: z.boolean(),
     montantDevis: montant.nullable(),
     aVerifier: z.boolean(),
+    menage: z.strictObject({ piece: z.number().int().min(0), element: z.number().int().min(0), retire: z.boolean() }),
   })
   .partial()
   .refine((m) => Object.values(m).some((v) => v !== undefined), "Aucune modification demandée.");

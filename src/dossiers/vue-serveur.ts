@@ -1,3 +1,4 @@
+import { lireDetailMenage } from "@/src/domain/menage";
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/src/db";
 import type { DossierVue, EtatDossierVue, LigneVue, PhotoVue } from "./vue";
@@ -25,7 +26,7 @@ export function ligneVue(l: LigneComplete): LigneVue {
     travaux: l.travaux, domaine: l.domaine, categorieCode: l.categorie.code, pctLocataire: l.pctLocataire,
     pctModifie: l.pctModifie, quantite: l.quantite, unite: l.unite, prixUnitaireCentimes: l.prixUnitaireCentimes,
     surDevis: l.surDevis, montantDevisCentimes: l.montantDevisCentimes, devisDocumentId: l.devisDocumentId,
-    devisNom: l.devisDocument?.nomFichier ?? null, origine: l.origine, aVerifier: l.aVerifier,
+    devisNom: l.devisDocument?.nomFichier ?? null, origine: l.origine, aVerifier: l.aVerifier, detailMenage: lireDetailMenage(l.detailMenage),
     photos: l.photos.map((lp) => photoVue(lp.photo)),
   };
 }

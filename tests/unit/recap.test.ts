@@ -9,7 +9,7 @@ test("dû par le locataire", () => expect(calculerRecap({ lignes: [l({ prixUnita
 test("dépôt absent", () => expect(calculerRecap({ lignes: [l({})], autresRetenuesCentimes: [], depotCentimes: null }).totalDu).toBe(5000));
 test("sur devis sans montant et vétusté inconnue", () => {
   const r = calculerRecap({ lignes: [l({ surDevis: true }), l({ pctLocataire: null })], autresRetenuesCentimes: [], depotCentimes: 0 });
-  expect(r.lignesIncompletes).toBe(2); expect(r.netImputations).toBe(0);
+  expect(r.lignesIncompletes).toBe(1); expect(r.lignesSurDevis).toBe(1); expect(r.netImputations).toBe(0);
 });
 test("sur devis avec montant, arrondi au centime", () => {
   expect(montantsLigne(l({ surDevis: true, montantDevisCentimes: 9999, pctLocataire: 33.33 }))).toEqual({ brut: 9999, net: 3333 });

@@ -62,6 +62,11 @@ export function Recapitulatif({ dossierId, recap: r, depotRenseigne, valide, enC
           {r.lignesIncompletes > 1 ? "non comptées" : "non comptée"} dans ce total.
         </p>
       )}
+      {r.lignesSurDevis > 0 && (
+        <p data-testid="recap-sur-devis" className="rounded-lg bg-muted p-3 text-xs text-muted-foreground">
+          {r.lignesSurDevis} ligne{r.lignesSurDevis > 1 ? "s" : ""} sur devis : montant{r.lignesSurDevis > 1 ? "s" : ""} à venir, non compté{r.lignesSurDevis > 1 ? "s" : ""} dans ce total.
+        </p>
+      )}
       <Button className="w-full" variant={valide ? "outline" : "default"} size="lg" onClick={onBasculer} disabled={enCours}>
         {enCours && <Loader2 className="animate-spin" aria-hidden />}
         {valide ? "Repasser en cours" : "Valider le dossier"}

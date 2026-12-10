@@ -10,6 +10,7 @@ import { montantsLigne } from "@/src/domain/recap";
 import { complementPct, formaterEuros, parserMontantCentimes, parserNombre, parserPourcentage } from "@/src/domain/nombres";
 import { ETATS, LIBELLES_ETAT, type LigneVue } from "@/src/dossiers/vue";
 import { CelluleEditable, type ResultatSaisie } from "./cellule-editable";
+import { DetailMenageLigne } from "./detail-menage";
 import { centimesVersSaisie, centimesVersTexte, formaterPct, nombreVersSaisie, raisonsAVerifier } from "./formats";
 import { PhotosLigne, type Executer } from "./photos-ligne";
 import type { PhotoVue } from "@/src/dossiers/vue";
@@ -109,10 +110,14 @@ export function LigneImputation({ ligne: l, photosDossier, actions }: { ligne: L
         <PhotosLigne ligne={l} photosDossier={photosDossier} onLigne={actions.onLigne} executer={actions.executer} />
       </td>
       <td className="px-1 py-2">
-        <CelluleEditable
-          etiquette="Travaux" affichage={l.travaux} texteAccessible={l.travaux}
-          saisieInitiale={l.travaux} valider={texte(500, "Travaux")} onSave={(v) => modifier({ travaux: v }, { travaux: v })}
-        />
+        {l.detailMenage ? (
+          <DetailMenageLigne ligne={l} detail={l.detailMenage} modifier={modifier} />
+        ) : (
+          <CelluleEditable
+            etiquette="Travaux" affichage={l.travaux} texteAccessible={l.travaux}
+            saisieInitiale={l.travaux} valider={texte(500, "Travaux")} onSave={(v) => modifier({ travaux: v }, { travaux: v })}
+          />
+        )}
       </td>
       <td className="px-1 py-2">
         <CelluleEditable
@@ -139,12 +144,12 @@ export function LigneImputation({ ligne: l, photosDossier, actions }: { ligne: L
             etiquette="Montant du devis TTC" align="droite"
             affichage={
               l.montantDevisCentimes === null ? (
-                <span className="text-xs font-medium text-amber-700">montant manquant</span>
+                <span className="text-xs text-muted-foreground">—</span>
               ) : (
                 <span className="tabular-nums">{formaterEuros(l.montantDevisCentimes)}</span>
               )
             }
-            texteAccessible={l.montantDevisCentimes === null ? "montant manquant" : formaterEuros(l.montantDevisCentimes)}
+            texteAccessible={l.montantDevisCentimes === null ? "sur devis, montant non saisi" : formaterEuros(l.montantDevisCentimes)}
             saisieInitiale={l.montantDevisCentimes === null ? "" : centimesVersSaisie(l.montantDevisCentimes)}
             valider={montant}
             onSave={(c) => modifier({ montantDevis: centimesVersTexte(c) }, { montantDevisCentimes: c })}
@@ -159,9 +164,12 @@ export function LigneImputation({ ligne: l, photosDossier, actions }: { ligne: L
             onSave={(c) => modifier({ prix: centimesVersTexte(c) }, { prixUnitaireCentimes: c, origine: "MODIFIE" })}
           />
         )}
-        <div className="mt-0.5 flex justify-end px-1.5">
-          <Badge className={cn("px-2 py-0 text-[11px]", pastille.classe)}>{pastille.libelle}</Badge>
-        </div>
+        {/* Prix de la bibliothèque : cas normal, sans pastille (demande de l'administratrice). */}
+        {(l.surDevis || l.origine !== "BIBLIOTHEQUE") && (
+          <div className="mt-0.5 flex justify-end px-1.5">
+            <Badge className={cn("px-2 py-0 text-[11px]", pastille.classe)}>{pastille.libelle}</Badge>
+          </div>
+        )}
       </td>
       <td className="px-1 py-2">
         <CelluleEditable
@@ -185,7 +193,7 @@ export function LigneImputation({ ligne: l, photosDossier, actions }: { ligne: L
       </td>
       <td className="px-1 py-2 text-right">
         {brut === null ? (
-          <p className="px-1.5 py-1 text-xs font-medium text-amber-700">{l.surDevis ? "—" : "montant manquant"}</p>
+          <p className={cn("px-1.5 py-1 text-xs font-medium", l.surDevis ? "text-muted-foreground" : "text-amber-700")}>{l.surDevis ? "sur devis" : "montant manquant"}</p>
         ) : (
           <p className="px-1.5 py-1 font-semibold tabular-nums">{net === null ? "—" : formaterEuros(net)}</p>
         )}
