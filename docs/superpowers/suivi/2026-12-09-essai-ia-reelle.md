@@ -276,3 +276,10 @@ Coût : 37 573 jetons en entrée et 29 626 en sortie, soit 0,74 $ (≈ 0,65 €)
   - **Pastille grise « Bibliothèque »** retirée (prix de la bibliothèque = cas normal) ; « Modifié », « Estimé IA » et « Sur devis » restent.
   - **Refixation d'une poignée** : 10 min (0,17 h) au lieu de 0,25 h.
 - Crochets adhésifs non décrits à l'entrée mais visibles sur les photos d'entrée : la ligne de crochets se supprime avec « … » puis « Supprimer » (déjà possible).
+- Mise à jour du serveur faite (`deploy/mettre-a-jour.sh`) ; croix du ménage validée par l'administratrice sur un vrai dossier.
+
+## Pour la prochaine séance (11 décembre)
+
+- **Refonte de l'interface** de l'application, avec l'administratrice.
+- Ensuite : bouton « Relancer l'analyse » sur un dossier déjà analysé (aujourd'hui, seulement après un échec) ; « rétention zéro » Anthropic ; copie des sauvegardes hors du serveur ; adresse d'envoi au nom du domaine (Brevo) ; clé SMTP Brevo à renouveler avant le 10/12/2027.
+- Rappel : l'administratrice n'a pas d'accès direct pour Claude au serveur ; les commandes se font en copier-coller dans son terminal (VPS OVH, dossier `/opt/comparatif-edl`).
