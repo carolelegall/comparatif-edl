@@ -16,3 +16,5 @@ tests/*
 tests/fixtures/*
 !tests/fixtures/ia
 *.md
+playwright.config.ts
+vitest.config.mts
