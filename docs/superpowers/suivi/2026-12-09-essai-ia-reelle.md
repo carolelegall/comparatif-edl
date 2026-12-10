@@ -257,3 +257,11 @@ Coût : 37 573 jetons en entrée et 29 626 en sortie, soit 0,74 $ (≈ 0,65 €)
 - **Choisir l'hébergeur** (UE) avec l'administratrice : présenter 2 ou 3 options simples, avec leurs prix. Ensuite : nom de domaine, service d'envoi d'e-mails (SMTP), demande de « rétention zéro » auprès d'Anthropic, installation (Docker, HTTPS, sauvegardes), puis un essai complet en conditions réelles. Estimation donnée : 1 à 2 semaines, selon les démarches.
 - Écran de gestion de la bibliothèque pour les deux administrateurs : quand elle le souhaitera.
 - Crédits d'IA utilisés le 9 décembre : environ 9,80 € (4 analyses complètes, 7 comparaisons seules, dont 2 ratées).
+
+## Mise en ligne sur le VPS OVH (10 décembre)
+
+- Nom de domaine créé chez OVH et relié au serveur (VPS Ubuntu 24.04), projet cloné dans `/opt/comparatif-edl` avec une clé de déploiement.
+- E-mails : pas de boîte au nom du domaine pour l'instant ; envoi par Gmail (`smtp.gmail.com`, port 587, mot de passe d'application après activation de la validation en deux étapes). À remplacer plus tard par une adresse au nom du domaine.
+- Première installation : la construction Docker échouait (`playwright.config.ts` importait `tests/e2e/mails`, exclu de l'image). Corrigé en excluant `playwright.config.ts` et `vitest.config.mts` de l'image (`.dockerignore`).
+- Installation relancée avec succès ; le `.env` existant étant conservé, le compte administrateur a été créé à la main avec `creer-compte`.
+- Reste à faire : première connexion (vérifier la réception du code par Gmail et le cadenas HTTPS), essai complet d'un dossier en ligne, demande de « rétention zéro » auprès d'Anthropic, copie des sauvegardes hors du serveur.
