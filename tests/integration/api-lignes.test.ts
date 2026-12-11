@@ -8,7 +8,7 @@ import {
   supprimerLigneApi,
 } from "@/src/dossiers/api-lignes";
 import {
-  ajouterRetenueApi, basculerValidationApi, patcherDossier, supprimerDossierApi, supprimerRetenueApi,
+  ajouterRetenueApi, basculerValidationApi, patcherDossier, supprimerDefinitivementApi, supprimerDossierApi, supprimerRetenueApi,
 } from "@/src/dossiers/api-dossier";
 import { stockage } from "@/src/stockage/stockage";
 import { categorieTest, creerAgenceTest } from "./helpers";
@@ -293,7 +293,12 @@ describe("autres retenues, validation, suppression", () => {
     expect(cles).toHaveLength(4);
     expect((await supprimerDossierApi(autre.id, dossier.id)).status).toBe(404);
     expect(await prisma.dossier.count({ where: { id: dossier.id } })).toBe(1);
-    expect((await supprimerDossierApi(agence.id, dossier.id)).status).toBe(200);
+    expect((await supprimerDefinitivementApi(agence.id, dossier.id)).status).toBe(404); // pas encore dans la corbeille
+    expect((await supprimerDossierApi(agence.id, dossier.id)).status).toBe(200); // corbeille : rien n'est effacé
+    expect(await prisma.dossier.count({ where: { id: dossier.id } })).toBe(1);
+    for (const c of cles) expect(existsSync(path.join(racine, c)), c).toBe(true);
+    expect((await supprimerDefinitivementApi(autre.id, dossier.id)).status).toBe(404);
+    expect((await supprimerDefinitivementApi(agence.id, dossier.id)).status).toBe(200);
     expect(await prisma.dossier.count({ where: { id: dossier.id } })).toBe(0);
     for (const c of cles) expect(existsSync(path.join(racine, c)), c).toBe(false);
   });

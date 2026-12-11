@@ -453,23 +453,53 @@ test.describe("Écran du dossier", () => {
     expect(envois).toEqual([]);
   });
 
-  test("suppression du dossier : confirmation « SUPPRIMER », retour à l'accueil, compteurs à jour", async ({ page, agence }) => {
+  test("suppression du dossier : à la corbeille, retour à l'accueil, compteurs à jour, restauration puis effacement définitif", async ({ page, agence }) => {
     const d = await agence.semerDetaille();
     await agence.semer({ adresseLogement: "Autre bien", locataireNom: "Mme Autre", statut: "VALIDE" });
     await page.goto(`/dossiers/${d.id}`);
     await page.getByRole("button", { name: "Supprimer le dossier" }).click();
     const dialogue = page.getByRole("dialog", { name: "Supprimer ce dossier ?" });
-    const confirmer = dialogue.getByRole("button", { name: "Supprimer définitivement" });
-    await expect(confirmer).toBeDisabled();
-    await dialogue.getByLabel(/Saisissez SUPPRIMER/).fill("supprimer");
-    await expect(confirmer).toBeDisabled();
-    await dialogue.getByLabel(/Saisissez SUPPRIMER/).fill("SUPPRIMER");
-    await confirmer.click();
+    await dialogue.getByRole("button", { name: "Mettre à la corbeille" }).click();
 
     await expect(page).toHaveURL(/\/$/);
-    await expect(page.getByRole("link", { name: /En cours/ })).toContainText("0");
+    await expect(page.getByRole("link", { name: /Dossiers en cours/ })).toContainText("0");
     await expect(page.getByRole("link", { name: /Dossiers validés/ })).toContainText("1");
+    expect((await prisma.dossier.findUniqueOrThrow({ where: { id: d.id } })).supprimeLe).not.toBeNull();
+    expect((await page.goto(`/dossiers/${d.id}`))?.status()).toBe(404); // dans la corbeille : plus consultable
+
+    // Corbeille : restaurer, puis supprimer de nouveau et effacer définitivement.
+    await page.goto("/corbeille");
+    const ligneCorbeille = page.getByRole("row", { name: /Lilas/ });
+    await ligneCorbeille.getByRole("button", { name: "Restaurer" }).click();
+    await expect(page.getByText("La corbeille est vide")).toBeVisible();
+    expect((await prisma.dossier.findUniqueOrThrow({ where: { id: d.id } })).supprimeLe).toBeNull();
+
+    await page.goto("/");
+    await page.getByRole("row", { name: /Lilas/ }).getByRole("button", { name: "Supprimer" }).click();
+    await page.getByRole("dialog").getByRole("button", { name: "Mettre à la corbeille" }).click();
+    await expect(page.getByRole("row", { name: /Lilas/ })).toHaveCount(0);
+    await page.goto("/corbeille");
+    await page.getByRole("row", { name: /Lilas/ }).getByRole("button", { name: "Effacer définitivement" }).click();
+    const definitif = page.getByRole("dialog", { name: "Effacer définitivement ce dossier ?" });
+    const confirmer = definitif.getByRole("button", { name: "Effacer définitivement" });
+    await expect(confirmer).toBeDisabled();
+    await definitif.getByLabel(/Saisissez SUPPRIMER/).fill("SUPPRIMER");
+    await confirmer.click();
+    await expect(page.getByText("La corbeille est vide")).toBeVisible();
     expect(await prisma.dossier.count({ where: { id: d.id } })).toBe(0);
+  });
+
+  test("archiver un dossier : il quitte la liste et les compteurs, reste consultable, puis désarchivage", async ({ page, agence }) => {
+    const d = await agence.semer({ adresseLogement: "5 rue des Archives", locataireNom: "M. Rangé", statut: "VALIDE" });
+    await page.goto("/");
+    await page.getByRole("row", { name: /Archives/ }).getByRole("button", { name: "Archiver" }).click();
+    await expect(page.getByRole("row", { name: /rue des Archives/ })).toHaveCount(0);
+    await expect(page.getByRole("link", { name: /Dossiers validés/ })).toContainText("0");
+    await page.goto("/archives");
+    await expect(page.getByRole("row", { name: /rue des Archives/ })).toBeVisible();
+    await page.getByRole("row", { name: /rue des Archives/ }).getByRole("button", { name: "Désarchiver" }).click();
+    await expect(page.getByText("Aucun dossier archivé")).toBeVisible();
+    expect((await prisma.dossier.findUniqueOrThrow({ where: { id: d.id } })).archiveLe).toBeNull();
   });
 
   test("analyse non terminée : écran de progression à la place du tableau", async ({ page, agence }) => {
@@ -496,12 +526,10 @@ test.describe("Écran du dossier", () => {
     await expect(page.getByRole("heading", { name: "L'analyse n'a pas abouti" })).toBeVisible();
     await page.getByRole("button", { name: "Supprimer le dossier" }).click();
     const dialogue = page.getByRole("dialog", { name: "Supprimer ce dossier ?" });
-    await expect(dialogue.getByRole("button", { name: "Supprimer définitivement" })).toBeDisabled();
-    await dialogue.getByLabel(/Saisissez SUPPRIMER/).fill("SUPPRIMER");
-    await dialogue.getByRole("button", { name: "Supprimer définitivement" }).click();
+    await dialogue.getByRole("button", { name: "Mettre à la corbeille" }).click();
     await expect(page).toHaveURL(/\/$/);
     await expect(page.getByRole("link", { name: /Dossiers créés/ })).toContainText("1");
-    expect(await prisma.dossier.count({ where: { id: echec.id } })).toBe(0);
+    expect((await prisma.dossier.findUniqueOrThrow({ where: { id: echec.id } })).supprimeLe).not.toBeNull();
   });
 
   test("analyse en cours : suppression possible (discrète) ; le dossier supprimé n'existe plus pour l'écran de suivi", async ({ page, agence }) => {
@@ -509,10 +537,9 @@ test.describe("Écran du dossier", () => {
     await page.goto(`/dossiers/${d.id}`);
     await page.getByRole("button", { name: "Supprimer le dossier" }).click();
     const dialogue = page.getByRole("dialog", { name: "Supprimer ce dossier ?" });
-    await dialogue.getByLabel(/Saisissez SUPPRIMER/).fill("SUPPRIMER");
-    await dialogue.getByRole("button", { name: "Supprimer définitivement" }).click();
+    await dialogue.getByRole("button", { name: "Mettre à la corbeille" }).click();
     await expect(page).toHaveURL(/\/$/);
-    expect(await prisma.dossier.count({ where: { id: d.id } })).toBe(0);
+    expect((await prisma.dossier.findUniqueOrThrow({ where: { id: d.id } })).supprimeLe).not.toBeNull();
   });
 
   test("suivi : dossier supprimé ailleurs -> « Ce dossier n'existe plus. » avec lien vers l'accueil", async ({ page, agence }) => {
