@@ -2,7 +2,7 @@ import { pieceHabitable, plafondPiece, tauxDefautNettoyage } from "@/src/ia/nett
 import type { EdlExtrait } from "@/src/ia/schemas";
 
 const edl = (pieces: Record<string, (string | null)[]>): EdlExtrait => ({
-  logiciel: null, adresseLogement: null, locataireNom: null, nouvelleAdresseLocataire: null, dateEtatDesLieux: null,
+  logiciel: null, adresseLogement: null, locataireNom: null, proprietaireNom: null, nouvelleAdresseLocataire: null, dateEtatDesLieux: null,
   dateEntreeDansLesLieux: null, depotGarantieEuros: null, champsIncertains: [],
   pieces: Object.entries(pieces).map(([nom, obs]) => ({ nom, elements: obs.map((o, i) => ({ nom: `e${i}`, etatLibelle: "EU", observation: o, photoRefs: [] })) })),
 });

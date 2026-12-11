@@ -145,6 +145,7 @@ model Dossier {
   avertissements    Json           @default("[]")
   adresseLogement   String?
   locataireNom      String?
+  proprietaireNom   String?
   nouvelleAdresse   String?
   dateEntree        DateTime?
   dateSortie        DateTime?

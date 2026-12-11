@@ -21,6 +21,7 @@ const entete = z
   .strictObject({
     adresseLogement: texteOptionnel(300),
     locataireNom: texteOptionnel(200),
+    proprietaireNom: texteOptionnel(200),
     nouvelleAdresse: texteOptionnel(300),
     dateEntree: date.nullable(),
     dateSortie: date.nullable(),

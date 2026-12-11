@@ -25,6 +25,7 @@ const CHAMPS_DOSSIER: Record<string, string> = {
   nouvelleAdresseLocataire: "nouvelleAdresse",
   adresseLogement: "adresseLogement",
   locataireNom: "locataireNom",
+  proprietaireNom: "proprietaireNom",
   depotGarantieEuros: "depotCentimes",
   dateEntreeDansLesLieux: "dateEntree",
 };
@@ -43,6 +44,7 @@ function fusionner(edls: EdlExtrait[]): EdlExtrait {
     logiciel: premier("logiciel"),
     adresseLogement: premier("adresseLogement"),
     locataireNom: premier("locataireNom"),
+    proprietaireNom: premier("proprietaireNom"),
     nouvelleAdresseLocataire: premier("nouvelleAdresseLocataire"),
     dateEtatDesLieux: premier("dateEtatDesLieux"),
     dateEntreeDansLesLieux: premier("dateEntreeDansLesLieux"),
@@ -267,6 +269,7 @@ export async function analyserDossier(
           data: {
             adresseLogement: entree.edl.adresseLogement ?? sortie.edl.adresseLogement ?? dossier.adresseLogement,
             locataireNom: entree.edl.locataireNom ?? sortie.edl.locataireNom ?? dossier.locataireNom,
+            proprietaireNom: entree.edl.proprietaireNom ?? sortie.edl.proprietaireNom ?? dossier.proprietaireNom,
             nouvelleAdresse: sortie.edl.nouvelleAdresseLocataire ?? entree.edl.nouvelleAdresseLocataire ?? dossier.nouvelleAdresse,
             dateEntree,
             dateSortie,

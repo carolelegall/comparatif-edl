@@ -42,6 +42,7 @@ export type DossierVue = {
   statut: Statut;
   adresseLogement: string | null;
   locataireNom: string | null;
+  proprietaireNom: string | null;
   nouvelleAdresse: string | null;
   /** « AAAA-MM-JJ » */
   dateEntree: string | null;

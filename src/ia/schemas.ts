@@ -4,6 +4,7 @@ export const EdlExtrait = z.object({
   logiciel: z.string().nullable(),
   adresseLogement: z.string().nullable(),
   locataireNom: z.string().nullable(),
+  proprietaireNom: z.string().nullable(), // bailleur ou propriétaire
   nouvelleAdresseLocataire: z.string().nullable(),
   dateEtatDesLieux: z.string().nullable(), // AAAA-MM-JJ
   dateEntreeDansLesLieux: z.string().nullable(), // AAAA-MM-JJ

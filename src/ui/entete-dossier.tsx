@@ -46,7 +46,7 @@ export function EnteteDossier({ dossier: d, modifier }: Props) {
   const { annees, erreur } = dureeOccupationAnnees(dateDe(d.dateEntree), dateDe(d.dateSortie));
   const vide = <span className="text-muted-foreground">à compléter</span>;
 
-  const texte = (nom: "adresseLogement" | "locataireNom" | "nouvelleAdresse", libelle: string, large = false) => (
+  const texte = (nom: "adresseLogement" | "locataireNom" | "proprietaireNom" | "nouvelleAdresse", libelle: string, large = false) => (
     <Champ nom={nom} libelle={libelle} aVerifier={verif(nom)} large={large}>
       <CelluleEditable
         etiquette={libelle} className="font-medium" affichage={d[nom] ?? vide} texteAccessible={d[nom] ?? "à compléter"}
@@ -92,6 +92,7 @@ export function EnteteDossier({ dossier: d, modifier }: Props) {
             onSave={(c) => modifier({ depot: centimesVersTexte(c) }, { depotCentimes: c })}
           />
         </Champ>
+        {texte("proprietaireNom", "Propriétaire")}
       </div>
       {erreur && (
         <div

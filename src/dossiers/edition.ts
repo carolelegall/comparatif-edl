@@ -120,6 +120,7 @@ export async function ajouterLigneVierge(agenceId: string, dossierId: string, pi
 export type ModificationEntete = {
   adresseLogement?: string | null;
   locataireNom?: string | null;
+  proprietaireNom?: string | null;
   nouvelleAdresse?: string | null;
   dateEntree?: Date | null;
   dateSortie?: Date | null;
@@ -127,7 +128,7 @@ export type ModificationEntete = {
 };
 
 const CHAMP_A_VERIFIER: Record<keyof ModificationEntete, string> = {
-  adresseLogement: "adresseLogement", locataireNom: "locataireNom", nouvelleAdresse: "nouvelleAdresse",
+  adresseLogement: "adresseLogement", locataireNom: "locataireNom", proprietaireNom: "proprietaireNom", nouvelleAdresse: "nouvelleAdresse",
   dateEntree: "dateEntree", dateSortie: "dateSortie", depot: "depotCentimes",
 };
 
@@ -146,6 +147,7 @@ export async function modifierEntete(
     const data: Prisma.DossierUpdateInput = {};
     if (m.adresseLogement !== undefined) data.adresseLogement = m.adresseLogement;
     if (m.locataireNom !== undefined) data.locataireNom = m.locataireNom;
+    if (m.proprietaireNom !== undefined) data.proprietaireNom = m.proprietaireNom;
     if (m.nouvelleAdresse !== undefined) data.nouvelleAdresse = m.nouvelleAdresse;
     if (m.dateEntree !== undefined) data.dateEntree = m.dateEntree;
     if (m.dateSortie !== undefined) data.dateSortie = m.dateSortie;

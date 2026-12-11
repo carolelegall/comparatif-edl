@@ -19,7 +19,7 @@ export function instructionExtraction(role: Role): string {
     role === "SORTIE"
       ? "Il s'agit d'un état des lieux de SORTIE. La nouvelle adresse du locataire y figure en général : renseigne nouvelleAdresseLocataire."
       : "Il s'agit d'un état des lieux d'ENTRÉE. La nouvelle adresse du locataire n'y figure normalement pas (null).";
-  return `${contexte}\n\nExtrais l'état des lieux ci-dessus : logiciel émetteur, adresse du logement, nom du locataire, dates, dépôt de garantie, puis chaque pièce avec ses éléments, leur état tel qu'écrit, leurs observations et les photos associées.`;
+  return `${contexte}\n\nExtrais l'état des lieux ci-dessus : logiciel émetteur, adresse du logement, nom du locataire, nom du propriétaire ou bailleur (proprietaireNom ; pas l'agence mandataire), dates, dépôt de garantie, puis chaque pièce avec ses éléments, leur état tel qu'écrit, leurs observations et les photos associées.`;
 }
 
 export const SYSTEM_COMPARAISON = `Tu es un expert en états des lieux locatifs en France. On te donne l'état des lieux d'ENTRÉE et celui de SORTIE d'un même logement (au format JSON) ; tu les compares pour relever les constats utiles à l'imputation des réparations locatives.

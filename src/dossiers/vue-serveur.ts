@@ -32,13 +32,13 @@ export function ligneVue(l: LigneComplete): LigneVue {
 }
 
 export function dossierVue(d: {
-  id: string; statut: DossierVue["statut"]; adresseLogement: string | null; locataireNom: string | null;
+  id: string; statut: DossierVue["statut"]; adresseLogement: string | null; locataireNom: string | null; proprietaireNom: string | null;
   nouvelleAdresse: string | null; dateEntree: Date | null; dateSortie: Date | null; depotCentimes: number | null;
   champsAVerifier: unknown; avertissements: unknown;
 }): DossierVue {
   const textes = (v: unknown) => (Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : []);
   return {
-    id: d.id, statut: d.statut, adresseLogement: d.adresseLogement, locataireNom: d.locataireNom,
+    id: d.id, statut: d.statut, adresseLogement: d.adresseLogement, locataireNom: d.locataireNom, proprietaireNom: d.proprietaireNom,
     nouvelleAdresse: d.nouvelleAdresse, dateEntree: iso(d.dateEntree), dateSortie: iso(d.dateSortie),
     depotCentimes: d.depotCentimes, champsAVerifier: textes(d.champsAVerifier), avertissements: textes(d.avertissements),
   };

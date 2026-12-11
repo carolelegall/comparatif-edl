@@ -2,7 +2,7 @@ import { dedoublonnerLectures, empreinte, memesPages } from "@/src/ia/dedoublonn
 import type { EdlExtrait } from "@/src/ia/schemas";
 
 const edl = (pieces: Record<string, (string | [string, string | null])[]>, incertains: string[] = []): EdlExtrait => ({
-  logiciel: null, adresseLogement: null, locataireNom: null, nouvelleAdresseLocataire: null, dateEtatDesLieux: null,
+  logiciel: null, adresseLogement: null, locataireNom: null, proprietaireNom: null, nouvelleAdresseLocataire: null, dateEtatDesLieux: null,
   dateEntreeDansLesLieux: null, depotGarantieEuros: null, champsIncertains: incertains,
   pieces: Object.entries(pieces).map(([nom, els]) => ({
     nom,
