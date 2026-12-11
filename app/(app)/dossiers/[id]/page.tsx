@@ -13,9 +13,9 @@ export default async function PageDossier({ params }: { params: Promise<{ id: st
   const { id } = await params;
   const brut = await prisma.dossier.findFirst({
     where: { id, agenceId: session.agenceId },
-    select: { statut: true, analyse: true, erreurAnalyse: true, analyseDebutLe: true, analyseDemandeeLe: true },
+    select: { statut: true, analyse: true, erreurAnalyse: true, analyseDebutLe: true, analyseDemandeeLe: true, supprimeLe: true },
   });
-  if (!brut) notFound();
+  if (!brut || brut.supprimeLe) notFound(); // dans la corbeille : à restaurer d'abord
   if (etatAnalyseEffectif(brut).analyse !== "TERMINEE") return <ProgressionAnalyse dossierId={id} />;
 
   // À l'ouverture d'un dossier analysé, « à traiter » passe « en cours » (enregistré côté serveur).

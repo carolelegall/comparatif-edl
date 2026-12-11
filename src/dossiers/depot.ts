@@ -101,12 +101,13 @@ async function exigerDevisDuDossier(dossierId: string, devisDocumentId?: string 
 
 export function listerDossiers(
   agenceId: string,
-  { recherche, statut }: { recherche?: string; statut?: Statut },
+  { recherche, statut, rangement = "ACTIFS" }: { recherche?: string; statut?: Statut; rangement?: Rangement },
 ) {
   const q = recherche?.trim();
   return prisma.dossier.findMany({
     where: {
       agenceId,
+      ...FILTRE_RANGEMENT[rangement],
       ...(statut ? { statut } : {}),
       ...(q
         ? {
@@ -118,14 +119,24 @@ export function listerDossiers(
           }
         : {}),
     },
-    orderBy: { creeLe: "desc" },
+    orderBy: rangement === "CORBEILLE" ? { supprimeLe: "desc" } : { creeLe: "desc" },
   });
 }
+
+/** Liste principale, archives ou corbeille. */
+export type Rangement = "ACTIFS" | "ARCHIVES" | "CORBEILLE";
+const FILTRE_RANGEMENT: Record<Rangement, Prisma.DossierWhereInput> = {
+  ACTIFS: { archiveLe: null, supprimeLe: null },
+  ARCHIVES: { archiveLe: { not: null }, supprimeLe: null },
+  CORBEILLE: { supprimeLe: { not: null } },
+};
+
+export const compterCorbeille = (agenceId: string) => prisma.dossier.count({ where: { agenceId, ...FILTRE_RANGEMENT.CORBEILLE } });
 
 export async function compteurs(agenceId: string) {
   const groupes = await prisma.dossier.groupBy({
     by: ["statut"],
-    where: { agenceId },
+    where: { agenceId, ...FILTRE_RANGEMENT.ACTIFS },
     _count: { _all: true },
   });
   const n = (s: Statut) => groupes.find((g) => g.statut === s)?._count._all ?? 0;

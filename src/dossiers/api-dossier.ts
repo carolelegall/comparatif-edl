@@ -4,7 +4,7 @@ import { basculerValidation } from "@/src/domain/statuts";
 import { ErreurRequete, lireJson, montant, repondre, texteObligatoire, texteOptionnel } from "./api";
 import { ajouterAutreRetenue, majDossier, NonTrouve, supprimerAutreRetenue } from "./depot";
 import { modifierEntete } from "./edition";
-import { supprimerDossierComplet } from "./pieces-jointes";
+import { archiver, mettreALaCorbeille, restaurer, supprimerDefinitivement } from "./corbeille";
 
 const MSG_DATE = "Date invalide : utilisez le format jj/mm/aaaa.";
 
@@ -33,9 +33,29 @@ const entete = z
 export const patcherDossier = (agenceId: string, id: string, req: Request) =>
   repondre(async () => modifierEntete(agenceId, id, await lireJson(req, entete)));
 
+/** « Supprimer » met le dossier à la corbeille (récupérable 30 jours). */
 export const supprimerDossierApi = (agenceId: string, id: string) =>
   repondre(async () => {
-    await supprimerDossierComplet(agenceId, id);
+    await mettreALaCorbeille(agenceId, id);
+    return { ok: true };
+  });
+
+export const supprimerDefinitivementApi = (agenceId: string, id: string) =>
+  repondre(async () => {
+    await supprimerDefinitivement(agenceId, id);
+    return { ok: true };
+  });
+
+export const restaurerApi = (agenceId: string, id: string) =>
+  repondre(async () => {
+    await restaurer(agenceId, id);
+    return { ok: true };
+  });
+
+const corpsArchive = z.strictObject({ archive: z.boolean() });
+export const archiverApi = (agenceId: string, id: string, req: Request) =>
+  repondre(async () => {
+    await archiver(agenceId, id, (await lireJson(req, corpsArchive)).archive);
     return { ok: true };
   });
 

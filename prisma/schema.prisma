@@ -146,6 +146,10 @@ model Dossier {
   adresseLogement   String?
   locataireNom      String?
   proprietaireNom   String?
+  /// Rangé dans les archives (hors de la liste principale).
+  archiveLe         DateTime?
+  /// Mis à la corbeille : effacé définitivement 30 jours plus tard.
+  supprimeLe        DateTime?
   nouvelleAdresse   String?
   dateEntree        DateTime?
   dateSortie        DateTime?
