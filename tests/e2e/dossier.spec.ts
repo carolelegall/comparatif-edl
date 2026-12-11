@@ -41,7 +41,7 @@ test.describe("Écran du dossier", () => {
     await page.reload();
     await expect(page.getByTestId("statut")).toHaveText("En cours");
     await page.goto("/");
-    await expect(page.getByRole("link", { name: /En cours/ })).toContainText("1");
+    await expect(page.getByRole("link", { name: /Dossiers en cours/ })).toContainText("1");
   });
 
   test("un prix modifié met à jour le sous-total de la pièce et le récapitulatif, et persiste", async ({ page, agence }) => {
