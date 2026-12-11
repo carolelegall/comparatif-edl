@@ -48,14 +48,14 @@ test.describe("Accueil", () => {
     await expect(page.getByRole("row")).toHaveCount(2);
     await expect(page.getByRole("row", { name: /Lilas/ })).toBeVisible();
 
-    await page.getByRole("link", { name: "+ Créer un dossier" }).first().click();
+    await page.getByRole("link", { name: "Nouveau dossier" }).first().click();
     await expect(page).toHaveURL(/\/dossiers\/nouveau$/);
   });
 
   test("badges d'analyse et liste vide", async ({ page, agence }) => {
     await page.goto("/");
     await expect(page.getByText("Aucun dossier pour l'instant")).toBeVisible();
-    await expect(page.getByRole("link", { name: "+ Créer un dossier" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Nouveau dossier" }).first()).toBeVisible();
 
     await agence.semer({ adresseLogement: "1 rue A", locataireNom: "A", analyse: "EN_COURS", analyseDebutLe: new Date() });
     await agence.semer({ adresseLogement: "2 rue B", locataireNom: "B", analyse: "ECHEC" });

@@ -28,23 +28,29 @@ export default async function Accueil({
   const aucunDossier = valeurs.aTraiter + valeurs.enCours + valeurs.valides === 0;
 
   return (
-    <div className="space-y-8">
-      <div className="space-y-1">
-        <p className="text-xl font-semibold tracking-tight">Bonjour et bienvenue sur chiffrEDL</p>
-        <DateHeure />
-      </div>
-      <div className="flex items-center justify-between gap-4">
-        <h1 className="text-2xl font-semibold tracking-tight">Dossiers</h1>
-        {!aucunDossier && <BoutonCreer />}
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div className="space-y-1.5">
+          <DateHeure />
+          <h1 className="text-2xl font-semibold tracking-tight">Bonjour, bienvenue sur chiffrEDL</h1>
+          <p className="text-sm text-muted-foreground">Retrouvez vos dossiers et suivez vos analyses en un coup d&apos;œil.</p>
+        </div>
+        <BoutonCreer />
       </div>
       <Compteurs valeurs={valeurs} statutActif={statut} q={q} />
-      {!aucunDossier && (
-        <div className="flex flex-wrap items-center gap-3">
-          <FiltreStatut />
-          <Recherche />
+      <section aria-labelledby="titre-dossiers" className="space-y-4 rounded-xl border bg-card p-5 shadow-xs">
+        <div>
+          <h2 id="titre-dossiers" className="text-lg font-semibold">Dossiers</h2>
+          <p className="text-sm text-muted-foreground">Suivez l&apos;avancement de vos états des lieux.</p>
         </div>
-      )}
-      <ListeDossiers dossiers={dossiers} filtre={Boolean(q || statut) && !aucunDossier} />
+        {!aucunDossier && (
+          <div className="flex flex-wrap items-center gap-3">
+            <div className="min-w-60 flex-1"><Recherche /></div>
+            <FiltreStatut />
+          </div>
+        )}
+        <ListeDossiers dossiers={dossiers} filtre={Boolean(q || statut) && !aucunDossier} />
+      </section>
     </div>
   );
 }

@@ -17,7 +17,7 @@ export function DateHeure() {
   }, []);
   const texte = maintenant ? format.format(maintenant).replace(" à ", " · ") : "";
   return (
-    <p data-testid="date-heure" className="flex min-h-5 items-center gap-2 text-sm text-muted-foreground">
+    <p data-testid="date-heure" className="flex min-h-5 items-center gap-2 text-xs font-medium text-muted-foreground">
       <CalendarClock className="size-4" aria-hidden />
       <span className="first-letter:uppercase">{texte}</span>
     </p>

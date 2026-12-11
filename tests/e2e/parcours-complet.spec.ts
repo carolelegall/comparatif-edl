@@ -28,7 +28,7 @@ test("parcours complet : connexion par code, dossier, analyse, prix, validation,
     await expect(page.getByText("Aucun dossier pour l'instant")).toBeVisible();
 
     // 2. Création du dossier avec les deux états des lieux.
-    await page.getByRole("link", { name: "+ Créer un dossier" }).first().click();
+    await page.getByRole("link", { name: "Nouveau dossier" }).first().click();
     await page.getByLabel("État des lieux d'entrée").setInputFiles(fixture("edl-entree.pdf"));
     await page.getByLabel("État des lieux de sortie").setInputFiles(fixture("edl-sortie.pdf"));
     await page.getByRole("button", { name: "Lancer l'analyse" }).click();

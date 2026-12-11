@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { FolderOpen, Info } from "lucide-react";
+import { FilePlus2, FolderOpen, Info } from "lucide-react";
 import type { Dossier, Statut } from "@prisma/client";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -22,7 +22,7 @@ export function BoutonCreer(props: { className?: string }) {
   return (
     <Button asChild size="lg" className={props.className}>
       <Link href="/dossiers/nouveau">
-        + Créer un dossier
+        <FilePlus2 aria-hidden /> Nouveau dossier
       </Link>
     </Button>
   );
@@ -52,7 +52,7 @@ export function ListeDossiers({ dossiers, filtre, rangement = "ACTIFS" }: { doss
 
   const maintenant = new Date();
   return (
-    <div className="overflow-hidden rounded-xl border bg-card">
+    <div className="overflow-hidden rounded-lg border bg-card">
       <Table>
         <TableHeader>
           <TableRow className="hover:bg-transparent">
