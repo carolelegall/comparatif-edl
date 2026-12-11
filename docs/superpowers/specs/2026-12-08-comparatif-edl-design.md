@@ -62,13 +62,14 @@ Choix de l'administratrice : **A**. Construction par étapes (voir §11).
 
 ## 5. Rôles et comptes
 
-**Administrateurs** : la propriétaire du produit est **administratrice principale** ; elle peut ajouter et supprimer d'autres administrateurs (chacun avec son propre identifiant et la double authentification). Elle ne peut pas être supprimée. Les autres administrateurs ont les mêmes droits qu'elle, sauf la gestion des administrateurs. *[Répartition des droits : choix du concepteur.]* Chaque action d'un administrateur est tracée à son nom.
+**Administrateurs** : la propriétaire du produit est **administratrice principale** ; elle peut ajouter et supprimer d'autres administrateurs (chacun avec son propre identifiant et la double authentification). Elle ne peut pas être supprimée. Les autres administrateurs ont les mêmes droits qu'elle, sauf la gestion des administrateurs. *[Répartition des droits : choix du concepteur.]* Les modifications de la bibliothèque de prix et des grilles ne sont pas tracées au nom de l'administrateur qui les fait *(demandé le 9 décembre 2026)*.
 
 Droits des administrateurs :
 - Gère la bibliothèque de prix de base et les grilles de vétusté.
 - Reçoit les propositions de l'IA (ajout ou réévaluation de prix) et les accepte ou les refuse une par une ; rien n'est appliqué sans son accord. Chaque proposition affiche ancien prix, nouveau prix, justification.
 - Crée, suspend, supprime les comptes agences ; règle le nombre de postes autorisés par agence.
 - Voit les alertes de connexion suspecte.
+- **Utilise l'application gratuitement et sans limite** *(demandé le 9 décembre 2026)* : chaque administrateur dispose de son propre espace de travail (dossiers, tableau, documents), identique à celui d'une agence, sans abonnement, sans quota de dossiers et sans facturation. Ses dossiers restent privés comme ceux d'une agence. Le coût IA de ces dossiers est suivi dans les statistiques, mais jamais facturé.
 - Ne voit pas le contenu des dossiers des agences (confidentialité). Pour le support, l'agence peut ouvrir un accès temporaire à un dossier précis, révocable. *[Choix du concepteur.]*
 
 **Agence (un compte = une connexion par agence)** : un seul identifiant partagé au sein de l'agence (pas d'utilisateurs individuels) ; l'historique indique donc le poste et l'heure, pas une personne.
@@ -163,7 +164,7 @@ Les deux parties sont visuellement bien distinctes à l'écran et produites dans
 - **Rapport détachable** (partie 2) : PDF séparé.
 - Envoi : par e-mail **à l'utilisateur** et téléchargeables depuis le dossier. Jamais d'envoi au locataire.
 - **Impression directe depuis le site** : bouton « Imprimer » pour le courrier, la partie 1 et la partie 2 (mise en page adaptée à l'impression A4, photos incluses).
-- Les en-têtes portent le logo et les coordonnées de l'agence (paramètres du compte). *[Choix du concepteur.]*
+- **Identité de l'agence sur les documents** *(décidé le 9 décembre 2026, avancé à l'étape 1)* : en-tête avec logo et nom commercial ; pied de page avec raison sociale, forme juridique, capital, adresse, téléphone, e-mail, RCS (ville + numéro), SIREN, et un champ libre facultatif « Mentions complémentaires ». L'agence renseigne et modifie elle-même ces informations dans sa page « Paramètres de l'agence » (logo PNG/JPEG importé) ; les champs vides n'apparaissent pas. Aucun justificatif (Kbis ou autre) n'est demandé.
 
 ## 7. Lecture des documents par l'IA
 
@@ -240,15 +241,18 @@ Montant net d'une ligne = total TTC × % restant au locataire. Vétusté déduit
 - Journal des connexions et des actions sensibles.
 - Sauvegardes quotidiennes.
 - Durée de conservation des dossiers et documents définie dans les CGU / politique de confidentialité ; suppression définitive à la suppression du dossier ou du compte.
+- **Suppression automatique** *(décidée le 8 décembre 2026, mise en place à l'étape 2)* : chaque dossier est supprimé définitivement (base, documents, photos) 3 ans après sa création. Durée réglable par l'administratrice (paramètre unique, en mois) ; à raccourcir si le conseil juridique le recommande. La date de suppression prévue est affichée sur le dossier, et un bandeau prévient l'agence 1 mois avant.
 - Documents à produire : CGU, CGV (abonnement), politique de confidentialité, mentions légales. Premier jet rédigé, relecture par avocat obligatoire.
 
 ## 11. Facturation et volume
 
 Formules d'abonnement mensuel (ou annuel avec remise), sans engagement, définies et modifiables par l'administratrice dans son espace. *[Proposition du concepteur, validée sur le principe ; montants à fixer par l'administratrice.]*
 - **Essai gratuit** : 14 jours, 3 dossiers, sans carte bancaire.
+- **Administrateurs** : gratuits et illimités, exclus de toute facturation et de tout quota (§5). Aucune autre offre gratuite illimitée.
 - **Formules par paliers** selon le nombre de dossiers inclus par mois (ex. ~10, ~30, ~80), avec dossiers supplémentaires facturés à l'unité au-delà.
 - Le coût IA par dossier (quelques dizaines de centimes à quelques euros) est suivi dans l'espace administratrice pour ajuster les prix.
 - Conséquence technique : comptage des dossiers analysés par agence et par mois dès l'étape 1 ; paiement en ligne (carte, prélèvement SEPA) à l'étape 3.
+- **Paiement et facturation automatiques (étape 3)** *(confirmé le 9 décembre 2026)* : souscription et paiement depuis le site via un prestataire de paiement agréé (ex. Stripe, GoCardless ou Mollie ; choix à l'étape 3) — carte bancaire et prélèvement SEPA avec mandat signé en ligne. Aucune donnée bancaire ne transite ni n'est stockée sur nos serveurs. Prélèvement automatique chaque mois (ou chaque année), facture générée et envoyée automatiquement par e-mail à l'agence, téléchargeable dans son espace, avec les mentions légales françaises (numérotation continue, TVA, SIREN). Relances automatiques en cas d'échec de paiement, puis suspension du compte après délai ; l'administratrice voit l'état des paiements. Conformité à la réforme de la facturation électronique B2B (plateforme agréée) à vérifier avec l'expert-comptable.
 
 Volume : inconnu. Dimensionner pour un démarrage modeste (quelques dizaines d'agences, quelques centaines de dossiers/mois) avec une architecture qui monte en charge sans refonte : analyse IA en tâche de fond avec notification quand le dossier est prêt.
 
@@ -257,7 +261,7 @@ Volume : inconnu. Dimensionner pour un démarrage modeste (quelques dizaines d'a
 ## 12. Étapes de construction
 
 1. **Cœur** : comptes et connexion sécurisée, accueil (compteurs, liste), création de dossier par glisser-déposer, lecture IA, tableau d'imputations modifiable, vétusté, récapitulatif, export PDF.
-2. **Documents et partie détachable** : courriers PDF + Word, envoi à l'utilisateur, alertes sécurité, charges propriétaires, historique.
+2. **Documents et partie détachable** : courriers PDF + Word, envoi à l'utilisateur, alertes sécurité, charges propriétaires, historique, suppression automatique des dossiers (§10).
 3. **Commercialisation** : espace administratrice complet (bibliothèque, propositions IA, grilles, comptes), abonnements payants, anti-partage avancé (postes, alertes), CGU/CGV, application installable PC/Mac.
 
 ## 13. Laissé au constructeur

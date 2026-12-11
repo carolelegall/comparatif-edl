@@ -1,0 +1,42 @@
+# Refonte de l'interface (11 décembre 2026)
+
+Demandes de l'administratrice (texte d'origine résumé, à traiter une par une ; cocher au fur et à mesure).
+Connexion faible : enregistrer et pousser après chaque étape.
+
+## Écran du dossier (comparatif)
+- [x] Photos trop petites : les mettre **sous les états d'entrée et de sortie**, en plus grand. Le reste de la page est jugé clair.
+
+## Couleurs
+- [x] Couleurs plus attractives mais douces, tons **sable**.
+
+## Identité
+- [ ] Nom de l'application : **chiffrEDL**. Logo et nom fournis par l'administratrice, à mettre dans le bandeau du haut (« cartouche »).
+
+## Page d'accueil (liste des dossiers)
+- [x] Interface plus « pro » avec un **menu à gauche** : tableau de bord (coordonnées…), paramètres du compte (moyen de paiement…), espace abonnement (formule choisie, autres formules, possibilité de changer), corbeille, archives, CGU, centre d'aide, déconnexion.
+- [x] Sous le bandeau : « Bonjour et bienvenue sur chiffrEDL », puis **date et heure** au-dessus des dossiers.
+- [x] Compteurs : « Dossiers créés » (au lieu de « À traiter ») et « Dossiers en cours », avec un **petit symbole** dans chaque case.
+- [x] **Menu déroulant pour filtrer** les dossiers (à traiter, traités…) et **recherche par nom du propriétaire et du locataire**.
+- [x] Sur chaque ligne de dossier : boutons **Archiver** et **Supprimer**.
+- [x] **Corbeille 30 jours** : un dossier supprimé y reste 30 jours et peut être récupéré, puis il est effacé définitivement.
+- [x] Archives : doute de l'administratrice sur le stockage, à discuter.
+
+## Fait (11 décembre)
+- Palette sable, nom chiffrEDL, photos 72×56 sous les états d'entrée / sortie (colonne Photo supprimée).
+- Menu à gauche (Tableau de bord, Archives, Corbeille, Mon agence, Mon compte, Abonnement, Centre d'aide, CGU, Déconnexion) ; réduit aux icônes sur l'écran d'un dossier.
+- Accueil : « Bonjour et bienvenue sur chiffrEDL », date et heure, cartes « Dossiers créés / en cours / validés » avec symboles, filtre déroulant, recherche (adresse, locataire, propriétaire), colonne Propriétaire.
+- Nom du propriétaire : lu par l'IA (`proprietaireNom`), modifiable dans l'en-tête du dossier.
+- Archives (archiver / désarchiver) et corbeille 30 jours (restaurer, effacer définitivement avec « SUPPRIMER », purge horaire par le travailleur). « Supprimer le dossier » envoie à la corbeille.
+- Pages Mon compte, Abonnement (formules « bientôt disponibles »), Centre d'aide (FAQ), CGU (texte à fournir).
+- Archives et stockage : expliqué à l'administratrice qu'archiver ne coûte rien de plus ; la vraie question est la durée de conservation (à définir, RGPD).
+
+## Ensuite
+- [x] Accueil sur le modèle de la maquette de l'administratrice (capture reçue) : menu pleine hauteur avec logo et carte agence en haut, date au-dessus de « Bonjour, bienvenue sur chiffrEDL » et sous-titre, bouton « Nouveau dossier » en haut à droite, cartes de chiffres avec icône à droite et sous-texte, bloc blanc « Dossiers récents » contenant recherche + filtre + tableau ; sable à la place du gris, le reste en blanc.
+- Logo de l'administratrice à intégrer (en attente du fichier).
+- Fait : accueil sur le modèle de la maquette (menu pleine hauteur avec logo et carte agence, réduit aux icônes sur l'écran du dossier ; cartes blanches sur fond sable). Tous les tests passent (unitaires, intégration, navigateur).
+- À faire : intégrer le logo ; mettre le serveur à jour (`sudo bash deploy/mettre-a-jour.sh`).
+
+## Couleurs du logo (11 décembre, fin de séance)
+- L'administratrice a fourni un logo provisoire (bleu nuit et or) : recadré dans `public/marque/logo-chiffredl.jpg` (logo) et `public/marque/icone-chiffredl.jpg` (maison seule, menu réduit). À remplacer par le logo définitif.
+- Palette : boutons principaux (Valider le dossier, Nouveau dossier) bleu nuit ; menu de gauche bleu nuit (fond du logo) avec texte crème et touches dorées ; fond sable clair ; cartes blanches.
+- Enregistré avant vérification complète (l'administratrice a dû couper) : à la reprise, lancer les tests (`npm test`, `npm run test:e2e`), faire des captures et les montrer, puis mise à jour du serveur (`sudo bash deploy/mettre-a-jour.sh`).

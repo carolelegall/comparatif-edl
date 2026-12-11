@@ -1,0 +1,56 @@
+[
+  {
+    "code": "REVETEMENT",
+    "libelle": "Revêtements (peinture, papier peint, sols plastiques, moquette, parquet stratifié)",
+    "type": "LINEAIRE",
+    "dureeVieAns": 7
+  },
+  {
+    "code": "L5",
+    "libelle": "Abattant WC",
+    "type": "LINEAIRE",
+    "dureeVieAns": 5
+  },
+  {
+    "code": "L8",
+    "libelle": "Électroménager, luminaires",
+    "type": "LINEAIRE",
+    "dureeVieAns": 8
+  },
+  {
+    "code": "L10",
+    "libelle": "Robinetterie, mécanisme de chasse, quincaillerie, bouches VMC",
+    "type": "LINEAIRE",
+    "dureeVieAns": 10
+  },
+  {
+    "code": "L15",
+    "libelle": "Volets roulants, chauffe-eau, radiateurs, prises/interrupteurs, placards, plinthes",
+    "type": "LINEAIRE",
+    "dureeVieAns": 15
+  },
+  {
+    "code": "L20",
+    "libelle": "Sanitaires, portes intérieures",
+    "type": "LINEAIRE",
+    "dureeVieAns": 20
+  },
+  {
+    "code": "L25",
+    "libelle": "Carrelage, faïence, parquet massif, menuiseries extérieures",
+    "type": "LINEAIRE",
+    "dureeVieAns": 25
+  },
+  {
+    "code": "DEFAUT",
+    "libelle": "Élément non classé (durée par défaut)",
+    "type": "LINEAIRE",
+    "dureeVieAns": 10
+  },
+  {
+    "code": "SANS",
+    "libelle": "Sans vétusté (clés, badges, télécommandes, nettoyage, éléments manquants, joints silicone, flexible de douche, trous dans la faïence)",
+    "type": "SANS_VETUSTE",
+    "dureeVieAns": null
+  }
+]

@@ -1,0 +1,63 @@
+"use client";
+
+import { RotateCcw, X } from "lucide-react";
+import { cn } from "@/lib/utils";
+import { basculerElement, calculerMenage, duree, type DetailMenage } from "@/src/domain/menage";
+import type { LigneVue } from "@/src/dossiers/vue";
+
+/**
+ * Détail de la ligne de ménage : chaque élément retenu, avec son temps et une croix pour le retirer (par exemple déjà
+ * visible sur les photos d'entrée). Un élément retiré reste affiché, barré, et peut être remis.
+ */
+export function DetailMenageLigne({
+  ligne,
+  detail,
+  modifier,
+}: {
+  ligne: LigneVue;
+  detail: DetailMenage;
+  modifier: (corps: Record<string, unknown>, local: Partial<LigneVue>) => void;
+}) {
+  const basculer = (piece: number, element: number, retire: boolean) => {
+    const nouveau = basculerElement(detail, piece, element, retire);
+    if (!nouveau) return;
+    const { heures, travaux } = calculerMenage(nouveau);
+    modifier({ menage: { piece, element, retire } }, { detailMenage: nouveau, quantite: heures, travaux });
+  };
+
+  return (
+    <div data-testid="detail-menage" className="space-y-1.5 px-1.5 py-1 text-xs">
+      <p className="font-medium">Ménage : {duree(ligne.quantite)} au total</p>
+      {detail.pieces.map((p, i) => {
+        const minutes = p.elements.filter((e) => !e.retire).reduce((t, e) => t + e.minutes, 0);
+        const plafonne = p.plafondMinutes !== null && minutes > p.plafondMinutes;
+        return (
+          <div key={`${p.piece}-${i}`}>
+            <p className="font-medium text-foreground">
+              {p.piece}{" "}
+              <span className="font-normal text-muted-foreground">
+                ({duree((plafonne ? p.plafondMinutes! : minutes) / 60)}{plafonne ? ", temps maximum de la pièce" : ""})
+              </span>
+            </p>
+            <ul className="mt-0.5 space-y-0.5">
+              {p.elements.map((e, j) => (
+                <li key={j} data-testid="element-menage" className="flex items-start gap-1">
+                  <span className={cn("min-w-0 flex-1 leading-snug", e.retire && "text-muted-foreground line-through")}>{e.texte}</span>
+                  <button
+                    type="button"
+                    onClick={() => basculer(i, j, !e.retire)}
+                    aria-label={e.retire ? `Remettre « ${e.texte} » dans le ménage` : `Retirer « ${e.texte} » du ménage`}
+                    title={e.retire ? "Remettre dans le ménage" : "Retirer du ménage"}
+                    className="mt-px shrink-0 rounded p-0.5 text-muted-foreground outline-none hover:bg-muted hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                  >
+                    {e.retire ? <RotateCcw className="size-3.5" aria-hidden /> : <X className="size-3.5" aria-hidden />}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        );
+      })}
+    </div>
+  );
+}

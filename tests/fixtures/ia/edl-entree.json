@@ -1,0 +1,137 @@
+{
+  "logiciel": "ImmoSoft",
+  "adresseLogement": "12 rue des Lilas, 44000 Nantes",
+  "locataireNom": "M. Jean Durand",
+  "proprietaireNom": "SCI Les Tilleuls",
+  "nouvelleAdresseLocataire": null,
+  "dateEtatDesLieux": "2021-12-01",
+  "dateEntreeDansLesLieux": "2021-12-01",
+  "depotGarantieEuros": 800,
+  "champsIncertains": [
+    "nouvelleAdresseLocataire"
+  ],
+  "pieces": [
+    {
+      "nom": "Séjour",
+      "elements": [
+        {
+          "nom": "Murs",
+          "etatLibelle": "Bon état",
+          "observation": "Peinture blanche récente",
+          "photoRefs": [
+            "E1"
+          ]
+        },
+        {
+          "nom": "Sol",
+          "etatLibelle": "Neuf",
+          "observation": "Parquet stratifié",
+          "photoRefs": []
+        },
+        {
+          "nom": "Fenêtres",
+          "etatLibelle": "Bon état",
+          "observation": "Double vitrage",
+          "photoRefs": []
+        },
+        {
+          "nom": "Prises",
+          "etatLibelle": "Neuf",
+          "observation": null,
+          "photoRefs": []
+        }
+      ]
+    },
+    {
+      "nom": "Cuisine",
+      "elements": [
+        {
+          "nom": "Plan de travail",
+          "etatLibelle": "Neuf",
+          "observation": "Stratifié",
+          "photoRefs": [
+            "E2"
+          ]
+        },
+        {
+          "nom": "Évier",
+          "etatLibelle": "Bon état",
+          "observation": "Inox",
+          "photoRefs": []
+        },
+        {
+          "nom": "Plaques",
+          "etatLibelle": "Neuf",
+          "observation": "Vitrocéramique",
+          "photoRefs": []
+        },
+        {
+          "nom": "Murs",
+          "etatLibelle": "Bon état",
+          "observation": "Faïence",
+          "photoRefs": []
+        }
+      ]
+    },
+    {
+      "nom": "Chambre",
+      "elements": [
+        {
+          "nom": "Murs",
+          "etatLibelle": "Bon état",
+          "observation": "Peinture beige",
+          "photoRefs": []
+        },
+        {
+          "nom": "Sol",
+          "etatLibelle": "Neuf",
+          "observation": "Moquette grise",
+          "photoRefs": [
+            "E3"
+          ]
+        },
+        {
+          "nom": "Fenêtre",
+          "etatLibelle": "Bon état",
+          "observation": null,
+          "photoRefs": []
+        },
+        {
+          "nom": "Tringle à rideaux",
+          "etatLibelle": "Neuf",
+          "observation": "Posée",
+          "photoRefs": []
+        }
+      ]
+    },
+    {
+      "nom": "Salle de bains",
+      "elements": [
+        {
+          "nom": "Baignoire",
+          "etatLibelle": "Bon état",
+          "observation": "Émail intact",
+          "photoRefs": []
+        },
+        {
+          "nom": "Lavabo",
+          "etatLibelle": "Neuf",
+          "observation": null,
+          "photoRefs": []
+        },
+        {
+          "nom": "Murs",
+          "etatLibelle": "Bon état",
+          "observation": "Carrelage blanc",
+          "photoRefs": []
+        },
+        {
+          "nom": "Robinetterie",
+          "etatLibelle": "Usagé",
+          "observation": "Légère trace de calcaire",
+          "photoRefs": []
+        }
+      ]
+    }
+  ]
+}
