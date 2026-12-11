@@ -5,6 +5,9 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { etatAnalyseEffectif } from "@/src/domain/statuts";
+import { dateEffacement } from "@/src/dossiers/corbeille";
+import type { Rangement } from "@/src/dossiers/depot";
+import { ActionsDossier } from "./actions-dossier";
 import { formaterDate, plusUnMois } from "./dates";
 
 const STATUTS: Record<Statut, { libelle: string; variante: "accent" | "secondary" | "outline" }> = {
@@ -25,7 +28,13 @@ export function BoutonCreer(props: { className?: string }) {
   );
 }
 
-export function ListeDossiers({ dossiers, filtre }: { dossiers: Dossier[]; filtre: boolean }) {
+const VIDE: Record<Rangement, { titre: string; texte: string }> = {
+  ACTIFS: { titre: "Aucun dossier pour l'instant", texte: "Déposez les états des lieux d'entrée et de sortie, nous préparons la comparaison." },
+  ARCHIVES: { titre: "Aucun dossier archivé", texte: "Les dossiers archivés depuis la liste principale apparaissent ici." },
+  CORBEILLE: { titre: "La corbeille est vide", texte: "Un dossier supprimé reste ici 30 jours, puis il est effacé définitivement." },
+};
+
+export function ListeDossiers({ dossiers, filtre, rangement = "ACTIFS" }: { dossiers: Dossier[]; filtre: boolean; rangement?: Rangement }) {
   if (dossiers.length === 0) {
     return (
       <div className="flex flex-col items-center gap-4 rounded-xl border border-dashed bg-card px-6 py-16 text-center">
@@ -33,14 +42,10 @@ export function ListeDossiers({ dossiers, filtre }: { dossiers: Dossier[]; filtr
           <FolderOpen className="size-6" aria-hidden />
         </span>
         <div className="space-y-1">
-          <p className="text-lg font-semibold">{filtre ? "Aucun dossier ne correspond" : "Aucun dossier pour l'instant"}</p>
-          <p className="text-sm text-muted-foreground">
-            {filtre
-              ? "Modifiez la recherche ou retirez le filtre."
-              : "Déposez les états des lieux d'entrée et de sortie, nous préparons la comparaison."}
-          </p>
+          <p className="text-lg font-semibold">{filtre ? "Aucun dossier ne correspond" : VIDE[rangement].titre}</p>
+          <p className="text-sm text-muted-foreground">{filtre ? "Modifiez la recherche ou retirez le filtre." : VIDE[rangement].texte}</p>
         </div>
-        {!filtre && <BoutonCreer />}
+        {!filtre && rangement === "ACTIFS" && <BoutonCreer />}
       </div>
     );
   }
@@ -55,8 +60,9 @@ export function ListeDossiers({ dossiers, filtre }: { dossiers: Dossier[]; filtr
             <TableHead>Locataire</TableHead>
             <TableHead>Propriétaire</TableHead>
             <TableHead>Sortie</TableHead>
-            <TableHead>Restitution du dépôt</TableHead>
+            <TableHead>{rangement === "CORBEILLE" ? "Effacement définitif" : "Restitution du dépôt"}</TableHead>
             <TableHead className="text-right">Statut</TableHead>
+            <TableHead className="w-24 text-right"><span className="sr-only">Actions</span></TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -66,12 +72,13 @@ export function ListeDossiers({ dossiers, filtre }: { dossiers: Dossier[]; filtr
             return (
               <TableRow key={d.id} className="relative">
                 <TableCell className="font-medium">
-                  <Link
-                    href={`/dossiers/${d.id}`}
-                    className="outline-none after:absolute after:inset-0 focus-visible:underline"
-                  >
-                    {d.adresseLogement ?? "Adresse non renseignée"}
-                  </Link>
+                  {rangement === "CORBEILLE" ? (
+                    d.adresseLogement ?? "Adresse non renseignée"
+                  ) : (
+                    <Link href={`/dossiers/${d.id}`} className="outline-none after:absolute after:inset-0 focus-visible:underline">
+                      {d.adresseLogement ?? "Adresse non renseignée"}
+                    </Link>
+                  )}
                 </TableCell>
                 <TableCell className="text-muted-foreground">{d.locataireNom ?? "—"}</TableCell>
                 <TableCell className="text-muted-foreground">{d.proprietaireNom ?? "—"}</TableCell>
@@ -79,7 +86,7 @@ export function ListeDossiers({ dossiers, filtre }: { dossiers: Dossier[]; filtr
                   {d.dateSortie ? formaterDate(d.dateSortie) : "—"}
                 </TableCell>
                 <TableCell className="tabular-nums text-muted-foreground">
-                  {d.dateSortie ? (
+                  {rangement === "CORBEILLE" && d.supprimeLe ? formaterDate(dateEffacement(d.supprimeLe)) : d.dateSortie ? (
                     <span
                       title={INFO_DELAI}
                       data-testid="date-restitution"
@@ -98,6 +105,7 @@ export function ListeDossiers({ dossiers, filtre }: { dossiers: Dossier[]; filtr
                     <Badge variant={statut.variante}>{statut.libelle}</Badge>
                   </div>
                 </TableCell>
+                <TableCell><ActionsDossier id={d.id} rangement={rangement} /></TableCell>
               </TableRow>
             );
           })}
