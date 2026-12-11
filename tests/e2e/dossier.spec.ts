@@ -468,7 +468,7 @@ test.describe("Écran du dossier", () => {
 
     await expect(page).toHaveURL(/\/$/);
     await expect(page.getByRole("link", { name: /En cours/ })).toContainText("0");
-    await expect(page.getByRole("link", { name: /Validés/ })).toContainText("1");
+    await expect(page.getByRole("link", { name: /Dossiers validés/ })).toContainText("1");
     expect(await prisma.dossier.count({ where: { id: d.id } })).toBe(0);
   });
 
@@ -491,7 +491,7 @@ test.describe("Écran du dossier", () => {
     await agence.semer({ adresseLogement: "Bien normal", locataireNom: "N", statut: "A_TRAITER" });
     const echec = await agence.semer({ adresseLogement: "Mauvais fichier", locataireNom: "C", statut: "A_TRAITER", analyse: "ECHEC" });
     await page.goto("/");
-    await expect(page.getByRole("link", { name: /À traiter/ })).toContainText("2");
+    await expect(page.getByRole("link", { name: /Dossiers créés/ })).toContainText("2");
     await page.goto(`/dossiers/${echec.id}`);
     await expect(page.getByRole("heading", { name: "L'analyse n'a pas abouti" })).toBeVisible();
     await page.getByRole("button", { name: "Supprimer le dossier" }).click();
@@ -500,7 +500,7 @@ test.describe("Écran du dossier", () => {
     await dialogue.getByLabel(/Saisissez SUPPRIMER/).fill("SUPPRIMER");
     await dialogue.getByRole("button", { name: "Supprimer définitivement" }).click();
     await expect(page).toHaveURL(/\/$/);
-    await expect(page.getByRole("link", { name: /À traiter/ })).toContainText("1");
+    await expect(page.getByRole("link", { name: /Dossiers créés/ })).toContainText("1");
     expect(await prisma.dossier.count({ where: { id: echec.id } })).toBe(0);
   });
 

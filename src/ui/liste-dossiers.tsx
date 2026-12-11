@@ -8,7 +8,7 @@ import { etatAnalyseEffectif } from "@/src/domain/statuts";
 import { formaterDate, plusUnMois } from "./dates";
 
 const STATUTS: Record<Statut, { libelle: string; variante: "accent" | "secondary" | "outline" }> = {
-  A_TRAITER: { libelle: "À traiter", variante: "outline" },
+  A_TRAITER: { libelle: "Créé", variante: "outline" },
   EN_COURS: { libelle: "En cours", variante: "accent" },
   VALIDE: { libelle: "Validé", variante: "secondary" },
 };
@@ -53,6 +53,7 @@ export function ListeDossiers({ dossiers, filtre }: { dossiers: Dossier[]; filtr
           <TableRow className="hover:bg-transparent">
             <TableHead>Logement</TableHead>
             <TableHead>Locataire</TableHead>
+            <TableHead>Propriétaire</TableHead>
             <TableHead>Sortie</TableHead>
             <TableHead>Restitution du dépôt</TableHead>
             <TableHead className="text-right">Statut</TableHead>
@@ -73,6 +74,7 @@ export function ListeDossiers({ dossiers, filtre }: { dossiers: Dossier[]; filtr
                   </Link>
                 </TableCell>
                 <TableCell className="text-muted-foreground">{d.locataireNom ?? "—"}</TableCell>
+                <TableCell className="text-muted-foreground">{d.proprietaireNom ?? "—"}</TableCell>
                 <TableCell className="tabular-nums text-muted-foreground">
                   {d.dateSortie ? formaterDate(d.dateSortie) : "—"}
                 </TableCell>

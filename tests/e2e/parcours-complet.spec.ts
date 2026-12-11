@@ -64,7 +64,7 @@ test("parcours complet : connexion par code, dossier, analyse, prix, validation,
 
     // 7. Retour à l'accueil : un dossier validé.
     await page.goto("/");
-    await expect(page.getByRole("link", { name: /Validés/ })).toContainText("1");
+    await expect(page.getByRole("link", { name: /Dossiers validés/ })).toContainText("1");
   } finally {
     await prisma.agence.delete({ where: { id: compte.id } }).catch(() => undefined);
   }

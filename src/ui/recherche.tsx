@@ -33,7 +33,7 @@ export function Recherche() {
         type="search"
         value={valeur}
         onChange={(e) => changer(e.target.value)}
-        placeholder="Rechercher une adresse, un locataire…"
+        placeholder="Rechercher une adresse, un locataire, un propriétaire…"
         aria-label="Rechercher un dossier"
         className="pl-9"
       />

@@ -3,6 +3,8 @@ import { sessionCourante } from "@/src/auth/session";
 import { compteurs, listerDossiers } from "@/src/dossiers/depot";
 import { Compteurs } from "@/src/ui/compteurs";
 import { BoutonCreer, ListeDossiers } from "@/src/ui/liste-dossiers";
+import { DateHeure } from "@/src/ui/date-heure";
+import { FiltreStatut } from "@/src/ui/filtre-statut";
 import { Recherche } from "@/src/ui/recherche";
 
 const STATUTS: readonly Statut[] = ["A_TRAITER", "EN_COURS", "VALIDE"];
@@ -27,12 +29,21 @@ export default async function Accueil({
 
   return (
     <div className="space-y-8">
+      <div className="space-y-1">
+        <p className="text-xl font-semibold tracking-tight">Bonjour et bienvenue sur chiffrEDL</p>
+        <DateHeure />
+      </div>
       <div className="flex items-center justify-between gap-4">
         <h1 className="text-2xl font-semibold tracking-tight">Dossiers</h1>
         {!aucunDossier && <BoutonCreer />}
       </div>
       <Compteurs valeurs={valeurs} statutActif={statut} q={q} />
-      {!aucunDossier && <Recherche />}
+      {!aucunDossier && (
+        <div className="flex flex-wrap items-center gap-3">
+          <FiltreStatut />
+          <Recherche />
+        </div>
+      )}
       <ListeDossiers dossiers={dossiers} filtre={Boolean(q || statut) && !aucunDossier} />
     </div>
   );

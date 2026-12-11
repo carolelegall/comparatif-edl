@@ -16,9 +16,9 @@ test.describe("Accueil", () => {
     await expect(page.getByText(agence.nom)).toBeVisible();
 
     const carte = (nom: string) => page.getByRole("link", { name: new RegExp(nom) });
-    await expect(carte("À traiter")).toContainText("1");
-    await expect(carte("En cours")).toContainText("1");
-    await expect(carte("Validés")).toContainText("1");
+    await expect(carte("Dossiers créés")).toContainText("1");
+    await expect(carte("Dossiers en cours")).toContainText("1");
+    await expect(carte("Dossiers validés")).toContainText("1");
     await expect(page.getByRole("row")).toHaveCount(4); // en-tête + 3 dossiers
 
     // Date limite indicative : sortie + 1 mois.
@@ -34,16 +34,16 @@ test.describe("Accueil", () => {
     await expect(sansDate.getByTestId("date-restitution")).toHaveCount(0);
     await expect(sansDate).not.toContainText(/\d{2}\/\d{2}\/\d{4}/);
 
-    await carte("En cours").click();
+    await carte("Dossiers en cours").click();
     await expect(page).toHaveURL(/statut=EN_COURS/);
     await expect(page.getByRole("row")).toHaveCount(2);
     await expect(page.getByRole("row", { name: /Foch/ })).toBeVisible();
 
-    await carte("En cours").click(); // re-clic : retire le filtre
+    await carte("Dossiers en cours").click(); // re-clic : retire le filtre
     await expect(page).not.toHaveURL(/statut=/);
     await expect(page.getByRole("row")).toHaveCount(4);
 
-    await page.getByPlaceholder("Rechercher une adresse, un locataire…").fill("Lilas");
+    await page.getByPlaceholder("Rechercher une adresse, un locataire, un propriétaire…").fill("Lilas");
     await expect(page).toHaveURL(/q=Lilas/);
     await expect(page.getByRole("row")).toHaveCount(2);
     await expect(page.getByRole("row", { name: /Lilas/ })).toBeVisible();

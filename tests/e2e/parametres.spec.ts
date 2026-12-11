@@ -11,7 +11,7 @@ test.describe("Paramètres de l'agence", () => {
   test("accès depuis le menu, saisie, logo, enregistrement et rechargement", async ({ agence, page }) => {
     await page.goto("/");
     await page.getByRole("button", { name: agence.nom }).click();
-    await page.getByRole("menuitem", { name: "Paramètres de l'agence" }).click();
+    await page.getByRole("menuitem", { name: "Mon agence" }).click();
     await expect(page).toHaveURL(/\/parametres$/);
     await expect(page.getByRole("heading", { name: "Paramètres de l'agence", level: 1 })).toBeVisible();
     for (const s of ["Logo et nom", "Identité légale", "Coordonnées", "Mentions complémentaires"]) {

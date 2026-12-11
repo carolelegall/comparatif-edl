@@ -2,6 +2,7 @@
 
 import { ChevronDown, FileCheck2 } from "lucide-react";
 import Link from "next/link";
+import { seDeconnecter } from "./menu-lateral";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -11,14 +12,9 @@ import {
 } from "@/components/ui/dropdown-menu";
 
 export function Entete({ agenceNom }: { agenceNom: string }) {
-  async function seDeconnecter() {
-    await fetch("/api/auth/deconnexion", { method: "POST", redirect: "manual" });
-    window.location.assign("/connexion");
-  }
-
   return (
-    <header className="border-b bg-card">
-      <div className="mx-auto flex h-16 w-full max-w-5xl items-center group-has-[[data-pleine-largeur]]/app:max-w-[88rem] justify-between px-6">
+    <header className="sticky top-0 z-20 border-b bg-card">
+      <div className="flex h-16 w-full items-center justify-between px-6">
         <Link href="/" className="flex items-center gap-2.5 font-semibold tracking-tight">
           <span className="flex size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
             <FileCheck2 className="size-4" aria-hidden />
@@ -34,7 +30,10 @@ export function Entete({ agenceNom }: { agenceNom: string }) {
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
             <DropdownMenuItem asChild>
-              <Link href="/parametres">Paramètres de l&apos;agence</Link>
+              <Link href="/parametres">Mon agence</Link>
+            </DropdownMenuItem>
+            <DropdownMenuItem asChild>
+              <Link href="/compte">Mon compte</Link>
             </DropdownMenuItem>
             <DropdownMenuItem onSelect={seDeconnecter}>Déconnexion</DropdownMenuItem>
           </DropdownMenuContent>

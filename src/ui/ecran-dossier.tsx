@@ -19,7 +19,7 @@ import { SupprimerDossier } from "./supprimer-dossier";
 import { TableauImputations } from "./tableau-imputations";
 
 const STATUTS = {
-  A_TRAITER: { libelle: "À traiter", variante: "outline" },
+  A_TRAITER: { libelle: "Créé", variante: "outline" },
   EN_COURS: { libelle: "En cours", variante: "accent" },
   VALIDE: { libelle: "Validé", variante: "secondary" },
 } as const;
