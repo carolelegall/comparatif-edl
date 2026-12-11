@@ -14,7 +14,7 @@ const inter = localFont({
 });
 
 export const metadata: Metadata = {
-  title: "Comparatif EDL",
+  title: "chiffrEDL",
   description: "Comparez les états des lieux d'entrée et de sortie et préparez la restitution du dépôt de garantie.",
 };
 

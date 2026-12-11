@@ -75,6 +75,12 @@ export function LigneImputation({ ligne: l, photosDossier, actions }: { ligne: L
           onSave={(v) => modifier({ [cle]: v }, { [cle]: v } as Partial<LigneVue>)}
         />
         {obs && <p className="line-clamp-2 px-1.5 text-[11px] leading-snug text-muted-foreground" title={obs}>{obs}</p>}
+        <div className="mt-1 px-1.5">
+          <PhotosLigne
+            ligne={l} photosDossier={photosDossier} onLigne={actions.onLigne} executer={actions.executer}
+            role={role === "Entrée" ? "ENTREE" : "SORTIE"} ajout={role === "Sortie"}
+          />
+        </div>
       </>
     );
   };
@@ -106,9 +112,6 @@ export function LigneImputation({ ligne: l, photosDossier, actions }: { ligne: L
       </td>
       <td className="px-1 py-2">{cellEtat("Entrée")}</td>
       <td className="px-1 py-2">{cellEtat("Sortie")}</td>
-      <td className="px-1 py-2">
-        <PhotosLigne ligne={l} photosDossier={photosDossier} onLigne={actions.onLigne} executer={actions.executer} />
-      </td>
       <td className="px-1 py-2">
         {l.detailMenage ? (
           <DetailMenageLigne ligne={l} detail={l.detailMenage} modifier={modifier} />

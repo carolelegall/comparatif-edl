@@ -23,7 +23,7 @@ export function Entete({ agenceNom }: { agenceNom: string }) {
           <span className="flex size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
             <FileCheck2 className="size-4" aria-hidden />
           </span>
-          Comparatif EDL
+          chiffrEDL
         </Link>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>

@@ -17,6 +17,10 @@ export type Executer = <T>(
 
 type Props = {
   ligne: LigneVue;
+  /** Photos d'un seul constat (sous l'état d'entrée ou de sortie) ; la visionneuse montre toujours les deux. */
+  role?: PhotoVue["role"];
+  /** Affiche le bouton « Changer / ajouter une photo ». */
+  ajout?: boolean;
   photosDossier: PhotoVue[];
   onLigne: (l: LigneVue) => void;
   executer: Executer;
@@ -28,43 +32,45 @@ const urlMiniature = (id: string) => `/api/fichiers/${id}?taille=miniature`;
 const libelleRole = (p: PhotoVue) => (p.role === "ENTREE" ? "à l'entrée" : "à la sortie");
 
 /** Vignettes de la ligne (agrandissables) et bouton « Changer / ajouter une photo ». */
-export function PhotosLigne({ ligne, photosDossier, onLigne, executer }: Props) {
+export function PhotosLigne({ ligne, photosDossier, onLigne, executer, role, ajout = true }: Props) {
   const [visionneuse, setVisionneuse] = useState(false);
   const [choix, setChoix] = useState(false);
   // La photo de la dégradation (sortie) d'abord ; la photo d'entrée sert de comparaison dans la visionneuse.
   const photos = [...ligne.photos].sort((a, b) => (a.role === b.role ? 0 : a.role === "SORTIE" ? -1 : 1));
+  const affichees = role ? photos.filter((p) => p.role === role) : photos;
+  if (affichees.length === 0 && !ajout) return null;
 
   return (
-    <div className="flex items-center gap-1">
-      {photos.slice(0, 2).map((p) => (
+    <div className="flex flex-wrap items-center gap-1">
+      {affichees.slice(0, 2).map((p) => (
         <button
           key={p.id}
           type="button"
           aria-label={`Agrandir la photo ${libelleRole(p)}`}
           onClick={() => setVisionneuse(true)}
-          className="size-10 shrink-0 overflow-hidden rounded-md border bg-muted outline-none transition-shadow hover:ring-2 hover:ring-primary/40 focus-visible:ring-[3px] focus-visible:ring-ring/50"
+          className="h-14 w-[4.5rem] shrink-0 overflow-hidden rounded-md border bg-muted outline-none transition-shadow hover:ring-2 hover:ring-primary/40 focus-visible:ring-[3px] focus-visible:ring-ring/50"
         >
           {/* eslint-disable-next-line @next/next/no-img-element -- images protégées par la session, servies par notre API */}
           <img src={urlMiniature(p.id)} alt={`Photo ${libelleRole(p)}`} loading="lazy" className="size-full object-cover" />
         </button>
       ))}
-      {photos.length > 2 && (
+      {affichees.length > 2 && (
         <button type="button" onClick={() => setVisionneuse(true)} className="text-xs font-medium text-muted-foreground hover:text-foreground">
-          +{photos.length - 2}
+          +{affichees.length - 2}
         </button>
       )}
-      <button
+      {ajout && <button
         type="button"
         aria-label="Changer / ajouter une photo"
         title="Changer / ajouter une photo"
         onClick={() => setChoix(true)}
         className={cn(
-          "flex size-10 shrink-0 items-center justify-center rounded-md text-muted-foreground outline-none transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:ring-[3px] focus-visible:ring-ring/40",
-          photos.length === 0 && "border border-dashed",
+          "flex size-8 shrink-0 items-center justify-center rounded-md text-muted-foreground outline-none transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:ring-[3px] focus-visible:ring-ring/40",
+          ligne.photos.length === 0 && "border border-dashed",
         )}
       >
         <ImagePlus className="size-4" aria-hidden />
-      </button>
+      </button>}
 
       {visionneuse && <Visionneuse ligne={ligne} photos={photos} onClose={() => setVisionneuse(false)} onLigne={onLigne} executer={executer} />}
       {choix && <DialogueChoixPhoto ligne={ligne} photosDossier={photosDossier} onClose={() => setChoix(false)} onLigne={onLigne} executer={executer} />}

@@ -18,7 +18,7 @@ type Props = {
   ajouterLigne: (piece: string) => Promise<boolean>;
 };
 
-const COLONNES = ["Élément", "Entrée", "Sortie", "Photo", "Travaux", "Domaine", "Qté", "Unité", "PU TTC", "Vétusté %", "Part locataire %", "Total TTC", ""];
+const COLONNES = ["Élément", "Entrée", "Sortie", "Travaux", "Domaine", "Qté", "Unité", "PU TTC", "Vétusté %", "Part locataire %", "Total TTC", ""];
 
 /** Tableau des imputations : une ligne par dégradation, regroupées par pièce (repliables, sous-total net). */
 export function TableauImputations({ lignes, photosDossier, actions, ajouterLigne }: Props) {
