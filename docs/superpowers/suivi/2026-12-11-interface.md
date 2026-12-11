@@ -31,5 +31,7 @@ Connexion faible : enregistrer et pousser après chaque étape.
 - Archives et stockage : expliqué à l'administratrice qu'archiver ne coûte rien de plus ; la vraie question est la durée de conservation (à définir, RGPD).
 
 ## Ensuite
-- Accueil sur le modèle de la maquette de l'administratrice (capture reçue) : menu pleine hauteur avec logo et carte agence en haut, date au-dessus de « Bonjour, bienvenue sur chiffrEDL » et sous-titre, bouton « Nouveau dossier » en haut à droite, cartes de chiffres avec icône à droite et sous-texte, bloc blanc « Dossiers récents » contenant recherche + filtre + tableau ; sable à la place du gris, le reste en blanc.
+- [x] Accueil sur le modèle de la maquette de l'administratrice (capture reçue) : menu pleine hauteur avec logo et carte agence en haut, date au-dessus de « Bonjour, bienvenue sur chiffrEDL » et sous-titre, bouton « Nouveau dossier » en haut à droite, cartes de chiffres avec icône à droite et sous-texte, bloc blanc « Dossiers récents » contenant recherche + filtre + tableau ; sable à la place du gris, le reste en blanc.
 - Logo de l'administratrice à intégrer (en attente du fichier).
+- Fait : accueil sur le modèle de la maquette (menu pleine hauteur avec logo et carte agence, réduit aux icônes sur l'écran du dossier ; cartes blanches sur fond sable). Tous les tests passent (unitaires, intégration, navigateur).
+- À faire : intégrer le logo ; mettre le serveur à jour (`sudo bash deploy/mettre-a-jour.sh`).
