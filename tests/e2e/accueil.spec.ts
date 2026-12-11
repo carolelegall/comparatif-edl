@@ -63,4 +63,16 @@ test.describe("Accueil", () => {
     await expect(page.getByRole("row", { name: /rue A/ })).toContainText("Analyse en cours…");
     await expect(page.getByRole("row", { name: /rue B/ })).toContainText("Analyse impossible");
   });
+
+  // Capture pour la revue visuelle : CAPTURE_ACCUEIL=/chemin/accueil.png npm run test:e2e -- tests/e2e/accueil.spec.ts -g capture
+  test("capture de l'accueil (revue visuelle)", async ({ page, agence }) => {
+    test.skip(!process.env.CAPTURE_ACCUEIL, "variable CAPTURE_ACCUEIL absente");
+    await agence.semer({ adresseLogement: "12 rue des Lilas, 44000 Nantes", locataireNom: "M. Durand", proprietaireNom: "SCI Les Tilleuls", statut: "A_TRAITER", dateSortie: new Date("2026-12-02T12:00:00Z") });
+    await agence.semer({ adresseLogement: "4 avenue Foch, 35000 Rennes", locataireNom: "Mme Petit", proprietaireNom: "M. Leroy", statut: "EN_COURS", dateSortie: new Date("2026-11-28T12:00:00Z") });
+    await agence.semer({ adresseLogement: "8 quai Duguay-Trouin, 29200 Brest", locataireNom: "M. Martin", proprietaireNom: "Mme Garnier", statut: "VALIDE", dateSortie: new Date("2026-11-15T12:00:00Z") });
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/");
+    await expect(page.getByTestId("date-heure")).not.toHaveText("");
+    await page.screenshot({ path: process.env.CAPTURE_ACCUEIL, fullPage: true });
+  });
 });
