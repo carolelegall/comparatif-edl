@@ -24,7 +24,7 @@ test("parcours complet : connexion par code, dossier, analyse, prix, validation,
     await expect.poll(() => dernierCodePour(compte.email), { timeout: 20_000 }).toMatch(/^\d{6}$/);
     await page.getByLabel("Code").fill(dernierCodePour(compte.email)!);
     await page.getByRole("button", { name: "Valider" }).click();
-    await expect(page.getByText(nom)).toBeVisible();
+    await expect(page.getByRole("button", { name: nom })).toBeVisible();
     await expect(page.getByText("Aucun dossier pour l'instant")).toBeVisible();
 
     // 2. Création du dossier avec les deux états des lieux.

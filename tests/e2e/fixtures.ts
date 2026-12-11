@@ -8,6 +8,7 @@ import { COOKIE_SESSION, creerSession } from "@/src/auth/session";
 export type DossierSemis = {
   adresseLogement: string;
   locataireNom: string;
+  proprietaireNom?: string;
   statut?: Statut;
   analyse?: Analyse;
   dateSortie?: Date | null;

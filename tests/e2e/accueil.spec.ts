@@ -13,7 +13,7 @@ test.describe("Accueil", () => {
     await agence.semer({ adresseLogement: "8 quai Duguay-Trouin, Brest", locataireNom: "M. Martin", statut: "VALIDE" });
 
     await page.goto("/");
-    await expect(page.getByText(agence.nom)).toBeVisible();
+    await expect(page.getByRole("button", { name: agence.nom })).toBeVisible();
 
     const carte = (nom: string) => page.getByRole("link", { name: new RegExp(nom) });
     await expect(carte("Dossiers créés")).toContainText("1");
