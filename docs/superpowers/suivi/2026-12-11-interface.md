@@ -39,4 +39,4 @@ Connexion faible : enregistrer et pousser après chaque étape.
 ## Couleurs du logo (11 décembre, fin de séance)
 - L'administratrice a fourni un logo provisoire (bleu nuit et or) : recadré dans `public/marque/logo-chiffredl.jpg` (logo) et `public/marque/icone-chiffredl.jpg` (maison seule, menu réduit). À remplacer par le logo définitif.
 - Palette : boutons principaux (Valider le dossier, Nouveau dossier) bleu nuit ; menu de gauche bleu nuit (fond du logo) avec texte crème et touches dorées ; fond sable clair ; cartes blanches.
-- Enregistré avant vérification complète (l'administratrice a dû couper) : à la reprise, lancer les tests (`npm test`, `npm run test:e2e`), faire des captures et les montrer, puis mise à jour du serveur (`sudo bash deploy/mettre-a-jour.sh`).
+- Vérifié le 13 décembre : tous les tests passent (369 unitaires et intégration, 64 navigateur) ; captures envoyées à l'administratrice. Reste : ses retours, puis mise à jour du serveur.
