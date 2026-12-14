@@ -40,3 +40,11 @@ Connexion faible : enregistrer et pousser après chaque étape.
 - L'administratrice a fourni un logo provisoire (bleu nuit et or) : recadré dans `public/marque/logo-chiffredl.jpg` (logo) et `public/marque/icone-chiffredl.jpg` (maison seule, menu réduit). À remplacer par le logo définitif.
 - Palette : boutons principaux (Valider le dossier, Nouveau dossier) bleu nuit ; menu de gauche bleu nuit (fond du logo) avec texte crème et touches dorées ; fond sable clair ; cartes blanches.
 - Vérifié le 13 décembre : tous les tests passent (369 unitaires et intégration, 64 navigateur) ; captures envoyées à l'administratrice. Reste : ses retours, puis mise à jour du serveur.
+
+## Grille de vétusté LegalPlace (14 décembre) — décisions de l'administratrice
+- Appliquer la grille de https://www.legalplace.fr/guides/grille-de-vetuste/ : par élément, durée de vie, franchise, taux d'abattement annuel, part résiduelle.
+  Calcul : usure = (années − franchise) × taux, plafonnée à 100 − part résiduelle ; part locataire = 100 − usure.
+  Exemple de la page : peinture (franchise 1 an, 15 %/an, 10 % résiduel), 5 ans → 40 % locataire ; 10 ans → 10 %.
+- Élément « état d'usage » à l'entrée : considéré comme déjà à mi-vie (années comptées = durée d'occupation + moitié de la durée de vie).
+- Éléments hors grille : portes intérieures, placards, plinthes, fenêtres et vitrages → valeurs du parquet (20 ans, 5 ans, 5 %, 25 %) ; volets, interphone, boîte aux lettres → valeurs de la quincaillerie (10 ans, 2 ans, 10 %, 20 %).
+- Pendant ce temps : mise à jour du serveur bloquée, l'administratrice ne retrouve plus le mot de passe SSH du VPS (utilisateur ubuntu). L'espace client OVH (VPS-1 2027, OpenStack) ne propose pas de réinitialisation ; solution de repli : mode rescue.
