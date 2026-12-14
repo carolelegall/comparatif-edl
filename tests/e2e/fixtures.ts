@@ -35,7 +35,7 @@ async function jpeg(couleur: string, largeur = 640, hauteur = 420) {
 /** Dossier de démonstration : 2 pièces, 4 lignes (une avec photos d'entrée et de sortie), 1 retenue. */
 async function creerDossierDetaille(agenceId: string): Promise<DossierDetaille> {
   const [lineaire, sans] = await Promise.all([
-    prisma.categorieVetuste.findUniqueOrThrow({ where: { code: "QUINCAILLERIE" } }),
+    prisma.categorieVetuste.findUniqueOrThrow({ where: { code: "PEINTURE" } }),
     prisma.categorieVetuste.findUniqueOrThrow({ where: { code: "SANS" } }),
   ]);
   const dossier = await prisma.dossier.create({
