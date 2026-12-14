@@ -128,7 +128,7 @@ export function construireLignes(
       categorieId: cat.id,
       // Repris par le propriétaire : 0 % figé (pctModifie), pour qu'un changement de dates ne le recalcule pas.
       ...(reprisProprietaire || laisse ? { pctModifie: true } : {}),
-      pctLocataire: reprisProprietaire ? 0 : laisse ? null : pctLocataire({ code: cat.code, libelle: cat.libelle, type: cat.type, dureeVieAns: cat.dureeVieAns }, etatEntree, ctx.dureeAnnees),
+      pctLocataire: reprisProprietaire ? 0 : laisse ? null : pctLocataire({ code: cat.code, libelle: cat.libelle, type: cat.type, dureeVieAns: cat.dureeVieAns, franchiseAns: cat.franchiseAns, tauxAnnuel: cat.tauxAnnuel, partResiduelle: cat.partResiduelle }, etatEntree, ctx.dureeAnnees),
       quantite: quantiteValide ? k.quantite : 1,
       unite: k.unite.trim() || "u",
       prixUnitaireCentimes,
@@ -192,7 +192,7 @@ function ajouterForfaitsDeplacement(
       travaux: f.travaux,
       domaine: f.domaine,
       categorieId: cat.id,
-      pctLocataire: pctLocataire({ code: cat.code, libelle: cat.libelle, type: cat.type, dureeVieAns: cat.dureeVieAns }, "NC", null),
+      pctLocataire: pctLocataire({ code: cat.code, libelle: cat.libelle, type: cat.type, dureeVieAns: cat.dureeVieAns, franchiseAns: cat.franchiseAns, tauxAnnuel: cat.tauxAnnuel, partResiduelle: cat.partResiduelle }, "NC", null),
       quantite: 1,
       unite: poste.unite,
       prixUnitaireCentimes: poste.surDevisParDefaut ? null : poste.prixCentimes,

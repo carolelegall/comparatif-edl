@@ -1,56 +1,164 @@
 [
   {
-    "code": "REVETEMENT",
-    "libelle": "Revêtements (peinture, papier peint, sols plastiques, moquette, parquet stratifié)",
+    "code": "PEINTURE",
+    "libelle": "Peintures, papiers peints, enduits, crépi",
     "type": "LINEAIRE",
-    "dureeVieAns": 7
+    "dureeVieAns": 7,
+    "franchiseAns": 1,
+    "tauxAnnuel": 15,
+    "partResiduelle": 10
   },
   {
-    "code": "L5",
-    "libelle": "Abattant WC",
+    "code": "MOQUETTE",
+    "libelle": "Moquette et aiguilletté",
     "type": "LINEAIRE",
-    "dureeVieAns": 5
+    "dureeVieAns": 7,
+    "franchiseAns": 1,
+    "tauxAnnuel": 15,
+    "partResiduelle": 10
   },
   {
-    "code": "L8",
-    "libelle": "Électroménager, luminaires",
+    "code": "PARQUET",
+    "libelle": "Parquet (lames, stratifié, ponçage, vitrification)",
     "type": "LINEAIRE",
-    "dureeVieAns": 8
+    "dureeVieAns": 20,
+    "franchiseAns": 5,
+    "tauxAnnuel": 5,
+    "partResiduelle": 25
   },
   {
-    "code": "L10",
-    "libelle": "Robinetterie, mécanisme de chasse, quincaillerie, bouches VMC",
+    "code": "CARRELAGE",
+    "libelle": "Carrelage de sol",
     "type": "LINEAIRE",
-    "dureeVieAns": 10
+    "dureeVieAns": 20,
+    "franchiseAns": 5,
+    "tauxAnnuel": 5,
+    "partResiduelle": 25
   },
   {
-    "code": "L15",
-    "libelle": "Volets roulants, chauffe-eau, radiateurs, prises/interrupteurs, placards, plinthes",
+    "code": "FAIENCE",
+    "libelle": "Faïence murale",
     "type": "LINEAIRE",
-    "dureeVieAns": 15
+    "dureeVieAns": 20,
+    "franchiseAns": 10,
+    "tauxAnnuel": 8,
+    "partResiduelle": 20
   },
   {
-    "code": "L20",
-    "libelle": "Sanitaires, portes intérieures",
+    "code": "DALLES_PLASTIQUES",
+    "libelle": "Dalles plastiques et sols souples",
     "type": "LINEAIRE",
-    "dureeVieAns": 20
+    "dureeVieAns": 15,
+    "franchiseAns": 5,
+    "tauxAnnuel": 8,
+    "partResiduelle": 20
   },
   {
-    "code": "L25",
-    "libelle": "Carrelage, faïence, parquet massif, menuiseries extérieures",
+    "code": "PLOMBERIE",
+    "libelle": "Plomberie, canalisations (siphon, mécanisme de chasse…)",
     "type": "LINEAIRE",
-    "dureeVieAns": 25
+    "dureeVieAns": 15,
+    "franchiseAns": 5,
+    "tauxAnnuel": 8,
+    "partResiduelle": 20
+  },
+  {
+    "code": "CHAUFFAGE",
+    "libelle": "Chauffage (radiateurs, robinets thermostatiques)",
+    "type": "LINEAIRE",
+    "dureeVieAns": 25,
+    "franchiseAns": 5,
+    "tauxAnnuel": 4,
+    "partResiduelle": 20
+  },
+  {
+    "code": "APPAREILS_CHAUFFAGE",
+    "libelle": "Appareils électriques ou gaz de chauffage (chauffe-eau, chaudière)",
+    "type": "LINEAIRE",
+    "dureeVieAns": 15,
+    "franchiseAns": 5,
+    "tauxAnnuel": 8,
+    "partResiduelle": 20
+  },
+  {
+    "code": "ELECTRICITE",
+    "libelle": "Réseau électrique (prises, interrupteurs, luminaires, sonnette…)",
+    "type": "LINEAIRE",
+    "dureeVieAns": 20,
+    "franchiseAns": 5,
+    "tauxAnnuel": 5,
+    "partResiduelle": 25
+  },
+  {
+    "code": "QUINCAILLERIE",
+    "libelle": "Quincaillerie (serrures, poignées, paumelles, verrous, bouches VMC…)",
+    "type": "LINEAIRE",
+    "dureeVieAns": 10,
+    "franchiseAns": 2,
+    "tauxAnnuel": 10,
+    "partResiduelle": 20
+  },
+  {
+    "code": "ROBINETTERIE",
+    "libelle": "Robinetterie (robinets, mitigeurs, douchette, pommeau)",
+    "type": "LINEAIRE",
+    "dureeVieAns": 10,
+    "franchiseAns": 2,
+    "tauxAnnuel": 10,
+    "partResiduelle": 20
+  },
+  {
+    "code": "SANITAIRES",
+    "libelle": "Appareils sanitaires (WC, lavabo, baignoire, abattant…)",
+    "type": "LINEAIRE",
+    "dureeVieAns": 20,
+    "franchiseAns": 5,
+    "tauxAnnuel": 5,
+    "partResiduelle": 25
+  },
+  {
+    "code": "ELECTROMENAGER",
+    "libelle": "Appareils ménagers (plaque, hotte, électroménager)",
+    "type": "LINEAIRE",
+    "dureeVieAns": 8,
+    "franchiseAns": 5,
+    "tauxAnnuel": 2,
+    "partResiduelle": 25
+  },
+  {
+    "code": "MENUISERIES",
+    "libelle": "Portes intérieures, placards, plinthes, fenêtres et vitrages (hors grille : valeurs du parquet)",
+    "type": "LINEAIRE",
+    "dureeVieAns": 20,
+    "franchiseAns": 5,
+    "tauxAnnuel": 5,
+    "partResiduelle": 25
+  },
+  {
+    "code": "VOLETS_DIVERS",
+    "libelle": "Volets, interphone, boîte aux lettres (hors grille : valeurs de la quincaillerie)",
+    "type": "LINEAIRE",
+    "dureeVieAns": 10,
+    "franchiseAns": 2,
+    "tauxAnnuel": 10,
+    "partResiduelle": 20
   },
   {
     "code": "DEFAUT",
-    "libelle": "Élément non classé (durée par défaut)",
+    "libelle": "Élément non classé (valeurs de la quincaillerie)",
     "type": "LINEAIRE",
-    "dureeVieAns": 10
+    "dureeVieAns": 10,
+    "franchiseAns": 2,
+    "tauxAnnuel": 10,
+    "partResiduelle": 20
   },
   {
     "code": "SANS",
     "libelle": "Sans vétusté (clés, badges, télécommandes, nettoyage, éléments manquants, joints silicone, flexible de douche, trous dans la faïence)",
     "type": "SANS_VETUSTE",
-    "dureeVieAns": null
+    "dureeVieAns": null,
+    "franchiseAns": null,
+    "tauxAnnuel": null,
+    "partResiduelle": null
   }
 ]

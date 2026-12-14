@@ -244,7 +244,7 @@ export async function analyserDossier(
     const duree = dureeOccupationAnnees(dateEntree, dateSortie);
     if (duree.erreur === "SORTIE_AVANT_ENTREE") avertissements.push(MSG_INVERSE);
 
-    const [postes, categories] = await Promise.all([prisma.poste.findMany(), prisma.categorieVetuste.findMany()]);
+    const [postes, categories] = await Promise.all([prisma.poste.findMany(), prisma.categorieVetuste.findMany({ where: { actif: true } })]);
     await etape("COMPARAISON");
     signal.throwIfAborted();
     const comparaison = await ia.comparer({

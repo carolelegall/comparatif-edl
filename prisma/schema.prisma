@@ -116,6 +116,13 @@ model CategorieVetuste {
   libelle     String
   type        TypeVetuste
   dureeVieAns Int?
+  /// Grille de vétusté (LegalPlace) : années sans usure, taux d'abattement annuel (%), part toujours due par le locataire (%).
+  /// Absents : ancien calcul linéaire (catégories antérieures, gardées pour les dossiers existants).
+  franchiseAns   Float?
+  tauxAnnuel     Float?
+  partResiduelle Float?
+  /// Catégorie proposée à l'IA et utilisée pour les nouvelles analyses.
+  actif       Boolean     @default(true)
   postes      Poste[]
   lignes      Ligne[]
 }

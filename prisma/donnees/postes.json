@@ -6,7 +6,7 @@
     "unite": "u",
     "prixCentimes": 4700,
     "surDevisParDefaut": false,
-    "categorie": "L8",
+    "categorie": "ELECTRICITE",
     "aValider": false
   },
   {
@@ -26,7 +26,7 @@
     "unite": "u",
     "prixCentimes": 4400,
     "surDevisParDefaut": false,
-    "categorie": "L10",
+    "categorie": "VOLETS_DIVERS",
     "aValider": false
   },
   {
@@ -36,7 +36,7 @@
     "unite": "u",
     "prixCentimes": 700,
     "surDevisParDefaut": false,
-    "categorie": "L8",
+    "categorie": "ELECTRICITE",
     "aValider": false
   },
   {
@@ -56,7 +56,7 @@
     "unite": "u",
     "prixCentimes": 700,
     "surDevisParDefaut": false,
-    "categorie": "L15",
+    "categorie": "ELECTRICITE",
     "aValider": false
   },
   {
@@ -66,7 +66,7 @@
     "unite": "u",
     "prixCentimes": 1100,
     "surDevisParDefaut": false,
-    "categorie": "L15",
+    "categorie": "ELECTRICITE",
     "aValider": false
   },
   {
@@ -76,7 +76,7 @@
     "unite": "u",
     "prixCentimes": 1400,
     "surDevisParDefaut": false,
-    "categorie": "L15",
+    "categorie": "ELECTRICITE",
     "aValider": false
   },
   {
@@ -96,7 +96,7 @@
     "unite": "u",
     "prixCentimes": 1100,
     "surDevisParDefaut": false,
-    "categorie": "L15",
+    "categorie": "ELECTRICITE",
     "aValider": false
   },
   {
@@ -106,7 +106,7 @@
     "unite": "u",
     "prixCentimes": 2800,
     "surDevisParDefaut": false,
-    "categorie": "L15",
+    "categorie": "ELECTRICITE",
     "aValider": false
   },
   {
@@ -116,7 +116,7 @@
     "unite": "u",
     "prixCentimes": 1800,
     "surDevisParDefaut": false,
-    "categorie": "L15",
+    "categorie": "ELECTRICITE",
     "aValider": false
   },
   {
@@ -126,7 +126,7 @@
     "unite": "u",
     "prixCentimes": 2600,
     "surDevisParDefaut": false,
-    "categorie": "L15",
+    "categorie": "ELECTRICITE",
     "aValider": false
   },
   {
@@ -146,7 +146,7 @@
     "unite": "u",
     "prixCentimes": 3100,
     "surDevisParDefaut": false,
-    "categorie": "L15",
+    "categorie": "ELECTRICITE",
     "aValider": false
   },
   {
@@ -166,7 +166,7 @@
     "unite": "u",
     "prixCentimes": 2800,
     "surDevisParDefaut": false,
-    "categorie": "L10",
+    "categorie": "QUINCAILLERIE",
     "aValider": false
   },
   {
@@ -176,7 +176,7 @@
     "unite": "u",
     "prixCentimes": 12200,
     "surDevisParDefaut": false,
-    "categorie": "L10",
+    "categorie": "QUINCAILLERIE",
     "aValider": false
   },
   {
@@ -186,7 +186,7 @@
     "unite": "u",
     "prixCentimes": 1500,
     "surDevisParDefaut": false,
-    "categorie": "L10",
+    "categorie": "QUINCAILLERIE",
     "aValider": false
   },
   {
@@ -196,7 +196,7 @@
     "unite": "u",
     "prixCentimes": 2400,
     "surDevisParDefaut": false,
-    "categorie": "L10",
+    "categorie": "QUINCAILLERIE",
     "aValider": false
   },
   {
@@ -206,7 +206,7 @@
     "unite": "u",
     "prixCentimes": 4100,
     "surDevisParDefaut": false,
-    "categorie": "L10",
+    "categorie": "QUINCAILLERIE",
     "aValider": false
   },
   {
@@ -216,7 +216,7 @@
     "unite": "u",
     "prixCentimes": 2100,
     "surDevisParDefaut": false,
-    "categorie": "L10",
+    "categorie": "QUINCAILLERIE",
     "aValider": false
   },
   {
@@ -226,7 +226,7 @@
     "unite": "u",
     "prixCentimes": 1600,
     "surDevisParDefaut": false,
-    "categorie": "L10",
+    "categorie": "VOLETS_DIVERS",
     "aValider": false
   },
   {
@@ -236,7 +236,7 @@
     "unite": "u",
     "prixCentimes": 2900,
     "surDevisParDefaut": false,
-    "categorie": "L10",
+    "categorie": "QUINCAILLERIE",
     "aValider": false
   },
   {
@@ -246,7 +246,7 @@
     "unite": "u",
     "prixCentimes": 2400,
     "surDevisParDefaut": false,
-    "categorie": "L15",
+    "categorie": "VOLETS_DIVERS",
     "aValider": false
   },
   {
@@ -256,7 +256,7 @@
     "unite": "u",
     "prixCentimes": 2800,
     "surDevisParDefaut": false,
-    "categorie": "L10",
+    "categorie": "QUINCAILLERIE",
     "aValider": false
   },
   {
@@ -266,7 +266,7 @@
     "unite": "u",
     "prixCentimes": 6500,
     "surDevisParDefaut": false,
-    "categorie": "L15",
+    "categorie": "MENUISERIES",
     "aValider": false
   },
   {
@@ -276,7 +276,7 @@
     "unite": "u",
     "prixCentimes": 2800,
     "surDevisParDefaut": false,
-    "categorie": "L10",
+    "categorie": "QUINCAILLERIE",
     "aValider": false
   },
   {
@@ -286,7 +286,7 @@
     "unite": "u",
     "prixCentimes": 3300,
     "surDevisParDefaut": false,
-    "categorie": "L15",
+    "categorie": "VOLETS_DIVERS",
     "aValider": false
   },
   {
@@ -296,7 +296,7 @@
     "unite": "u",
     "prixCentimes": 700,
     "surDevisParDefaut": false,
-    "categorie": "L10",
+    "categorie": "QUINCAILLERIE",
     "aValider": false
   },
   {
@@ -306,7 +306,7 @@
     "unite": "u",
     "prixCentimes": 800,
     "surDevisParDefaut": false,
-    "categorie": "L10",
+    "categorie": "QUINCAILLERIE",
     "aValider": false
   },
   {
@@ -316,7 +316,7 @@
     "unite": "u",
     "prixCentimes": 5700,
     "surDevisParDefaut": false,
-    "categorie": "L15",
+    "categorie": "VOLETS_DIVERS",
     "aValider": false
   },
   {
@@ -326,7 +326,7 @@
     "unite": "u",
     "prixCentimes": 4100,
     "surDevisParDefaut": false,
-    "categorie": "L20",
+    "categorie": "MENUISERIES",
     "aValider": false
   },
   {
@@ -336,7 +336,7 @@
     "unite": "ml",
     "prixCentimes": 900,
     "surDevisParDefaut": false,
-    "categorie": "L15",
+    "categorie": "MENUISERIES",
     "aValider": false
   },
   {
@@ -346,7 +346,7 @@
     "unite": "u",
     "prixCentimes": 6500,
     "surDevisParDefaut": false,
-    "categorie": "L15",
+    "categorie": "VOLETS_DIVERS",
     "aValider": false
   },
   {
@@ -356,7 +356,7 @@
     "unite": "u",
     "prixCentimes": 6500,
     "surDevisParDefaut": false,
-    "categorie": "L15",
+    "categorie": "MENUISERIES",
     "aValider": false
   },
   {
@@ -366,7 +366,7 @@
     "unite": "u",
     "prixCentimes": 1000,
     "surDevisParDefaut": false,
-    "categorie": "L10",
+    "categorie": "QUINCAILLERIE",
     "aValider": false
   },
   {
@@ -376,7 +376,7 @@
     "unite": "u",
     "prixCentimes": 1600,
     "surDevisParDefaut": false,
-    "categorie": "L15",
+    "categorie": "ELECTRICITE",
     "aValider": false
   },
   {
@@ -436,7 +436,7 @@
     "unite": "ml",
     "prixCentimes": 1000,
     "surDevisParDefaut": false,
-    "categorie": "L10",
+    "categorie": "QUINCAILLERIE",
     "aValider": false
   },
   {
@@ -446,7 +446,7 @@
     "unite": "u",
     "prixCentimes": 1600,
     "surDevisParDefaut": false,
-    "categorie": "REVETEMENT",
+    "categorie": "MOQUETTE",
     "aValider": false
   },
   {
@@ -456,7 +456,7 @@
     "unite": "u",
     "prixCentimes": 2800,
     "surDevisParDefaut": false,
-    "categorie": "REVETEMENT",
+    "categorie": "DALLES_PLASTIQUES",
     "aValider": false
   },
   {
@@ -476,7 +476,7 @@
     "unite": "u",
     "prixCentimes": 4900,
     "surDevisParDefaut": false,
-    "categorie": "REVETEMENT",
+    "categorie": "PARQUET",
     "aValider": false
   },
   {
@@ -486,7 +486,7 @@
     "unite": "m²",
     "prixCentimes": 2300,
     "surDevisParDefaut": false,
-    "categorie": "L25",
+    "categorie": "PARQUET",
     "aValider": false
   },
   {
@@ -496,7 +496,7 @@
     "unite": "m²",
     "prixCentimes": 2000,
     "surDevisParDefaut": false,
-    "categorie": "L25",
+    "categorie": "PARQUET",
     "aValider": false
   },
   {
@@ -506,7 +506,7 @@
     "unite": "u",
     "prixCentimes": 2300,
     "surDevisParDefaut": false,
-    "categorie": "L10",
+    "categorie": "PLOMBERIE",
     "aValider": false
   },
   {
@@ -516,7 +516,7 @@
     "unite": "u",
     "prixCentimes": 700,
     "surDevisParDefaut": false,
-    "categorie": "L10",
+    "categorie": "PLOMBERIE",
     "aValider": false
   },
   {
@@ -526,7 +526,7 @@
     "unite": "u",
     "prixCentimes": 1300,
     "surDevisParDefaut": false,
-    "categorie": "L10",
+    "categorie": "PLOMBERIE",
     "aValider": false
   },
   {
@@ -536,7 +536,7 @@
     "unite": "u",
     "prixCentimes": 2400,
     "surDevisParDefaut": false,
-    "categorie": "L20",
+    "categorie": "SANITAIRES",
     "aValider": false
   },
   {
@@ -566,7 +566,7 @@
     "unite": "u",
     "prixCentimes": 2400,
     "surDevisParDefaut": false,
-    "categorie": "L10",
+    "categorie": "ROBINETTERIE",
     "aValider": false
   },
   {
@@ -586,7 +586,7 @@
     "unite": "u",
     "prixCentimes": 1600,
     "surDevisParDefaut": false,
-    "categorie": "L20",
+    "categorie": "SANITAIRES",
     "aValider": false
   },
   {
@@ -616,7 +616,7 @@
     "unite": "u",
     "prixCentimes": 2900,
     "surDevisParDefaut": false,
-    "categorie": "L5",
+    "categorie": "SANITAIRES",
     "aValider": false
   },
   {
@@ -626,7 +626,7 @@
     "unite": "u",
     "prixCentimes": 5400,
     "surDevisParDefaut": false,
-    "categorie": "L20",
+    "categorie": "SANITAIRES",
     "aValider": false
   },
   {
@@ -636,7 +636,7 @@
     "unite": "u",
     "prixCentimes": 4300,
     "surDevisParDefaut": false,
-    "categorie": "L20",
+    "categorie": "SANITAIRES",
     "aValider": false
   },
   {
@@ -646,7 +646,7 @@
     "unite": "u",
     "prixCentimes": 3500,
     "surDevisParDefaut": false,
-    "categorie": "L15",
+    "categorie": "CHAUFFAGE",
     "aValider": false
   },
   {
@@ -656,7 +656,7 @@
     "unite": "u",
     "prixCentimes": 10900,
     "surDevisParDefaut": false,
-    "categorie": "L15",
+    "categorie": "CHAUFFAGE",
     "aValider": false
   },
   {
@@ -666,7 +666,7 @@
     "unite": "u",
     "prixCentimes": 4100,
     "surDevisParDefaut": false,
-    "categorie": "L10",
+    "categorie": "ROBINETTERIE",
     "aValider": false
   },
   {
@@ -676,7 +676,7 @@
     "unite": "u",
     "prixCentimes": 5900,
     "surDevisParDefaut": false,
-    "categorie": "L20",
+    "categorie": "SANITAIRES",
     "aValider": false
   },
   {
@@ -686,7 +686,7 @@
     "unite": "u",
     "prixCentimes": 3200,
     "surDevisParDefaut": false,
-    "categorie": "L20",
+    "categorie": "SANITAIRES",
     "aValider": false
   },
   {
@@ -756,7 +756,7 @@
     "unite": "m²",
     "prixCentimes": 2400,
     "surDevisParDefaut": false,
-    "categorie": "REVETEMENT",
+    "categorie": "PEINTURE",
     "aValider": false
   },
   {
@@ -776,7 +776,7 @@
     "unite": "u",
     "prixCentimes": 500,
     "surDevisParDefaut": false,
-    "categorie": "L5",
+    "categorie": "PLOMBERIE",
     "aValider": false
   },
   {
@@ -786,7 +786,7 @@
     "unite": "m²",
     "prixCentimes": 2000,
     "surDevisParDefaut": false,
-    "categorie": "REVETEMENT",
+    "categorie": "PEINTURE",
     "aValider": false
   },
   {
@@ -796,7 +796,7 @@
     "unite": "u",
     "prixCentimes": 2900,
     "surDevisParDefaut": false,
-    "categorie": "REVETEMENT",
+    "categorie": "PEINTURE",
     "aValider": false
   },
   {
@@ -846,7 +846,7 @@
     "unite": "ml",
     "prixCentimes": 200,
     "surDevisParDefaut": false,
-    "categorie": "L10",
+    "categorie": "MENUISERIES",
     "aValider": false
   },
   {
@@ -856,7 +856,7 @@
     "unite": "u",
     "prixCentimes": 3800,
     "surDevisParDefaut": false,
-    "categorie": "L10",
+    "categorie": "MENUISERIES",
     "aValider": false
   },
   {
@@ -986,7 +986,7 @@
     "unite": "m²",
     "prixCentimes": 19500,
     "surDevisParDefaut": false,
-    "categorie": "L25",
+    "categorie": "MENUISERIES",
     "aValider": false
   },
   {
@@ -996,7 +996,7 @@
     "unite": "u",
     "prixCentimes": 2600,
     "surDevisParDefaut": false,
-    "categorie": "L10",
+    "categorie": "MENUISERIES",
     "aValider": false
   },
   {
@@ -1006,7 +1006,7 @@
     "unite": "m²",
     "prixCentimes": 9800,
     "surDevisParDefaut": false,
-    "categorie": "L25",
+    "categorie": "MENUISERIES",
     "aValider": false
   },
   {
@@ -1016,7 +1016,7 @@
     "unite": "m²",
     "prixCentimes": 6500,
     "surDevisParDefaut": false,
-    "categorie": "L25",
+    "categorie": "MENUISERIES",
     "aValider": false
   },
   {
@@ -1136,7 +1136,7 @@
     "unite": "m²",
     "prixCentimes": 2200,
     "surDevisParDefaut": true,
-    "categorie": "REVETEMENT",
+    "categorie": "PEINTURE",
     "aValider": false
   },
   {
@@ -1146,7 +1146,7 @@
     "unite": "u",
     "prixCentimes": 3500,
     "surDevisParDefaut": true,
-    "categorie": "REVETEMENT",
+    "categorie": "PEINTURE",
     "aValider": false
   },
   {
@@ -1156,7 +1156,7 @@
     "unite": "m²",
     "prixCentimes": 2800,
     "surDevisParDefaut": true,
-    "categorie": "REVETEMENT",
+    "categorie": "PEINTURE",
     "aValider": false
   },
   {
@@ -1166,7 +1166,7 @@
     "unite": "m²",
     "prixCentimes": 3000,
     "surDevisParDefaut": true,
-    "categorie": "REVETEMENT",
+    "categorie": "PEINTURE",
     "aValider": false
   },
   {
@@ -1176,7 +1176,7 @@
     "unite": "ml",
     "prixCentimes": 1800,
     "surDevisParDefaut": true,
-    "categorie": "L15",
+    "categorie": "MENUISERIES",
     "aValider": false
   },
   {
@@ -1196,7 +1196,7 @@
     "unite": "u",
     "prixCentimes": 1200,
     "surDevisParDefaut": true,
-    "categorie": "L15",
+    "categorie": "ELECTRICITE",
     "aValider": false
   },
   {
@@ -1206,7 +1206,7 @@
     "unite": "u",
     "prixCentimes": 6000,
     "surDevisParDefaut": true,
-    "categorie": "L8",
+    "categorie": "ELECTRICITE",
     "aValider": false
   },
   {
@@ -1216,7 +1216,7 @@
     "unite": "u",
     "prixCentimes": 4500,
     "surDevisParDefaut": true,
-    "categorie": "L10",
+    "categorie": "QUINCAILLERIE",
     "aValider": false
   },
   {
@@ -1226,7 +1226,7 @@
     "unite": "u",
     "prixCentimes": 8500,
     "surDevisParDefaut": true,
-    "categorie": "L10",
+    "categorie": "QUINCAILLERIE",
     "aValider": false
   },
   {
@@ -1236,7 +1236,7 @@
     "unite": "u",
     "prixCentimes": 3000,
     "surDevisParDefaut": true,
-    "categorie": "L10",
+    "categorie": "QUINCAILLERIE",
     "aValider": false
   },
   {
@@ -1246,7 +1246,7 @@
     "unite": "u",
     "prixCentimes": 1000,
     "surDevisParDefaut": true,
-    "categorie": "L10",
+    "categorie": "QUINCAILLERIE",
     "aValider": false
   },
   {
@@ -1256,7 +1256,7 @@
     "unite": "u",
     "prixCentimes": 26000,
     "surDevisParDefaut": true,
-    "categorie": "L20",
+    "categorie": "MENUISERIES",
     "aValider": false
   },
   {
@@ -1266,7 +1266,7 @@
     "unite": "u",
     "prixCentimes": 3000,
     "surDevisParDefaut": true,
-    "categorie": "L10",
+    "categorie": "MENUISERIES",
     "aValider": false
   },
   {
@@ -1276,7 +1276,7 @@
     "unite": "ml",
     "prixCentimes": 1200,
     "surDevisParDefaut": true,
-    "categorie": "L10",
+    "categorie": "MENUISERIES",
     "aValider": false
   },
   {
@@ -1286,7 +1286,7 @@
     "unite": "u",
     "prixCentimes": 6500,
     "surDevisParDefaut": true,
-    "categorie": "L15",
+    "categorie": "VOLETS_DIVERS",
     "aValider": false
   },
   {
@@ -1296,7 +1296,7 @@
     "unite": "u",
     "prixCentimes": 5500,
     "surDevisParDefaut": true,
-    "categorie": "L15",
+    "categorie": "VOLETS_DIVERS",
     "aValider": false
   },
   {
@@ -1306,7 +1306,7 @@
     "unite": "u",
     "prixCentimes": 7000,
     "surDevisParDefaut": true,
-    "categorie": "L10",
+    "categorie": "PLOMBERIE",
     "aValider": false
   },
   {
@@ -1316,7 +1316,7 @@
     "unite": "u",
     "prixCentimes": 3000,
     "surDevisParDefaut": true,
-    "categorie": "L5",
+    "categorie": "ROBINETTERIE",
     "aValider": false
   },
   {
@@ -1326,7 +1326,7 @@
     "unite": "u",
     "prixCentimes": 4500,
     "surDevisParDefaut": true,
-    "categorie": "L10",
+    "categorie": "ROBINETTERIE",
     "aValider": false
   },
   {
@@ -1336,7 +1336,7 @@
     "unite": "u",
     "prixCentimes": 11000,
     "surDevisParDefaut": true,
-    "categorie": "L10",
+    "categorie": "ROBINETTERIE",
     "aValider": false
   },
   {
@@ -1346,7 +1346,7 @@
     "unite": "u",
     "prixCentimes": 15000,
     "surDevisParDefaut": true,
-    "categorie": "L10",
+    "categorie": "ROBINETTERIE",
     "aValider": false
   },
   {
@@ -1356,7 +1356,7 @@
     "unite": "u",
     "prixCentimes": 4000,
     "surDevisParDefaut": true,
-    "categorie": "L10",
+    "categorie": "PLOMBERIE",
     "aValider": false
   },
   {
@@ -1366,7 +1366,7 @@
     "unite": "u",
     "prixCentimes": 3500,
     "surDevisParDefaut": true,
-    "categorie": "L10",
+    "categorie": "QUINCAILLERIE",
     "aValider": false
   },
   {
@@ -1376,7 +1376,7 @@
     "unite": "u",
     "prixCentimes": 7000,
     "surDevisParDefaut": true,
-    "categorie": "L10",
+    "categorie": "SANITAIRES",
     "aValider": false
   },
   {
@@ -1386,7 +1386,7 @@
     "unite": "u",
     "prixCentimes": 3500,
     "surDevisParDefaut": true,
-    "categorie": "L10",
+    "categorie": "QUINCAILLERIE",
     "aValider": false
   },
   {
@@ -1396,7 +1396,7 @@
     "unite": "u",
     "prixCentimes": 7500,
     "surDevisParDefaut": true,
-    "categorie": "L15",
+    "categorie": "CHAUFFAGE",
     "aValider": false
   },
   {
@@ -1456,7 +1456,7 @@
     "unite": "u",
     "prixCentimes": 25000,
     "surDevisParDefaut": true,
-    "categorie": "L8",
+    "categorie": "ELECTROMENAGER",
     "aValider": false
   },
   {
@@ -1466,7 +1466,7 @@
     "unite": "u",
     "prixCentimes": 3000,
     "surDevisParDefaut": true,
-    "categorie": "L8",
+    "categorie": "ELECTROMENAGER",
     "aValider": false
   },
   {
@@ -1476,7 +1476,7 @@
     "unite": "u",
     "prixCentimes": 19000,
     "surDevisParDefaut": true,
-    "categorie": "L15",
+    "categorie": "MENUISERIES",
     "aValider": false
   },
   {
@@ -1486,7 +1486,7 @@
     "unite": "u",
     "prixCentimes": 4500,
     "surDevisParDefaut": true,
-    "categorie": "L10",
+    "categorie": "VOLETS_DIVERS",
     "aValider": false
   },
   {
@@ -1496,7 +1496,7 @@
     "unite": "u",
     "prixCentimes": 2500,
     "surDevisParDefaut": true,
-    "categorie": "L8",
+    "categorie": "ELECTRICITE",
     "aValider": false
   },
   {
@@ -1506,7 +1506,7 @@
     "unite": "u",
     "prixCentimes": 90000,
     "surDevisParDefaut": true,
-    "categorie": "REVETEMENT",
+    "categorie": "PEINTURE",
     "aValider": false
   },
   {
@@ -1516,7 +1516,7 @@
     "unite": "m²",
     "prixCentimes": 2500,
     "surDevisParDefaut": true,
-    "categorie": "REVETEMENT",
+    "categorie": "PEINTURE",
     "aValider": false
   },
   {
@@ -1526,7 +1526,7 @@
     "unite": "u",
     "prixCentimes": 65000,
     "surDevisParDefaut": true,
-    "categorie": "REVETEMENT",
+    "categorie": "DALLES_PLASTIQUES",
     "aValider": false
   },
   {
@@ -1536,7 +1536,7 @@
     "unite": "u",
     "prixCentimes": 70000,
     "surDevisParDefaut": true,
-    "categorie": "REVETEMENT",
+    "categorie": "MOQUETTE",
     "aValider": false
   },
   {
@@ -1546,7 +1546,7 @@
     "unite": "u",
     "prixCentimes": 80000,
     "surDevisParDefaut": true,
-    "categorie": "REVETEMENT",
+    "categorie": "PARQUET",
     "aValider": false
   },
   {
@@ -1556,7 +1556,7 @@
     "unite": "m²",
     "prixCentimes": 8500,
     "surDevisParDefaut": true,
-    "categorie": "L25",
+    "categorie": "CARRELAGE",
     "aValider": false
   },
   {

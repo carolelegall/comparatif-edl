@@ -5,6 +5,10 @@ export type CategorieVetuste = {
   libelle: string;
   type: "LINEAIRE" | "SANS_VETUSTE";
   dureeVieAns: number | null;
+  /** Grille de vétusté (LegalPlace) ; absents : ancien calcul linéaire. */
+  franchiseAns?: number | null;
+  tauxAnnuel?: number | null;
+  partResiduelle?: number | null;
 };
 
 const arrondi2 = (x: number) => Math.round(x * 100) / 100;
@@ -21,6 +25,7 @@ export function pctLocataire(
 ): number | null {
   if (cat.type === "SANS_VETUSTE") return 100;
   if (dureeAnnees === null || cat.dureeVieAns === null) return null;
+  if (cat.tauxAnnuel != null) return pctGrille(cat, etatEntree, dureeAnnees);
   const L = cat.dureeVieAns;
   const d = dureeAnnees;
   const etat = etatEntree === "NC" ? "BE" : etatEntree;
@@ -40,4 +45,20 @@ export function pctLocataire(
       pct = 0;
   }
   return arrondi2(borne(pct));
+}
+
+/**
+ * Grille de vétusté (LegalPlace, choix de l'administratrice du 14/12/2026) :
+ * usure = (années − franchise) × taux annuel, plafonnée à 100 − part résiduelle ; part locataire = 100 − usure.
+ * Exemple : peinture (franchise 1 an, 15 %/an, 10 % résiduel), 5 ans d'occupation → 40 % ; 10 ans → 10 %.
+ * Années comptées : la durée d'occupation ; élément « état d'usage » à l'entrée : déjà à mi-vie (+ moitié de la durée de vie).
+ * Élément en mauvais état à l'entrée : rien n'est imputé. Non constaté : réputé en bon état (art. 1731 du Code civil).
+ */
+function pctGrille(cat: CategorieVetuste, etatEntree: Etat, dureeAnnees: number): number {
+  const etat = etatEntree === "NC" ? "BE" : etatEntree;
+  if (etat !== "NF" && etat !== "BE" && etat !== "EU") return 0;
+  const annees = dureeAnnees + (etat === "EU" ? (cat.dureeVieAns ?? 0) / 2 : 0);
+  const residuelle = cat.partResiduelle ?? 0;
+  const usure = Math.min(100 - residuelle, Math.max(0, annees - (cat.franchiseAns ?? 0)) * cat.tauxAnnuel!);
+  return arrondi2(borne(100 - usure));
 }

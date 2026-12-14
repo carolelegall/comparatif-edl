@@ -4,16 +4,24 @@ import postes from "./donnees/postes.json";
 
 const prisma = new PrismaClient();
 
+type Cat = (typeof categories)[number];
+const grille = (c: Cat) => ({
+  libelle: c.libelle, type: c.type as "LINEAIRE" | "SANS_VETUSTE", dureeVieAns: c.dureeVieAns,
+  franchiseAns: c.franchiseAns, tauxAnnuel: c.tauxAnnuel, partResiduelle: c.partResiduelle,
+});
+
 async function main() {
   const ids = new Map<string, string>();
   for (const c of categories) {
     const { id } = await prisma.categorieVetuste.upsert({
       where: { code: c.code },
-      update: { libelle: c.libelle, type: c.type as "LINEAIRE" | "SANS_VETUSTE", dureeVieAns: c.dureeVieAns },
-      create: { code: c.code, libelle: c.libelle, type: c.type as "LINEAIRE" | "SANS_VETUSTE", dureeVieAns: c.dureeVieAns },
+      update: { ...grille(c), actif: true },
+      create: { code: c.code, ...grille(c), actif: true },
     });
     ids.set(c.code, id);
   }
+  // Catégories qui ne figurent plus dans le fichier : gardées pour les dossiers existants, mais plus proposées à l'IA.
+  await prisma.categorieVetuste.updateMany({ where: { code: { notIn: categories.map((c) => c.code) } }, data: { actif: false } });
   for (const p of postes) {
     const categorieId = ids.get(p.categorie);
     if (!categorieId) throw new Error(`Catégorie inconnue : ${p.categorie} (poste ${p.code})`);
