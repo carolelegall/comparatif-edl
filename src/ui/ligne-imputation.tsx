@@ -88,7 +88,7 @@ export function LigneImputation({ ligne: l, photosDossier, actions }: { ligne: L
   return (
     <tr
       data-testid="ligne"
-      className="border-b bg-card align-top transition-colors last:border-0 hover:bg-muted/40"
+      className={cn("border-b align-top transition-colors last:border-0", l.aVerifier ? "bg-amber-50 hover:bg-amber-50/80" : "bg-card hover:bg-muted/40")}
     >
       <td className={cn("py-2 pl-3 pr-1", l.aVerifier && "shadow-[inset_3px_0_0_var(--color-amber-400)]")}>
         <div className="flex items-start gap-1">
