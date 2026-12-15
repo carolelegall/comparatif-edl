@@ -82,3 +82,5 @@ Connexion faible : enregistrer et pousser après chaque étape.
 - 16 décembre : mot de passe oublié + changement dans Mon compte + invitation à la création d'un compte (lien valable 7 jours pour choisir son mot de passe ; option --afficher-mot-de-passe). Tests : 384 unitaires/intégration, 65 navigateur.
 - 16 décembre : création de compte depuis la page de connexion reportée (choix de l'administratrice). Piste retenue pour plus tard, tant qu'il n'y a pas de paiement : « Créer un compte » → demande enregistrée → e-mail à EMAIL_ADMIN avec un lien secret pour valider ou refuser → si validée, compte créé et invitation envoyée (envoyerInvitation). Sinon : essai gratuit limité une fois le paiement en place.
 - 16 décembre : mis en ligne : page de connexion aux couleurs de chiffrEDL, mot de passe oublié, changement de mot de passe, invitation à la création d'un compte.
+
+- 15/12 : mise à jour déployée et vérifiée par l'utilisatrice (connexion, mot de passe oublié, changement de mot de passe) : tout fonctionne.
