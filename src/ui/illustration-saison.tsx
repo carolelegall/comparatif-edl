@@ -372,8 +372,8 @@ function Dessin({ saison }: { saison: Saison }) {
 
 export function IllustrationSaison({ saison }: { saison: Saison }) {
   return (
-    <figure data-testid="illustration-saison" data-saison={saison} className="flex flex-col items-center gap-1">
-      <svg viewBox="0 0 200 92" role="img" aria-label={TITRES[saison]} className="h-20 w-44 fill-none stroke-[2] [stroke-linecap:round] [stroke-linejoin:round]">
+    <figure data-testid="illustration-saison" data-saison={saison} className="group/saison flex cursor-default flex-col items-center gap-1">
+      <svg viewBox="0 0 200 92" role="img" aria-label={TITRES[saison]} className="h-20 w-44 fill-none stroke-[2] transition-transform duration-300 ease-out [stroke-linecap:round] [stroke-linejoin:round] group-hover/saison:-rotate-3 group-hover/saison:scale-110 motion-reduce:transition-none motion-reduce:group-hover/saison:transform-none">
         <Dessin saison={saison} />
       </svg>
       <figcaption className="text-xs font-medium tracking-wide text-accent-foreground">{TITRES[saison]}</figcaption>
