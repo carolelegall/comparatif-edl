@@ -77,3 +77,4 @@ Connexion faible : enregistrer et pousser après chaque étape.
 - 15 décembre (soir) : message « crédits d'IA épuisés » mis en ligne.
 - Rappel programmé dans cette session pour le 26 décembre 2026 (9 h 47, heure de Paris) : relancer Anthropic si pas de réponse.
 - 15 décembre : le menu affiche le nom commercial (« Mon agence ») s'il est rempli, sinon le nom du compte ; création d'un second compte (espace séparé) pour une amie de l'administratrice via creer-compte.
+- Compte « EDL-Consult » (amie de l'administratrice) créé le 15 décembre ; premiers essais prévus le week-end suivant. Pas encore de réinitialisation de mot de passe dans l'application (à prévoir si besoin).
