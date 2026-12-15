@@ -69,3 +69,8 @@ Connexion faible : enregistrer et pousser après chaque étape.
 - Facturation de l'API : pas d'abonnement ; crédits prépayés (minimum 5 $) ou facturation à l'usage, carte bancaire ; les forfaits claude.ai Max, Ultra et Team incluent des crédits API mensuels. Opus 5.5 : 4 $ / 20 $ par million de jetons (entrée / sortie). Coût mesuré : environ 0,65 à 0,80 € par analyse complète. Tarifs entreprise / volume sur demande.
 - 15 décembre : message clair quand les crédits d'IA sont épuisés (« Crédits d'IA épuisés : rechargez votre compte Anthropic, puis relancez l'analyse. »), sans nouvelle tentative automatique.
 - 15 décembre : demande de rétention zéro envoyée par e-mail à sales@anthropic.com (le formulaire refuse les adresses Gmail). En attente de réponse. À prévoir : une adresse e-mail au nom du domaine (création ou redirection OVH).
+
+## Sauvegarde hors du serveur (15 décembre)
+- Constat : l'option OVH « Backup automatisé » (formule Premium) est déjà active sur le VPS (dernier backup le 15/12/2026 à 18 h 09), ainsi qu'un « Snapshot ». Les backups OVH sont stockés hors du VPS et restaurent le serveur entier depuis l'espace client.
+- Les sauvegardes de l'application (`./sauvegardes` : dump PostgreSQL cohérent + archive des fichiers, chaque jour, 14 jours) sont incluses dans ces backups : en cas de panne, on restaure le VPS, puis au besoin la base depuis le dernier dump (procédure du README).
+- Limite connue : même fournisseur (OVH). Copie chiffrée vers un autre stockage possible plus tard (rclone vers un stockage objet), quand le site aura de vrais clients.
