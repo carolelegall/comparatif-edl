@@ -56,3 +56,7 @@ Connexion faible : enregistrer et pousser après chaque étape.
 - Résultat : « Mise à jour terminée. », 18 catégories (grille LegalPlace), 158 postes. Nouvelle interface, couleurs bleu nuit et or, corbeille, archives et grille de vétusté en ligne.
 - 15 décembre (soir) : retouches mises en ligne : accueil inversé (fond blanc, cases de chiffres et bloc Dossiers en sable, recherche / filtre / lignes en blanc) ; lignes « à vérifier » gardent leur fond jaune (choix de l'administratrice : « ça attire l'œil »).
 - Rappel connexion : si la dernière ligne commence par `carolelegall@macbook`, la connexion SSH est retombée ; se reconnecter avant de lancer les commandes. Ne pas lancer `do-release-upgrade`.
+
+## Illustrations de saison (15 décembre)
+- Accueil, en haut au centre (entre « Bonjour, bienvenue sur chiffrEDL » et « Nouveau dossier ») : dessin au trait or / bleu nuit selon la date (`src/domain/saison.ts`, `src/ui/illustration-saison.tsx`), léger mouvement au survol. Masqué sur petit écran.
+- Calendrier : Noël (1-26/12), Nouvel an (27/12-15/01), hiver, Pâques (semaine sainte + lundi), printemps, été, automne ; rentrée (1-7/09), Halloween (24/10-01/11), trêve hivernale (fin : 25-31/03 ; début : 02-08/11) ; jours fixes : Épiphanie, Chandeleur, Saint-Valentin, poisson d'avril, 1er mai, 8 mai, fête de la musique, 14 juillet, 11 novembre ; semaines des fêtes des mères et des pères. Tous validés par l'administratrice.
