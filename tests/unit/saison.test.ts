@@ -23,7 +23,10 @@ test("rentrée, Halloween et fêtes nationales", () => {
   expect(saisonDu(2027, 9, 7)).toBe("RENTREE");
   expect(saisonDu(2027, 9, 8)).toBe("ETE");
   expect(saisonDu(2027, 10, 31)).toBe("HALLOWEEN");
-  expect(saisonDu(2027, 10, 24)).toBe("AUTOMNE");
+  expect(saisonDu(2027, 10, 24)).toBe("HALLOWEEN");
+  expect(saisonDu(2027, 11, 1)).toBe("HALLOWEEN");
+  expect(saisonDu(2027, 11, 2)).toBe("AUTOMNE");
+  expect(saisonDu(2027, 10, 23)).toBe("AUTOMNE");
   expect(saisonDu(2027, 5, 1)).toBe("PREMIER_MAI");
   expect(saisonDu(2027, 5, 8)).toBe("HUIT_MAI");
   expect(saisonDu(2027, 7, 14)).toBe("QUATORZE_JUILLET");

@@ -28,7 +28,7 @@ export function saisonDu(annee: number, mois: number, jour: number): Saison {
   if (md < 320) return "HIVER";
   if (md < 621) return "PRINTEMPS";
   if (md >= 901 && md <= 907) return "RENTREE"; // première semaine de septembre
-  if (md >= 1025 && md <= 1101) return "HALLOWEEN"; // semaine du 31 octobre
+  if (md >= 1024 && md <= 1101) return "HALLOWEEN"; // une semaine avant le 31 octobre, jusqu'au 1er novembre
   if (md < 923) return "ETE";
   return "AUTOMNE";
 }
