@@ -32,13 +32,21 @@ export interface ClientIA {
 
 export class ErreurIA extends Error {
   constructor(
-    public code: "REFUS" | "ILLISIBLE" | "TECHNIQUE" | "TROP_VOLUMINEUX",
+    public code: "REFUS" | "ILLISIBLE" | "TECHNIQUE" | "TROP_VOLUMINEUX" | "CREDITS",
     message: string,
     options?: { cause?: unknown },
   ) {
     super(message, options);
     this.name = "ErreurIA";
   }
+}
+
+export const MESSAGE_CREDITS = "Crédits d'IA épuisés : rechargez votre compte Anthropic, puis relancez l'analyse.";
+
+/** Solde de crédits insuffisant : erreur de facturation (402 billing_error) ou ancien message « credit balance is too low ». */
+export function creditsEpuises(err: unknown): boolean {
+  if (!(err instanceof Anthropic.APIError)) return false;
+  return err.status === 402 || err.type === "billing_error" || /credit balance/i.test(err.message);
 }
 
 function verifierEntree(e: EntreeExtraction) {
@@ -169,6 +177,9 @@ export class ClientClaude implements ClientIA {
       // Le flux interprète lui-même la sortie structurée : un JSON/schéma invalide arrive en AnthropicError simple.
       if (err instanceof Anthropic.AnthropicError && !(err instanceof Anthropic.APIError) && /structured output/i.test(err.message)) {
         throw new ErreurIA("ILLISIBLE", "La réponse de l'IA n'a pas pu être interprétée.", { cause: err });
+      }
+      if (creditsEpuises(err)) {
+        throw new ErreurIA("CREDITS", MESSAGE_CREDITS, { cause: err });
       }
       if (err instanceof Anthropic.AnthropicError) {
         throw new ErreurIA("TECHNIQUE", "Le service d'analyse est momentanément indisponible.", { cause: err });

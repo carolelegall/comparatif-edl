@@ -124,6 +124,18 @@ describe("ClientClaude", () => {
     expect(err.cause).toBeInstanceOf(Anthropic.APIError);
   });
 
+  it("crédits épuisés (402 billing_error ou « credit balance is too low ») -> CREDITS, message clair", async () => {
+    const reponse = (status: number, type: string, message: string) => () =>
+      new Response(JSON.stringify({ type: "error", error: { type, message } }), { status, headers: { "content-type": "application/json" } });
+    for (const f of [
+      reponse(402, "billing_error", "Insufficient credit"),
+      reponse(400, "invalid_request_error", "Your credit balance is too low to access the Anthropic API."),
+    ]) {
+      const err = await client(f).ia.extraireEdl(entree).catch((e) => e);
+      expect(err).toMatchObject({ name: "ErreurIA", code: "CREDITS", message: "Crédits d'IA épuisés : rechargez votre compte Anthropic, puis relancez l'analyse." });
+    }
+  });
+
   it("erreur réseau -> TECHNIQUE", async () => {
     const sdk = new Anthropic({ apiKey: "t", maxRetries: 0, fetch: (async () => { throw new TypeError("fetch failed"); }) as never });
     await expect(new ClientClaude(sdk).extraireEdl(entree)).rejects.toMatchObject({ code: "TECHNIQUE" });

@@ -146,7 +146,7 @@ function messageUtilisateur(err: unknown): string {
   if (err instanceof ErreurAnalyse) return err.message;
   if (err instanceof ErreurIA) {
     if (err.code === "REFUS" || err.code === "ILLISIBLE") return MSG_ILLISIBLE;
-    if (err.code === "TROP_VOLUMINEUX") return err.message;
+    if (err.code === "TROP_VOLUMINEUX" || err.code === "CREDITS") return err.message;
     return MSG_INDISPONIBLE;
   }
   console.error("Analyse : erreur inattendue", err);
