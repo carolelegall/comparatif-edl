@@ -76,3 +76,4 @@ Connexion faible : enregistrer et pousser après chaque étape.
 - Limite connue : même fournisseur (OVH). Copie chiffrée vers un autre stockage possible plus tard (rclone vers un stockage objet), quand le site aura de vrais clients.
 - 15 décembre (soir) : message « crédits d'IA épuisés » mis en ligne.
 - Rappel programmé dans cette session pour le 26 décembre 2026 (9 h 47, heure de Paris) : relancer Anthropic si pas de réponse.
+- 15 décembre : le menu affiche le nom commercial (« Mon agence ») s'il est rempli, sinon le nom du compte ; création d'un second compte (espace séparé) pour une amie de l'administratrice via creer-compte.

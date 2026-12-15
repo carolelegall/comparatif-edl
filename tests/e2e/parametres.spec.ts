@@ -39,6 +39,8 @@ test.describe("Paramètres de l'agence", () => {
 
     await page.reload();
     await expect(page.getByLabel("Nom commercial")).toHaveValue("Les Lilas Immobilier");
+    // Le menu affiche le nom commercial à la place du nom du compte.
+    await expect(page.getByRole("button", { name: /Les Lilas Immobilier/ })).toBeVisible();
     await expect(page.getByLabel("SIREN")).toHaveValue(SIREN);
     await expect(page.getByLabel("Adresse")).toHaveValue("12 rue des Lilas\n44000 Nantes");
     await expect(page.getByLabel("Mentions")).toHaveValue(/CPI 4401/);

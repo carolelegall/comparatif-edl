@@ -39,7 +39,8 @@ export async function sessionDepuisJeton(jeton: string | undefined | null): Prom
   if (s.expireLe.getTime() - maintenant < DUREE_SESSION_MS - SEUIL_PROLONGATION_MS) {
     await prisma.session.update({ where: { id: s.id }, data: { expireLe: new Date(maintenant + DUREE_SESSION_MS) } });
   }
-  return { agenceId: s.agenceId, agenceNom: s.agence.nom };
+  // Nom affiché dans l'application : le nom commercial choisi dans « Mon agence », sinon le nom du compte.
+  return { agenceId: s.agenceId, agenceNom: s.agence.nomCommercial?.trim() || s.agence.nom };
 }
 
 export async function sessionCourante(): Promise<SessionAgence | null> {
