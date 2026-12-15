@@ -33,3 +33,14 @@ export function dernierCodePour(email: string): string | null {
   }
   return null;
 }
+
+/** Jeton du dernier lien « mot de passe oublié » reçu par `email` (le corps peut être encodé en quoted-printable). */
+export function dernierJetonReinitialisationPour(email: string): string | null {
+  for (const m of mailsCaptures().reverse()) {
+    if (!m.a.includes(email)) continue;
+    const texte = m.brut.replace(/=\r?\n/g, "").replace(/=3D/gi, "=");
+    const lien = texte.match(/\/reinitialisation\?jeton=([A-Za-z0-9_%-]+)/);
+    if (lien) return decodeURIComponent(lien[1]);
+  }
+  return null;
+}

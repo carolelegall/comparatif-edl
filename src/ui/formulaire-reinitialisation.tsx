@@ -4,7 +4,7 @@ import Link from "next/link";
 import { FormEvent, useState } from "react";
 import { classeBouton, classeChamp, classeLien } from "./cadre-auth";
 
-export function FormulaireReinitialisation({ jeton, longueurMin }: { jeton: string; longueurMin: number }) {
+export function FormulaireReinitialisation({ jeton, longueurMin, bienvenue = false }: { jeton: string; longueurMin: number; bienvenue?: boolean }) {
   const [erreur, setErreur] = useState("");
   const [envoi, setEnvoi] = useState(false);
   const [fait, setFait] = useState(false);
@@ -31,14 +31,17 @@ export function FormulaireReinitialisation({ jeton, longueurMin }: { jeton: stri
   if (fait) {
     return (
       <div className="space-y-4">
-        <p role="status" className="rounded-md bg-accent p-3 text-sm text-accent-foreground">Votre mot de passe est changé. Vous pouvez vous connecter avec le nouveau.</p>
+        <p role="status" className="rounded-md bg-accent p-3 text-sm text-accent-foreground">{bienvenue ? "Votre mot de passe est enregistré. Vous pouvez vous connecter." : "Votre mot de passe est changé. Vous pouvez vous connecter avec le nouveau."}</p>
         <Link href="/connexion" className={classeBouton + " block text-center"}>Se connecter</Link>
       </div>
     );
   }
   return (
     <form onSubmit={soumettre} className="space-y-4">
-      <p className="text-sm text-muted-foreground">Choisissez un mot de passe d&apos;au moins {longueurMin} caractères. Par sécurité, toutes vos sessions ouvertes seront fermées.</p>
+      <p className="text-sm text-muted-foreground">
+        {bienvenue ? "Votre compte est prêt : choisissez votre mot de passe" : "Choisissez un nouveau mot de passe"} (au moins {longueurMin} caractères).
+        {!bienvenue && " Par sécurité, toutes vos sessions ouvertes seront fermées."}
+      </p>
       <label className="block text-sm font-medium">
         Nouveau mot de passe
         <input name="motDePasse" type="password" required minLength={longueurMin} autoComplete="new-password" className={classeChamp} />

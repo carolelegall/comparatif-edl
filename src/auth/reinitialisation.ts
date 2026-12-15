@@ -46,6 +46,31 @@ export async function demanderReinitialisation(emailBrut: string, ip: string | n
   return { ok: true };
 }
 
+/** Une invitation (nouveau compte) laisse 7 jours pour choisir son mot de passe. */
+export const DUREE_INVITATION_MS = 7 * 24 * 60 * 60_000;
+
+/**
+ * Nouveau compte : envoie un e-mail de bienvenue avec un lien pour choisir soi-même son mot de passe
+ * (même mécanisme que « mot de passe oublié », valable 7 jours, usage unique).
+ */
+export async function envoyerInvitation(agenceId: string): Promise<void> {
+  const agence = await prisma.agence.findUniqueOrThrow({ where: { id: agenceId } });
+  const jeton = nouveauJeton();
+  await prisma.$transaction([
+    prisma.jetonReinitialisation.deleteMany({ where: { agenceId } }),
+    prisma.jetonReinitialisation.create({ data: { agenceId, hash: hashJeton(jeton), expireLe: new Date(Date.now() + DUREE_INVITATION_MS) } }),
+  ]);
+  const lien = `${urlPublique()}/reinitialisation?jeton=${encodeURIComponent(jeton)}&bienvenue=1`;
+  await envoyerMail(
+    agence.email,
+    "Bienvenue sur chiffrEDL : choisissez votre mot de passe",
+    `Bonjour,\n\nUn compte chiffrEDL vient d'être créé pour vous (${agence.nom}).\n\n` +
+      `Pour choisir votre mot de passe, ouvrez ce lien (valable 7 jours, utilisable une seule fois) :\n\n${lien}\n\n` +
+      `Ensuite, connectez-vous sur ${urlPublique()} avec votre adresse e-mail et ce mot de passe : un code à 6 chiffres vous sera envoyé par e-mail à chaque connexion.\n\n` +
+      "Si le lien a expiré, utilisez « Mot de passe oublié ? » sur la page de connexion.\n\nL'équipe chiffrEDL",
+  );
+}
+
 export type ResultatReinitialisation = { ok: true } | { ok: false; raison: "LIEN_INVALIDE" | "TROP_COURT" };
 
 /** Lien valable ? (page de choix du nouveau mot de passe). */

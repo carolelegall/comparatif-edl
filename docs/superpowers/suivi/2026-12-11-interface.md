@@ -79,3 +79,4 @@ Connexion faible : enregistrer et pousser après chaque étape.
 - 15 décembre : le menu affiche le nom commercial (« Mon agence ») s'il est rempli, sinon le nom du compte ; création d'un second compte (espace séparé) pour une amie de l'administratrice via creer-compte.
 - Compte « EDL-Consult » (amie de l'administratrice) créé le 15 décembre ; premiers essais prévus le week-end suivant. Pas encore de réinitialisation de mot de passe dans l'application (à prévoir si besoin).
 - 15 décembre : amélioration du nom dans le menu mise en ligne. En cours : mot de passe oublié (lien par e-mail, 1 h, usage unique), changement de mot de passe dans « Mon compte », pages de connexion aux couleurs de chiffrEDL.
+- 16 décembre : mot de passe oublié + changement dans Mon compte + invitation à la création d'un compte (lien valable 7 jours pour choisir son mot de passe ; option --afficher-mot-de-passe). Tests : 384 unitaires/intégration, 65 navigateur.
