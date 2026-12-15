@@ -263,9 +263,14 @@ function Dessin({ saison }: { saison: Saison }) {
     case "SAINT_VALENTIN":
       return (
         <>
-          <path className={OR} d="M86 76 C60 58 58 34 74 30 C82 28 86 34 86 38 C86 34 90 28 98 30 C114 34 112 58 86 76 Z" />
-          <path className={BLEU} d="M118 70 C96 54 94 34 108 31 C115 29 118 35 118 38 C118 35 121 29 128 31 C142 34 140 54 118 70 Z" />
-          {[[50, 30], [150, 24], [160, 62], [40, 64]].map(([x, y]) => <circle key={x} className={`${OR} fill-or`} cx={x} cy={y} r="1.8" />)}
+          {/* lettre d'amour */}
+          <rect className={BLEU} x="62" y="40" width="64" height="44" rx="3" />
+          <path className={BLEU} d="M62 43 L94 66 L126 43 M62 84 L86 62 M126 84 L102 62" />
+          <path className={`${OR} fill-or`} d="M94 72 C84 65 84 56 90 55 C93 54 94 57 94 59 C94 57 95 54 98 55 C104 56 104 65 94 72 Z" />
+          {/* petits cœurs qui s'envolent */}
+          {[[140, 34, 1], [156, 20, 0.8], [132, 16, 0.6]].map(([x, y, k], i) => (
+            <path key={i} transform={`translate(${x} ${y}) scale(${k})`} className={i === 1 ? BLEU : OR} d="M0 10 C-10 3 -10 -6 -4 -7 C-1 -8 0 -5 0 -3 C0 -5 1 -8 4 -7 C10 -6 10 3 0 10 Z" />
+          ))}
         </>
       );
     case "POISSON_AVRIL":
@@ -280,13 +285,21 @@ function Dessin({ saison }: { saison: Saison }) {
     case "FETE_MUSIQUE":
       return (
         <>
-          {[40, 48, 56, 64, 72].map((y) => <path key={y} className={OR} d={`M30 ${y} q85 -14 170 0`} />)}
+          {/* tambour */}
+          <ellipse className={BLEU} cx="80" cy="54" rx="30" ry="9" />
+          <path className={BLEU} d="M50 54 V78 q30 16 60 0 V54" />
+          <path className={OR} d="M50 58 L62 84 L74 60 L86 86 L98 60 L110 82" />
+          {/* baguettes */}
+          <path className={OR} d="M70 48 L44 22 M92 48 L116 18" />
+          <circle className={`${OR} fill-or`} cx="44" cy="22" r="3" />
+          <circle className={`${OR} fill-or`} cx="116" cy="18" r="3" />
+          {/* notes qui s'échappent */}
           <g className={BLEU}>
-            <ellipse className="fill-primary" cx="70" cy="64" rx="6" ry="4.5" transform="rotate(-20 70 64)" />
-            <path d="M75 62 V30 q10 4 14 12" />
-            <ellipse className="fill-primary" cx="118" cy="58" rx="6" ry="4.5" transform="rotate(-20 118 58)" />
-            <ellipse className="fill-primary" cx="142" cy="54" rx="6" ry="4.5" transform="rotate(-20 142 54)" />
-            <path d="M123 56 V24 L147 20 V52 M123 30 L147 26" />
+            <ellipse className="fill-primary" cx="136" cy="50" rx="5" ry="3.8" transform="rotate(-20 136 50)" />
+            <path d="M140 48 V24 q8 3 11 10" />
+            <ellipse className="fill-primary" cx="158" cy="40" rx="5" ry="3.8" transform="rotate(-20 158 40)" />
+            <ellipse className="fill-primary" cx="178" cy="34" rx="5" ry="3.8" transform="rotate(-20 178 34)" />
+            <path d="M162 38 V14 L182 10 V32 M162 19 L182 15" />
           </g>
         </>
       );
