@@ -2,7 +2,9 @@
 
 import { FormEvent, Suspense, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import Link from "next/link";
 import { MESSAGE_SESSION_PERDUE } from "@/src/ui/api-dossier";
+import { CadreAuth, classeBouton, classeChamp, classeLien } from "@/src/ui/cadre-auth";
 
 export default function Connexion() {
   return (
@@ -35,23 +37,23 @@ function FormulaireConnexion() {
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-gray-50 p-4">
-      <form onSubmit={soumettre} className="w-full max-w-sm space-y-4 rounded-lg border bg-white p-6 shadow-sm">
-        <h1 className="text-xl font-semibold">Connexion</h1>
-        {sessionPerdue && <p role="status" data-testid="session-perdue" className="rounded bg-amber-50 p-3 text-sm text-amber-900">{MESSAGE_SESSION_PERDUE}</p>}
-        <label className="block text-sm">
+    <CadreAuth titre="Connexion">
+      <form onSubmit={soumettre} className="space-y-4">
+        {sessionPerdue && <p role="status" data-testid="session-perdue" className="rounded-md bg-amber-50 p-3 text-sm text-amber-900">{MESSAGE_SESSION_PERDUE}</p>}
+        <label className="block text-sm font-medium">
           Adresse e-mail
-          <input name="email" type="email" required autoComplete="username" className="mt-1 w-full rounded border px-3 py-2" />
+          <input name="email" type="email" required autoComplete="username" className={classeChamp} />
         </label>
-        <label className="block text-sm">
+        <label className="block text-sm font-medium">
           Mot de passe
-          <input name="motDePasse" type="password" required autoComplete="current-password" className="mt-1 w-full rounded border px-3 py-2" />
+          <input name="motDePasse" type="password" required autoComplete="current-password" className={classeChamp} />
         </label>
-        {erreur && <p role="alert" className="text-sm text-red-600">{erreur}</p>}
-        <button disabled={envoi} className="w-full rounded bg-blue-600 px-3 py-2 text-white disabled:opacity-50" type="submit">
+        {erreur && <p role="alert" className="text-sm text-destructive">{erreur}</p>}
+        <button disabled={envoi} className={classeBouton} type="submit">
           Continuer
         </button>
+        <Link href="/mot-de-passe-oublie" className={classeLien}>Mot de passe oublié ?</Link>
       </form>
-    </main>
+    </CadreAuth>
   );
 }

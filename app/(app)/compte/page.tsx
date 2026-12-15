@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
+import { LONGUEUR_MIN_MOT_DE_PASSE } from "@/src/auth/motdepasse";
 import { sessionCourante } from "@/src/auth/session";
+import { ChangerMotDePasse } from "@/src/ui/changer-mot-de-passe";
 import { prisma } from "@/src/db";
 import { BientotDisponible, Bloc, PageSimple } from "@/src/ui/page-simple";
 
@@ -16,7 +18,9 @@ export default async function PageCompte() {
       <Bloc titre="Identifiants">
         <p><span className="text-muted-foreground">Compte : </span>{agence?.nom}</p>
         <p><span className="text-muted-foreground">Adresse e-mail de connexion : </span>{agence?.email}</p>
-        <p className="flex flex-wrap items-center gap-2"><span className="text-muted-foreground">Changer de mot de passe :</span> <BientotDisponible /></p>
+      </Bloc>
+      <Bloc titre="Changer de mot de passe">
+        <ChangerMotDePasse longueurMin={LONGUEUR_MIN_MOT_DE_PASSE} />
       </Bloc>
       <Bloc titre="Moyen de paiement">
         <p className="text-muted-foreground">Pendant la phase de test, l&apos;utilisation est gratuite : aucun moyen de paiement n&apos;est demandé.</p>

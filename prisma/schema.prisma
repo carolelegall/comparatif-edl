@@ -58,31 +58,32 @@ enum OrigineLigne {
 }
 
 model Agence {
-  id              String    @id @default(cuid())
-  nom             String
-  email           String    @unique
-  motDePasseHash  String
-  suspendue       Boolean   @default(false)
-  echecsOtp       Int       @default(0)
-  echecsOtpDepuis DateTime?
-  creeLe          DateTime  @default(now())
+  id                     String                  @id @default(cuid())
+  nom                    String
+  email                  String                  @unique
+  motDePasseHash         String
+  suspendue              Boolean                 @default(false)
+  echecsOtp              Int                     @default(0)
+  echecsOtpDepuis        DateTime?
+  creeLe                 DateTime                @default(now())
+  jetonsReinitialisation JetonReinitialisation[]
   // Identité affichée sur les documents (tout est facultatif).
-  logoCle         String?
-  logoMime        String?
-  nomCommercial   String?
-  raisonSociale   String?
-  formeJuridique  String?
-  capital         String?
-  adresse         String?
-  telephone       String?
-  emailContact    String?
-  rcsVille        String?
-  rcsNumero       String?
-  siren           String?
-  mentions        String?
-  sessions        Session[]
-  codesOtp        CodeOtp[]
-  dossiers        Dossier[]
+  logoCle                String?
+  logoMime               String?
+  nomCommercial          String?
+  raisonSociale          String?
+  formeJuridique         String?
+  capital                String?
+  adresse                String?
+  telephone              String?
+  emailContact           String?
+  rcsVille               String?
+  rcsNumero              String?
+  siren                  String?
+  mentions               String?
+  sessions               Session[]
+  codesOtp               CodeOtp[]
+  dossiers               Dossier[]
 }
 
 model Session {
@@ -94,6 +95,17 @@ model Session {
   expireLe  DateTime
   ip        String?
   userAgent String?
+
+  @@index([agenceId])
+}
+
+/// Lien « mot de passe oublié » : à usage unique, valable 1 heure (seule l'empreinte du jeton est stockée).
+model JetonReinitialisation {
+  id       String   @id @default(cuid())
+  agenceId String
+  agence   Agence   @relation(fields: [agenceId], references: [id], onDelete: Cascade)
+  hash     String   @unique
+  expireLe DateTime
 
   @@index([agenceId])
 }
@@ -111,20 +123,20 @@ model CodeOtp {
 }
 
 model CategorieVetuste {
-  id          String      @id @default(cuid())
-  code        String      @unique
-  libelle     String
-  type        TypeVetuste
-  dureeVieAns Int?
+  id             String      @id @default(cuid())
+  code           String      @unique
+  libelle        String
+  type           TypeVetuste
+  dureeVieAns    Int?
   /// Grille de vétusté (LegalPlace) : années sans usure, taux d'abattement annuel (%), part toujours due par le locataire (%).
   /// Absents : ancien calcul linéaire (catégories antérieures, gardées pour les dossiers existants).
   franchiseAns   Float?
   tauxAnnuel     Float?
   partResiduelle Float?
   /// Catégorie proposée à l'IA et utilisée pour les nouvelles analyses.
-  actif       Boolean     @default(true)
-  postes      Poste[]
-  lignes      Ligne[]
+  actif          Boolean     @default(true)
+  postes         Poste[]
+  lignes         Ligne[]
 }
 
 model Poste {
@@ -143,13 +155,13 @@ model Poste {
 }
 
 model Dossier {
-  id                String         @id @default(cuid())
+  id                String            @id @default(cuid())
   agenceId          String
-  agence            Agence         @relation(fields: [agenceId], references: [id], onDelete: Cascade)
-  statut            Statut         @default(A_TRAITER)
-  analyse           Analyse        @default(EN_ATTENTE)
+  agence            Agence            @relation(fields: [agenceId], references: [id], onDelete: Cascade)
+  statut            Statut            @default(A_TRAITER)
+  analyse           Analyse           @default(EN_ATTENTE)
   erreurAnalyse     String?
-  avertissements    Json           @default("[]")
+  avertissements    Json              @default("[]")
   adresseLogement   String?
   locataireNom      String?
   proprietaireNom   String?
@@ -161,14 +173,14 @@ model Dossier {
   dateEntree        DateTime?
   dateSortie        DateTime?
   depotCentimes     Int?
-  champsAVerifier   Json           @default("[]")
+  champsAVerifier   Json              @default("[]")
   resultatIA        Json?
   analyseTermineeLe DateTime?
   analyseDebutLe    DateTime?
   analyseEtape      EtapeAnalyse?
   analyseDemandeeLe DateTime?
-  creeLe            DateTime       @default(now())
-  majLe             DateTime       @updatedAt
+  creeLe            DateTime          @default(now())
+  majLe             DateTime          @updatedAt
   documents         Document[]
   photos            Photo[]
   lignes            Ligne[]
