@@ -12,10 +12,47 @@ const TITRES: Record<Saison, string> = {
   PRINTEMPS: "Bon printemps",
   ETE: "Bel été",
   AUTOMNE: "Bel automne",
+  RENTREE: "Bonne rentrée",
+  HALLOWEEN: "Joyeux Halloween",
+  PREMIER_MAI: "Bon 1er mai",
+  HUIT_MAI: "8 mai 1945 · Victoire",
+  QUATORZE_JUILLET: "Bonne fête nationale",
+  ONZE_NOVEMBRE: "11 novembre · Armistice",
 };
 
 const OR = "stroke-or";
 const BLEU = "stroke-primary";
+const ROUGE = "stroke-[#c8102e]";
+
+/** Citrouille (trois côtes) centrée en (x, y), à l'échelle k. */
+function Citrouille({ x, y, k = 1, visage = false }: { x: number; y: number; k?: number; visage?: boolean }) {
+  return (
+    <g transform={`translate(${x} ${y}) scale(${k})`}>
+      <ellipse className={OR} cx="-9" cy="0" rx="11" ry="14" />
+      <ellipse className={OR} cx="9" cy="0" rx="11" ry="14" />
+      <ellipse className={OR} cx="0" cy="0" rx="8" ry="15" />
+      <path className={BLEU} d="M0 -15 q1-6 6-8" />
+      {visage && (
+        <>
+          <path className={`${BLEU} fill-primary`} d="M-9 -4 l3-5 3 5z M3 -4 l3-5 3 5z" />
+          <path className={BLEU} d="M-9 5 q9 7 18 0 l-3 2 -3-2 -3 2 -3-2 -3 2z" />
+        </>
+      )}
+    </g>
+  );
+}
+
+/** Drapeau tricolore sur sa hampe, coin haut-gauche en (x, y). */
+function Drapeau({ x, y }: { x: number; y: number }) {
+  return (
+    <g>
+      <path className={BLEU} d={`M${x} ${y + 64} V${y - 4}`} />
+      <rect className={`${BLEU} fill-primary`} x={x} y={y} width="14" height="26" />
+      <rect className={BLEU} x={x + 14} y={y} width="14" height="26" />
+      <rect className={`${ROUGE} fill-[#c8102e]`} x={x + 28} y={y} width="14" height="26" />
+    </g>
+  );
+}
 
 function Dessin({ saison }: { saison: Saison }) {
   switch (saison) {
@@ -58,27 +95,41 @@ function Dessin({ saison }: { saison: Saison }) {
     case "PAQUES":
       return (
         <>
-          <ellipse className={BLEU} cx="78" cy="58" rx="20" ry="27" />
-          <path className={OR} d="M59 52 q9-6 19 0 t19 0 M60 66 q9 6 18 0 t18 0" />
-          <ellipse className={OR} cx="122" cy="62" rx="17" ry="23" />
-          <path className={BLEU} d="M106 60 l6-5 6 5 6-5 6 5 6-5" />
-          {/* petite fleur */}
-          {[0, 72, 144, 216, 288].map((d) => <ellipse key={d} transform={`rotate(${d} 160 30)`} className={OR} cx="160" cy="23" rx="3.5" ry="6" />)}
-          <circle className={`${BLEU} fill-primary`} cx="160" cy="30" r="2.5" />
-          <path className={BLEU} d="M40 86 H175" />
+          {/* petite poule */}
+          <ellipse className={BLEU} cx="62" cy="64" rx="22" ry="16" />
+          <circle className={BLEU} cx="80" cy="44" r="9" />
+          <path className={`${ROUGE}`} d="M75 35 q2-5 4 0 q2-5 4 0 q2-5 4 0" />
+          <path className={OR} d="M89 43 l6 2-6 2" />
+          <circle className={`${BLEU} fill-primary`} cx="82" cy="42" r="1.2" />
+          <path className={BLEU} d="M40 60 l-8-12 9 5-1-10 8 11" />
+          <path className={OR} d="M52 62 q10 9 20 0" />
+          <path className={OR} d="M56 80 v7 m-3 0 h6 M68 80 v7 m-3 0 h6" />
+          {/* poussin sortant de l'œuf */}
+          <circle className={OR} cx="138" cy="51" r="10" />
+          <circle className={`${BLEU} fill-primary`} cx="141" cy="49" r="1.2" />
+          <path className={OR} d="M147 52 l5 1-5 2" />
+          <path className={BLEU} d="M129 43 l4-6 4 4 4-4 4 6" />
+          <path className={BLEU} d="M120 64 l6-5 6 5 6-5 6 5 6-5 v12 q0 16-18 16 q-18 0-18-16z" />
+          <path className={BLEU} d="M30 88 H175" />
         </>
       );
     case "PRINTEMPS":
       return (
         <>
-          {[60, 100, 140].map((x, i) => (
-            <g key={x}>
-              <path className={BLEU} d={`M${x} 88 V${48 + i * 4}`} />
-              <path className={BLEU} d={`M${x} 72 q-12-4-14-14 q12 2 14 14`} />
-              <path className={i === 1 ? BLEU : OR} d={`M${x - 10} ${40 + i * 4} q0 14 10 14 q10 0 10-14 l-5 5-5-7-5 7z`} />
+          {/* branche en fleurs */}
+          <path className={BLEU} d="M14 22 q55 8 100 46 M52 32 q8-10 18-12 M86 52 q4-12 14-16" />
+          {[[40, 26], [70, 20], [78, 42], [100, 36], [108, 62]].map(([x, y]) => (
+            <g key={`${x}-${y}`}>
+              {[0, 72, 144, 216, 288].map((d) => <ellipse key={d} transform={`rotate(${d} ${x} ${y})`} className={OR} cx={x} cy={y - 5} rx="3" ry="4.5" />)}
+              <circle className={`${BLEU} fill-primary`} cx={x} cy={y} r="1.5" />
             </g>
           ))}
-          <path className={OR} d="M30 30 q6-6 12 0 q6-6 12 0 M150 22 q5-5 10 0 q5-5 10 0" />
+          {/* papillon */}
+          <g transform="rotate(-15 156 46)">
+            <path className={BLEU} d="M156 34 V58 M156 34 l-4-6 M156 34 l4-6" />
+            <path className={OR} d="M156 40 q-18-16-20 0 q2 8 20 4 z M156 40 q18-16 20 0 q-2 8-20 4 z" />
+            <path className={OR} d="M156 46 q-14 2-12 12 q6 2 12-8 z M156 46 q14 2 12 12 q-6 2-12-8 z" />
+          </g>
         </>
       );
     case "ETE":
@@ -95,11 +146,90 @@ function Dessin({ saison }: { saison: Saison }) {
     case "AUTOMNE":
       return (
         <>
-          {[[50, 30, -20, OR], [100, 50, 15, BLEU], [150, 28, 35, OR], [75, 72, 60, OR], [135, 74, -40, BLEU]].map(([x, y, r, c]) => (
+          <Citrouille x={84} y={70} />
+          <Citrouille x={124} y={76} k={0.7} />
+          {[[40, 26, -20, OR], [70, 18, 30, BLEU], [150, 24, 35, OR], [176, 50, -40, BLEU], [24, 62, 60, OR]].map(([x, y, r, c]) => (
             <g key={`${x}`} transform={`rotate(${r} ${x} ${y})`} className={c as string}>
-              <path d={`M${x} ${Number(y) - 14} q12 6 0 28 q-12-22 0-28 z M${x} ${Number(y) - 10} V${Number(y) + 18}`} />
+              <path d={`M${x} ${Number(y) - 12} q10 5 0 24 q-10-19 0-24 z M${x} ${Number(y) - 8} V${Number(y) + 15}`} />
             </g>
           ))}
+          <path className={BLEU} d="M50 88 H160" />
+        </>
+      );
+    case "HALLOWEEN":
+      return (
+        <>
+          <path className={OR} d="M44 12 a16 16 0 1 0 14 24 a12 12 0 1 1 -14 -24" />
+          <Citrouille x={100} y={62} k={1.4} visage />
+          <path className={`${BLEU} fill-primary`} d="M150 30 q-5-7-14-4 q4 2 4 7 q3-3 6 0 q2-4 4-4 q2 0 4 4 q3-3 6 0 q0-5 4-7 q-9-3-14 4" />
+          <path className={`${BLEU} fill-primary`} d="M172 56 q-3-4-8-2 q2 1 2 4 q2-2 3 0 q1-2 3-2 q2 0 3 2 q1-2 3 0 q0-3 2-4 q-5-2-8 2" />
+          <path className={BLEU} d="M60 90 H145" />
+        </>
+      );
+    case "RENTREE":
+      return (
+        <>
+          {/* cartable */}
+          <rect className={BLEU} x="62" y="38" width="50" height="44" rx="7" />
+          <path className={BLEU} d="M62 52 q25 14 50 0 M78 38 q9-12 18 0" />
+          <rect className={`${OR} fill-or`} x="83" y="56" width="8" height="7" rx="1.5" />
+          {/* crayon */}
+          <g transform="rotate(-35 140 56)">
+            <rect className={OR} x="132" y="30" width="10" height="40" />
+            <path className={OR} d="M132 70 l5 10 5-10 M132 36 h10" />
+          </g>
+          {/* pomme */}
+          <path className={OR} d="M36 60 q-12 0-12 13 q0 14 12 14 q3-2 6 0 q12 0 12-14 q0-13-12-13 q-3 2-6 0z" />
+          <path className={BLEU} d="M39 60 q0-6 4-9 M40 55 q6-6 10-1 q-6 4-10 1" />
+        </>
+      );
+    case "PREMIER_MAI":
+      return (
+        <>
+          {/* brin de muguet */}
+          <path className={BLEU} d="M100 88 q-4-34 22-62" />
+          {[[106, 34], [102, 46], [100, 58], [99, 70]].map(([x, y], i) => (
+            <g key={i}>
+              <path className={BLEU} d={`M${x + 4} ${y - 3} q4 1 6 5`} />
+              <path className={OR} d={`M${x + 6} ${y + 2} q-5 0-5 6 h10 q0-6-5-6z`} />
+            </g>
+          ))}
+          <path className={BLEU} d="M94 88 q-26-30 2-66 q10 36-2 66 M106 88 q20-24 6-52" />
+        </>
+      );
+    case "HUIT_MAI":
+      return (
+        <>
+          <Drapeau x={78} y={16} />
+          {/* colombe */}
+          <path className={OR} d="M150 46 q-10-2-14 6 q8 2 14-2 q6 10 18 4 q-6-2-8-8 q8-6 6-14 q-8 0-12 10 q-2-6-8-6 z" />
+          <path className={BLEU} d="M50 88 H150" />
+        </>
+      );
+    case "QUATORZE_JUILLET":
+      return (
+        <>
+          <Drapeau x={60} y={22} />
+          {[[140, 30, 16, OR], [170, 54, 11, ROUGE], [128, 64, 9, BLEU]].map(([cx, cy, r, c]) => (
+            <g key={`${cx}`}>
+              {Array.from({ length: 12 }, (_, i) => {
+                const a = (i * Math.PI) / 6;
+                return <path key={i} className={c as string} d={`M${Number(cx) + Math.cos(a) * Number(r) * 0.35} ${Number(cy) + Math.sin(a) * Number(r) * 0.35} L${Number(cx) + Math.cos(a) * Number(r)} ${Number(cy) + Math.sin(a) * Number(r)}`} />;
+              })}
+            </g>
+          ))}
+        </>
+      );
+    case "ONZE_NOVEMBRE":
+      return (
+        <>
+          {/* bleuet */}
+          <path className={BLEU} d="M100 88 V46 M100 70 q-12-2-16-12 M100 62 q12-2 14-12" />
+          {Array.from({ length: 10 }, (_, i) => (
+            <path key={i} transform={`rotate(${i * 36} 100 36)`} className={BLEU} d="M100 36 l-3-12 3 3 3-3z" />
+          ))}
+          <circle className={`${OR} fill-or`} cx="100" cy="36" r="3.5" />
+          <path className={OR} d="M50 88 H150" />
         </>
       );
   }

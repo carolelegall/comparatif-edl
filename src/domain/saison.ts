@@ -1,5 +1,7 @@
 /** Illustration de saison de l'accueil (idée de l'administratrice, 15/12/2026). */
-export type Saison = "NOEL" | "NOUVEL_AN" | "HIVER" | "PAQUES" | "PRINTEMPS" | "ETE" | "AUTOMNE";
+export type Saison =
+  | "NOEL" | "NOUVEL_AN" | "HIVER" | "PAQUES" | "PRINTEMPS" | "ETE" | "AUTOMNE"
+  | "RENTREE" | "HALLOWEEN" | "PREMIER_MAI" | "HUIT_MAI" | "QUATORZE_JUILLET" | "ONZE_NOVEMBRE";
 
 /** Dimanche de Pâques (calendrier grégorien, algorithme de Meeus/Jones/Butcher), en UTC. */
 export function dimanchePaques(annee: number): Date {
@@ -13,15 +15,20 @@ export function dimanchePaques(annee: number): Date {
 
 /** Saison du jour (date du calendrier de Paris, passée en année / mois 1-12 / jour). */
 export function saisonDu(annee: number, mois: number, jour: number): Saison {
+  const md = mois * 100 + jour;
+  // Fêtes nationales : le jour même.
+  const fetes: Record<number, Saison> = { 501: "PREMIER_MAI", 508: "HUIT_MAI", 714: "QUATORZE_JUILLET", 1111: "ONZE_NOVEMBRE" };
+  if (fetes[md]) return fetes[md];
   const t = Date.UTC(annee, mois - 1, jour);
   const paques = dimanchePaques(annee).getTime();
   const JOUR = 86_400_000;
   if (t >= paques - 6 * JOUR && t <= paques + 1 * JOUR) return "PAQUES"; // semaine sainte et lundi de Pâques
-  const md = mois * 100 + jour;
   if (md >= 1201 && md <= 1226) return "NOEL";
   if (md >= 1227 || md <= 115) return "NOUVEL_AN";
   if (md < 320) return "HIVER";
   if (md < 621) return "PRINTEMPS";
+  if (md >= 901 && md <= 907) return "RENTREE"; // première semaine de septembre
+  if (md >= 1025 && md <= 1101) return "HALLOWEEN"; // semaine du 31 octobre
   if (md < 923) return "ETE";
   return "AUTOMNE";
 }

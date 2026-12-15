@@ -14,6 +14,18 @@ test("saisons", () => {
   expect(saisonDu(2027, 3, 25)).toBe("PAQUES"); // Pâques le 28 mars 2027
   expect(saisonDu(2027, 3, 29)).toBe("PAQUES"); // lundi de Pâques
   expect(saisonDu(2027, 3, 30)).toBe("PRINTEMPS");
-  expect(saisonDu(2027, 7, 14)).toBe("ETE");
+  expect(saisonDu(2027, 7, 15)).toBe("ETE");
   expect(saisonDu(2027, 10, 1)).toBe("AUTOMNE");
+});
+
+test("rentrée, Halloween et fêtes nationales", () => {
+  expect(saisonDu(2027, 9, 1)).toBe("RENTREE");
+  expect(saisonDu(2027, 9, 7)).toBe("RENTREE");
+  expect(saisonDu(2027, 9, 8)).toBe("ETE");
+  expect(saisonDu(2027, 10, 31)).toBe("HALLOWEEN");
+  expect(saisonDu(2027, 10, 24)).toBe("AUTOMNE");
+  expect(saisonDu(2027, 5, 1)).toBe("PREMIER_MAI");
+  expect(saisonDu(2027, 5, 8)).toBe("HUIT_MAI");
+  expect(saisonDu(2027, 7, 14)).toBe("QUATORZE_JUILLET");
+  expect(saisonDu(2027, 11, 11)).toBe("ONZE_NOVEMBRE");
 });
