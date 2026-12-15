@@ -18,6 +18,15 @@ const TITRES: Record<Saison, string> = {
   HUIT_MAI: "8 mai 1945 · Victoire",
   QUATORZE_JUILLET: "Bonne fête nationale",
   ONZE_NOVEMBRE: "11 novembre · Armistice",
+  EPIPHANIE: "Bonne Épiphanie",
+  CHANDELEUR: "Bonne Chandeleur",
+  SAINT_VALENTIN: "Joyeuse Saint-Valentin",
+  POISSON_AVRIL: "Poisson d'avril !",
+  FETE_MUSIQUE: "Bonne fête de la musique",
+  FETE_MERES: "Bonne fête à toutes les mamans",
+  FETE_PERES: "Bonne fête à tous les papas",
+  TREVE_FIN: "Fin de la trêve hivernale le 1er avril",
+  TREVE_DEBUT: "Début de la trêve hivernale",
 };
 
 const OR = "stroke-or";
@@ -38,6 +47,17 @@ function Citrouille({ x, y, k = 1, visage = false }: { x: number; y: number; k?:
           <path className={BLEU} d="M-9 5 q9 7 18 0 l-3 2 -3-2 -3 2 -3-2 -3 2z" />
         </>
       )}
+    </g>
+  );
+}
+
+/** Petite maison (toit, porte, fenêtre), base au centre en (x, y). */
+function Maison({ x, y }: { x: number; y: number }) {
+  return (
+    <g>
+      <path className={BLEU} d={`M${x - 26} ${y - 30} L${x} ${y - 54} L${x + 26} ${y - 30} M${x - 20} ${y - 35} V${y} H${x + 20} V${y - 35}`} />
+      <rect className={OR} x={x - 6} y={y - 18} width="12" height="18" />
+      <rect className={OR} x={x + 8} y={y - 30} width="8" height="8" />
     </g>
   );
 }
@@ -218,6 +238,108 @@ function Dessin({ saison }: { saison: Saison }) {
               })}
             </g>
           ))}
+        </>
+      );
+    case "EPIPHANIE":
+      return (
+        <>
+          {/* couronne */}
+          <path className={`${OR}`} d="M78 30 l6-16 8 10 8-14 8 14 8-10 6 16 z" />
+          {[84, 100, 116].map((x) => <circle key={x} className={`${OR} fill-or`} cx={x} cy={x === 100 ? 8 : 12} r="2" />)}
+          {/* galette */}
+          <ellipse className={OR} cx="100" cy="66" rx="44" ry="16" />
+          <path className={OR} d="M56 66 v6 q0 16 44 16 q44 0 44-16 v-6" />
+          <path className={BLEU} d="M74 60 l52 12 M74 72 l52-12 M88 56 l24 20 M88 76 l24-20" />
+        </>
+      );
+    case "CHANDELEUR":
+      return (
+        <>
+          {[0, 1, 2, 3].map((i) => <ellipse key={i} className={i % 2 ? BLEU : OR} cx="100" cy={78 - i * 8} rx={40 - i * 2} ry="7" />)}
+          <path className={OR} d="M100 40 q-4-10 4-16 q-2 8 6 10" />
+          <path className={BLEU} d="M82 44 q4 10 0 16 M120 46 q-2 8 2 12" />
+        </>
+      );
+    case "SAINT_VALENTIN":
+      return (
+        <>
+          <path className={OR} d="M86 76 C60 58 58 34 74 30 C82 28 86 34 86 38 C86 34 90 28 98 30 C114 34 112 58 86 76 Z" />
+          <path className={BLEU} d="M118 70 C96 54 94 34 108 31 C115 29 118 35 118 38 C118 35 121 29 128 31 C142 34 140 54 118 70 Z" />
+          {[[50, 30], [150, 24], [160, 62], [40, 64]].map(([x, y]) => <circle key={x} className={`${OR} fill-or`} cx={x} cy={y} r="1.8" />)}
+        </>
+      );
+    case "POISSON_AVRIL":
+      return (
+        <>
+          <path className={OR} d="M60 50 q30-30 70 0 q-40 30-70 0 z M130 50 l22-16 v32 z" />
+          <circle className={`${BLEU} fill-primary`} cx="76" cy="46" r="2.5" />
+          <path className={BLEU} d="M92 38 q6 12 0 24 M104 36 q6 14 0 28 M116 40 q5 10 0 20" />
+          {[[40, 30], [44, 66], [170, 26]].map(([x, y]) => <circle key={x} className={BLEU} cx={x} cy={y} r="3" />)}
+        </>
+      );
+    case "FETE_MUSIQUE":
+      return (
+        <>
+          {[40, 48, 56, 64, 72].map((y) => <path key={y} className={OR} d={`M30 ${y} q85 -14 170 0`} />)}
+          <g className={BLEU}>
+            <ellipse className="fill-primary" cx="70" cy="64" rx="6" ry="4.5" transform="rotate(-20 70 64)" />
+            <path d="M75 62 V30 q10 4 14 12" />
+            <ellipse className="fill-primary" cx="118" cy="58" rx="6" ry="4.5" transform="rotate(-20 118 58)" />
+            <ellipse className="fill-primary" cx="142" cy="54" rx="6" ry="4.5" transform="rotate(-20 142 54)" />
+            <path d="M123 56 V24 L147 20 V52 M123 30 L147 26" />
+          </g>
+        </>
+      );
+    case "FETE_MERES":
+      return (
+        <>
+          {/* bouquet */}
+          {[[84, 30], [100, 22], [116, 32], [92, 44], [110, 46]].map(([x, y], i) => (
+            <g key={i}>
+              {[0, 72, 144, 216, 288].map((d) => <ellipse key={d} transform={`rotate(${d} ${x} ${y})`} className={i % 2 ? BLEU : OR} cx={x} cy={y - 5} rx="3.5" ry="5" />)}
+              <circle className={`${OR} fill-or`} cx={x} cy={y} r="2" />
+            </g>
+          ))}
+          <path className={BLEU} d="M90 52 L100 86 L110 52 M100 50 V86" />
+          <path className={OR} d="M92 66 q8 6 16 0 q-8 10 -8 10 q0 0 -8 -10 M100 70 l-10 10 M100 70 l10 10" />
+        </>
+      );
+    case "FETE_PERES":
+      return (
+        <>
+          {/* paquet cadeau */}
+          <rect className={BLEU} x="74" y="44" width="52" height="42" rx="3" />
+          <rect className={BLEU} x="70" y="34" width="60" height="12" rx="2" />
+          <path className={OR} d="M100 34 V86 M100 34 q-18-18-22-4 q4 6 22 4 q18-18 22-4 q-4 6-22 4" />
+          {/* cravate */}
+          <path className={OR} d="M150 20 h12 l-3 6 6 34 -9 10 -9-10 6-34 z" />
+        </>
+      );
+    case "TREVE_DEBUT":
+      return (
+        <>
+          <Maison x={100} y={86} />
+          <path className={OR} d="M70 56 L100 28 L130 56" />
+          {[[44, 30, 10], [160, 36, 12], [150, 70, 8], [50, 66, 8]].map(([cx, cy, r]) => (
+            <g key={cx} className={OR}>
+              {[0, 60, 120].map((d) => <path key={d} transform={`rotate(${d} ${cx} ${cy})`} d={`M${cx} ${cy - r} V${cy + r}`} />)}
+            </g>
+          ))}
+        </>
+      );
+    case "TREVE_FIN":
+      return (
+        <>
+          <Maison x={86} y={86} />
+          {/* clé */}
+          <circle className={OR} cx="138" cy="44" r="9" />
+          <path className={OR} d="M146 50 L172 72 M164 65 l-5 6 M170 70 l-4 5" />
+          {/* petit soleil */}
+          <circle className={OR} cx="40" cy="26" r="7" />
+          {Array.from({ length: 8 }, (_, i) => {
+            const a = (i * Math.PI) / 4;
+            return <path key={i} className={OR} d={`M${40 + Math.cos(a) * 10} ${26 + Math.sin(a) * 10} L${40 + Math.cos(a) * 14} ${26 + Math.sin(a) * 14}`} />;
+          })}
         </>
       );
     case "ONZE_NOVEMBRE":

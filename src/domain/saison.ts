@@ -1,7 +1,9 @@
 /** Illustration de saison de l'accueil (idée de l'administratrice, 15/12/2026). */
 export type Saison =
   | "NOEL" | "NOUVEL_AN" | "HIVER" | "PAQUES" | "PRINTEMPS" | "ETE" | "AUTOMNE"
-  | "RENTREE" | "HALLOWEEN" | "PREMIER_MAI" | "HUIT_MAI" | "QUATORZE_JUILLET" | "ONZE_NOVEMBRE";
+  | "RENTREE" | "HALLOWEEN" | "PREMIER_MAI" | "HUIT_MAI" | "QUATORZE_JUILLET" | "ONZE_NOVEMBRE"
+  | "EPIPHANIE" | "CHANDELEUR" | "SAINT_VALENTIN" | "POISSON_AVRIL" | "FETE_MUSIQUE" | "FETE_MERES" | "FETE_PERES"
+  | "TREVE_FIN" | "TREVE_DEBUT";
 
 /** Dimanche de Pâques (calendrier grégorien, algorithme de Meeus/Jones/Butcher), en UTC. */
 export function dimanchePaques(annee: number): Date {
@@ -13,22 +15,49 @@ export function dimanchePaques(annee: number): Date {
   return new Date(Date.UTC(annee, mois - 1, jour));
 }
 
+const JOUR_MS = 86_400_000;
+
+/** Fête des mères (France) : dernier dimanche de mai, ou premier dimanche de juin si c'est la Pentecôte. */
+export function feteDesMeres(annee: number): Date {
+  const fin = new Date(Date.UTC(annee, 4, 31));
+  let d = new Date(fin.getTime() - fin.getUTCDay() * JOUR_MS);
+  const pentecote = dimanchePaques(annee).getTime() + 49 * JOUR_MS;
+  if (d.getTime() === pentecote) d = new Date(d.getTime() + 7 * JOUR_MS);
+  return d;
+}
+
+/** Fête des pères (France) : troisième dimanche de juin. */
+export function feteDesPeres(annee: number): Date {
+  const premier = new Date(Date.UTC(annee, 5, 1));
+  const premierDimanche = 1 + ((7 - premier.getUTCDay()) % 7);
+  return new Date(Date.UTC(annee, 5, premierDimanche + 14));
+}
+
+/** Jours fixes (le jour même). */
+const JOURS_FIXES: Record<number, Saison> = {
+  106: "EPIPHANIE", 202: "CHANDELEUR", 214: "SAINT_VALENTIN", 401: "POISSON_AVRIL", 501: "PREMIER_MAI",
+  508: "HUIT_MAI", 621: "FETE_MUSIQUE", 714: "QUATORZE_JUILLET", 1111: "ONZE_NOVEMBRE",
+};
+
 /** Saison du jour (date du calendrier de Paris, passée en année / mois 1-12 / jour). */
 export function saisonDu(annee: number, mois: number, jour: number): Saison {
   const md = mois * 100 + jour;
-  // Fêtes nationales : le jour même.
-  const fetes: Record<number, Saison> = { 501: "PREMIER_MAI", 508: "HUIT_MAI", 714: "QUATORZE_JUILLET", 1111: "ONZE_NOVEMBRE" };
-  if (fetes[md]) return fetes[md];
+  if (JOURS_FIXES[md]) return JOURS_FIXES[md];
   const t = Date.UTC(annee, mois - 1, jour);
+  // Fêtes des mères et des pères : toute la semaine, du lundi au dimanche de la fête.
+  const semaineDe = (dimanche: Date) => t >= dimanche.getTime() - 6 * JOUR_MS && t <= dimanche.getTime();
+  if (semaineDe(feteDesMeres(annee))) return "FETE_MERES";
+  if (semaineDe(feteDesPeres(annee))) return "FETE_PERES";
   const paques = dimanchePaques(annee).getTime();
-  const JOUR = 86_400_000;
-  if (t >= paques - 6 * JOUR && t <= paques + 1 * JOUR) return "PAQUES"; // semaine sainte et lundi de Pâques
+  if (t >= paques - 6 * JOUR_MS && t <= paques + 1 * JOUR_MS) return "PAQUES"; // semaine sainte et lundi de Pâques
   if (md >= 1201 && md <= 1226) return "NOEL";
   if (md >= 1227 || md <= 115) return "NOUVEL_AN";
+  if (md >= 325 && md <= 331) return "TREVE_FIN"; // la semaine avant le 1er avril
   if (md < 320) return "HIVER";
   if (md < 621) return "PRINTEMPS";
   if (md >= 901 && md <= 907) return "RENTREE"; // première semaine de septembre
   if (md >= 1024 && md <= 1101) return "HALLOWEEN"; // une semaine avant le 31 octobre, jusqu'au 1er novembre
+  if (md >= 1102 && md <= 1108) return "TREVE_DEBUT"; // la semaine qui suit le début de la trêve (1er novembre, jour d'Halloween)
   if (md < 923) return "ETE";
   return "AUTOMNE";
 }
