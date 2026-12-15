@@ -46,7 +46,7 @@ export function TableauImputations({ lignes, photosDossier, actions, ajouterLign
           + Ajouter une pièce
         </Button>
       </div>
-      <div className="overflow-x-auto rounded-xl border bg-card shadow-xs">
+      <div className="overflow-x-auto rounded-xl border bg-secondary">
         <table className="w-full min-w-[900px] border-collapse text-[13px]">
           <thead>
             <tr className="border-b bg-muted/40 text-left">

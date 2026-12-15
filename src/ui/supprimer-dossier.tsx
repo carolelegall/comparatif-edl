@@ -62,7 +62,7 @@ export function SupprimerDossier({ supprimer, discret = false }: { supprimer: ()
           <Trash2 aria-hidden /> Supprimer le dossier
         </Button>
       ) : (
-        <div className="flex items-center justify-between gap-4 rounded-xl border border-destructive/20 bg-card p-4">
+        <div className="flex items-center justify-between gap-4 rounded-xl border border-destructive/20 bg-secondary p-4">
           <p className="text-sm text-muted-foreground">Le dossier supprimé reste 30 jours dans la corbeille, où vous pouvez le restaurer.</p>
           <Button variant="outline" className="shrink-0 text-destructive hover:bg-destructive/10 hover:text-destructive" onClick={() => setOuvert(true)}>
             <Trash2 aria-hidden /> Supprimer le dossier

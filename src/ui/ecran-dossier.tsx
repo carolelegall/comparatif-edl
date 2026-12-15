@@ -143,7 +143,7 @@ export function EcranDossier({ initial }: { initial: EtatDossierVue }) {
 
   const statut = STATUTS[dossier.statut];
   return (
-    <div data-pleine-largeur className="space-y-6">
+    <div data-pleine-largeur data-fond-blanc className="space-y-6">
       <div className="space-y-3">
         <Link href="/" className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
           <ArrowLeft className="size-4" aria-hidden /> Dossiers

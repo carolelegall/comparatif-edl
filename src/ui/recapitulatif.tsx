@@ -38,7 +38,7 @@ export function Recapitulatif({ dossierId, recap: r, depotRenseigne, valide, enC
   }
   const restitution = r.aRestituer > 0;
   return (
-    <aside aria-label="Récapitulatif" className="space-y-4 rounded-xl border bg-card p-5 shadow-xs xl:sticky xl:top-6">
+    <aside aria-label="Récapitulatif" className="space-y-4 rounded-xl border bg-secondary p-5 xl:sticky xl:top-6">
       <h2 className="text-lg font-semibold tracking-tight">Récapitulatif</h2>
       <dl>
         <Ligne nom="depot" libelle="Dépôt de garantie" valeur={r.depot} />
@@ -51,7 +51,7 @@ export function Recapitulatif({ dossierId, recap: r, depotRenseigne, valide, enC
       </dl>
       <div
         data-testid="recap-resultat"
-        className={cn("rounded-lg p-4", restitution ? "bg-accent text-accent-foreground" : "bg-secondary text-secondary-foreground")}
+        className={cn("rounded-lg p-4", restitution ? "bg-accent text-accent-foreground" : "bg-card text-secondary-foreground")}
       >
         <p className="text-sm font-semibold">{restitution ? "Somme à restituer" : "Total dû par le locataire"}</p>
         <p className="mt-1 text-2xl font-bold tabular-nums tracking-tight">{formaterEuros(restitution ? r.aRestituer : r.totalDu)}</p>
@@ -63,7 +63,7 @@ export function Recapitulatif({ dossierId, recap: r, depotRenseigne, valide, enC
         </p>
       )}
       {r.lignesSurDevis > 0 && (
-        <p data-testid="recap-sur-devis" className="rounded-lg bg-muted p-3 text-xs text-muted-foreground">
+        <p data-testid="recap-sur-devis" className="rounded-lg bg-card p-3 text-xs text-muted-foreground">
           {r.lignesSurDevis} ligne{r.lignesSurDevis > 1 ? "s" : ""} sur devis : montant{r.lignesSurDevis > 1 ? "s" : ""} à venir, non compté{r.lignesSurDevis > 1 ? "s" : ""} dans ce total.
         </p>
       )}

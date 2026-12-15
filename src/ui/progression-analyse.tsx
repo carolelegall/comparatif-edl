@@ -110,7 +110,7 @@ export function ProgressionAnalyse({ dossierId }: { dossierId: string }) {
 
   if (absent) {
     return (
-      <div className="mx-auto w-full max-w-xl rounded-xl border bg-card p-8 shadow-xs" role="status">
+      <div data-fond-blanc className="mx-auto w-full max-w-xl rounded-xl border bg-secondary p-8" role="status">
         <h1 className="text-xl font-semibold tracking-tight">Ce dossier n&apos;existe plus.</h1>
         <Button asChild className="mt-6"><Link href="/">Retour aux dossiers</Link></Button>
       </div>
@@ -120,7 +120,7 @@ export function ProgressionAnalyse({ dossierId }: { dossierId: string }) {
   const indexActif = echec ? -1 : etat.etat === "EN_COURS" && etat.etape ? ETAPES.findIndex((e) => e.code === etat.etape) : 0;
 
   return (
-    <div className="mx-auto w-full max-w-xl rounded-xl border bg-card p-8 shadow-xs" aria-live="polite">
+    <div data-fond-blanc className="mx-auto w-full max-w-xl rounded-xl border bg-secondary p-8" aria-live="polite">
       <h1 className="text-xl font-semibold tracking-tight">
         {echec ? "L'analyse n'a pas abouti" : "Analyse en cours…"}
       </h1>

@@ -28,7 +28,7 @@ export default async function Accueil({
   const aucunDossier = valeurs.aTraiter + valeurs.enCours + valeurs.valides === 0;
 
   return (
-    <div data-accueil className="space-y-6">
+    <div data-fond-blanc className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="space-y-1.5">
           <DateHeure />

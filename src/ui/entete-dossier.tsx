@@ -66,7 +66,7 @@ export function EnteteDossier({ dossier: d, modifier }: Props) {
   );
 
   return (
-    <section aria-label="Informations du dossier" className="rounded-xl border bg-card p-5 shadow-xs">
+    <section aria-label="Informations du dossier" className="rounded-xl border bg-secondary p-5">
       <div className="grid gap-x-6 gap-y-4 sm:grid-cols-2 lg:grid-cols-4">
         {texte("adresseLogement", "Adresse du logement", true)}
         {texte("locataireNom", "Locataire")}

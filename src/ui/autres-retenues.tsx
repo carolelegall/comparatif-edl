@@ -32,13 +32,13 @@ export function AutresRetenues({ retenues, ajouter, supprimer }: Props) {
   }
 
   return (
-    <section data-testid="autres-retenues" aria-labelledby="titre-retenues" className="space-y-3 rounded-xl border bg-card p-5 shadow-xs">
+    <section data-testid="autres-retenues" aria-labelledby="titre-retenues" className="space-y-3 rounded-xl border bg-secondary p-5">
       <div>
         <h2 id="titre-retenues" className="text-lg font-semibold tracking-tight">Autres retenues</h2>
         <p className="text-sm text-muted-foreground">Loyers ou charges impayés, provision en attente de régularisation… Reprises dans le courrier.</p>
       </div>
       {retenues.length > 0 && (
-        <ul className="divide-y rounded-lg border">
+        <ul className="divide-y rounded-lg border bg-card">
           {retenues.map((r) => (
             <li key={r.id} className="flex items-center gap-3 px-3 py-2 text-sm">
               <span className="min-w-0 flex-1 truncate">{r.libelle}</span>
