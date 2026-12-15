@@ -69,14 +69,15 @@ export function EnteteDossier({ dossier: d, modifier }: Props) {
     <section aria-label="Informations du dossier" className="rounded-xl border bg-secondary p-5">
       <div className="grid gap-x-6 gap-y-4 sm:grid-cols-2 lg:grid-cols-4">
         {texte("adresseLogement", "Adresse du logement", true)}
+        {texte("proprietaireNom", "Propriétaire")}
         {texte("locataireNom", "Locataire")}
-        {texte("nouvelleAdresse", "Nouvelle adresse du locataire")}
+        {texte("nouvelleAdresse", "Nouvelle adresse du locataire", true)}
         {date("dateEntree", "Date d'entrée")}
         {date("dateSortie", "Date de sortie")}
         <div>
           <div className="mb-0.5 px-1.5 text-xs font-medium text-muted-foreground">Durée d&apos;occupation</div>
           <p data-testid="duree" className="px-1.5 py-1 text-[13px] font-medium tabular-nums">
-            {annees === null ? <span className="text-amber-700">à compléter</span> : formaterDuree(annees)}
+            {annees === null ? <span className="text-amber-700">à compléter</span> : formaterDuree(dateDe(d.dateEntree), dateDe(d.dateSortie))}
           </p>
         </div>
         <Champ nom="depotCentimes" libelle="Dépôt de garantie" aVerifier={verif("depotCentimes")}>
@@ -92,7 +93,6 @@ export function EnteteDossier({ dossier: d, modifier }: Props) {
             onSave={(c) => modifier({ depot: centimesVersTexte(c) }, { depotCentimes: c })}
           />
         </Champ>
-        {texte("proprietaireNom", "Propriétaire")}
       </div>
       {erreur && (
         <div

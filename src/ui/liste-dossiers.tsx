@@ -57,8 +57,8 @@ export function ListeDossiers({ dossiers, filtre, rangement = "ACTIFS" }: { doss
         <TableHeader>
           <TableRow className="hover:bg-transparent">
             <TableHead>Logement</TableHead>
-            <TableHead>Locataire</TableHead>
             <TableHead>Propriétaire</TableHead>
+            <TableHead>Locataire</TableHead>
             <TableHead>Sortie</TableHead>
             <TableHead>{rangement === "CORBEILLE" ? "Effacement définitif" : "Restitution du dépôt"}</TableHead>
             <TableHead className="text-right">Statut</TableHead>
@@ -80,8 +80,8 @@ export function ListeDossiers({ dossiers, filtre, rangement = "ACTIFS" }: { doss
                     </Link>
                   )}
                 </TableCell>
-                <TableCell className="text-muted-foreground">{d.locataireNom ?? "—"}</TableCell>
                 <TableCell className="text-muted-foreground">{d.proprietaireNom ?? "—"}</TableCell>
+                <TableCell className="text-muted-foreground">{d.locataireNom ?? "—"}</TableCell>
                 <TableCell className="tabular-nums text-muted-foreground">
                   {d.dateSortie ? formaterDate(d.dateSortie) : "—"}
                 </TableCell>

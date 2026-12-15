@@ -178,7 +178,7 @@ export function DocumentImputations({ agenceNom, logoSrc, identite, etat, images
           <Info libelle="Nouvelle adresse du locataire">{dossier.nouvelleAdresse}</Info>
           <Info libelle="Date d'entrée">{entree && formaterDate(entree)}</Info>
           <Info libelle="Date de sortie">{sortie && formaterDate(sortie)}</Info>
-          <Info libelle="Durée d'occupation">{annees === null ? null : formaterDuree(annees)}</Info>
+          <Info libelle="Durée d'occupation">{annees === null ? null : formaterDuree(entree, sortie)}</Info>
           <Info libelle="Dépôt de garantie">{dossier.depotCentimes === null ? null : formaterEuros(dossier.depotCentimes)}</Info>
         </dl>
       </header>

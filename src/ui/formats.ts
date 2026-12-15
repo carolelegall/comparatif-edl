@@ -1,9 +1,12 @@
+import { dureeAnsJours, formaterAnsJours } from "@/src/domain/duree";
 import type { LigneVue } from "@/src/dossiers/vue";
 
 export const formaterPct = (n: number) => `${n.toLocaleString("fr-FR", { maximumFractionDigits: 2 })} %`;
 
-export function formaterDuree(annees: number): string {
-  return `${annees.toLocaleString("fr-FR", { maximumFractionDigits: 2 })} ${annees < 2 ? "an" : "ans"}`;
+/** Durée d'occupation en années et jours : « 5 ans et 1 jour » (demande de l'administratrice). */
+export function formaterDuree(entree: Date | null, sortie: Date | null): string | null {
+  const d = dureeAnsJours(entree, sortie);
+  return d ? formaterAnsJours(d) : null;
 }
 
 /** Montant envoyé à l'API (« 12.50 » : accepté par le même analyseur que les saisies françaises). */
