@@ -3,7 +3,9 @@ import { sessionCourante } from "@/src/auth/session";
 import { compteurs, listerDossiers } from "@/src/dossiers/depot";
 import { Compteurs } from "@/src/ui/compteurs";
 import { BoutonCreer, ListeDossiers } from "@/src/ui/liste-dossiers";
+import { saisonA } from "@/src/domain/saison";
 import { DateHeure } from "@/src/ui/date-heure";
+import { IllustrationSaison } from "@/src/ui/illustration-saison";
 import { FiltreStatut } from "@/src/ui/filtre-statut";
 import { Recherche } from "@/src/ui/recherche";
 
@@ -29,13 +31,14 @@ export default async function Accueil({
 
   return (
     <div data-fond-blanc className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-4">
+      <div className="flex flex-wrap items-end justify-between gap-4 lg:grid lg:grid-cols-[1fr_auto_1fr]">
         <div className="space-y-1.5">
           <DateHeure />
           <h1 className="text-2xl font-semibold tracking-tight">Bonjour, bienvenue sur chiffrEDL</h1>
           <p className="text-sm text-muted-foreground">Retrouvez vos dossiers et suivez vos analyses en un coup d&apos;œil.</p>
         </div>
-        <BoutonCreer />
+        <div className="hidden lg:block"><IllustrationSaison saison={saisonA(new Date())} /></div>
+        <BoutonCreer className="lg:justify-self-end" />
       </div>
       <Compteurs valeurs={valeurs} statutActif={statut} q={q} />
       <section aria-labelledby="titre-dossiers" className="space-y-4 rounded-xl border bg-secondary p-5">
