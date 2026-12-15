@@ -75,3 +75,4 @@ Connexion faible : enregistrer et pousser après chaque étape.
 - Les sauvegardes de l'application (`./sauvegardes` : dump PostgreSQL cohérent + archive des fichiers, chaque jour, 14 jours) sont incluses dans ces backups : en cas de panne, on restaure le VPS, puis au besoin la base depuis le dernier dump (procédure du README).
 - Limite connue : même fournisseur (OVH). Copie chiffrée vers un autre stockage possible plus tard (rclone vers un stockage objet), quand le site aura de vrais clients.
 - 15 décembre (soir) : message « crédits d'IA épuisés » mis en ligne.
+- Rappel programmé dans cette session pour le 26 décembre 2026 (9 h 47, heure de Paris) : relancer Anthropic si pas de réponse.
