@@ -29,10 +29,10 @@ export function Compteurs({ valeurs, statutActif, q }: { valeurs: Valeurs; statu
             aria-current={actif ? "true" : undefined}
             className="rounded-xl outline-none focus-visible:ring-[3px] focus-visible:ring-ring/40"
           >
-            <Card className={cn("gap-2 transition-colors hover:border-primary/40", actif && "border-primary ring-1 ring-primary")}>
+            <Card className={cn("gap-2 bg-secondary shadow-none transition-colors hover:border-primary/40", actif && "border-primary ring-1 ring-primary")}>
               <div className="flex items-center justify-between gap-2">
                 <CardTitle className="text-sm font-medium text-muted-foreground">{libelle}</CardTitle>
-                <span className="flex size-9 items-center justify-center rounded-lg bg-accent text-accent-foreground">
+                <span className="flex size-9 items-center justify-center rounded-lg bg-card text-accent-foreground">
                   <Icone className="size-4.5" aria-hidden />
                 </span>
               </div>

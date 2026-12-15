@@ -28,7 +28,7 @@ export default async function Accueil({
   const aucunDossier = valeurs.aTraiter + valeurs.enCours + valeurs.valides === 0;
 
   return (
-    <div className="space-y-6">
+    <div data-accueil className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="space-y-1.5">
           <DateHeure />
@@ -38,7 +38,7 @@ export default async function Accueil({
         <BoutonCreer />
       </div>
       <Compteurs valeurs={valeurs} statutActif={statut} q={q} />
-      <section aria-labelledby="titre-dossiers" className="space-y-4 rounded-xl border bg-card p-5 shadow-xs">
+      <section aria-labelledby="titre-dossiers" className="space-y-4 rounded-xl border bg-secondary p-5">
         <div>
           <h2 id="titre-dossiers" className="text-lg font-semibold">Dossiers</h2>
           <p className="text-sm text-muted-foreground">Suivez l&apos;avancement de vos états des lieux.</p>
