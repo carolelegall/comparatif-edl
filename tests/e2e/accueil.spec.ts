@@ -88,3 +88,16 @@ test("captures des pages du menu (revue visuelle)", async ({ page, agence }) => 
     await page.screenshot({ path: `${process.env.CAPTURE_PAGES}${nom}.png`, fullPage: true });
   }
 });
+
+test("centre d'aide : rubriques, recherche sans accents, contact", async ({ page, agence }) => {
+  expect(agence.id).toBeTruthy();
+  await page.goto("/aide");
+  await expect(page.getByRole("navigation", { name: "Rubriques" }).getByRole("link", { name: "Vétusté" })).toBeVisible();
+  await page.getByRole("searchbox", { name: "Rechercher dans l'aide" }).fill("vetuste");
+  await expect(page.getByRole("status")).toContainText("réponse");
+  await expect(page.getByText("Comment la vétusté est-elle calculée ?")).toBeVisible();
+  await expect(page.getByText("J'ai oublié mon mot de passe")).toHaveCount(0);
+  await page.getByRole("searchbox", { name: "Rechercher dans l'aide" }).fill("zzzz");
+  await expect(page.getByRole("status")).toHaveText("Aucune réponse ne correspond à votre recherche.");
+  await expect(page.getByRole("link", { name: "contact@comparatif-edl.fr" })).toHaveAttribute("href", "mailto:contact@comparatif-edl.fr");
+});
