@@ -249,6 +249,8 @@ model Ligne {
   aVerifier            Boolean          @default(false)
   /// Ligne de ménage : détail par pièce et par élément (minutes, éléments retirés par l'agence).
   detailMenage         Json?
+  /// Ligne de détartrage : éléments entartrés par pièce (nombre, éléments retirés ou ajoutés par l'agence).
+  detailDetartrage     Json?
   photos               LignePhoto[]
 
   @@index([dossierId])

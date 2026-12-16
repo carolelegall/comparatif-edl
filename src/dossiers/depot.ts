@@ -1,6 +1,7 @@
 import { Prisma, type Analyse, type Etat, type OrigineLigne, type Statut } from "@prisma/client";
 import { prisma } from "@/src/db";
 import type { DetailMenage } from "@/src/domain/menage";
+import type { DetailDetartrage } from "@/src/domain/detartrage";
 
 /** La ressource n'existe pas ou n'appartient pas à l'agence (réponse 404). */
 export class NonTrouve extends Error {
@@ -73,6 +74,7 @@ export type DonneesLigne = {
   posteId?: string | null;
   aVerifier?: boolean;
   detailMenage?: DetailMenage;
+  detailDetartrage?: DetailDetartrage;
 };
 export type NouvelleLigne = Required<
   Pick<
@@ -86,7 +88,7 @@ const CHAMPS_LIGNE = [
   "piece", "ordrePiece", "ordre", "element", "etatEntree", "obsEntree", "etatSortie", "obsSortie",
   "travaux", "domaine", "categorieId", "pctLocataire", "pctModifie", "quantite", "unite",
   "prixUnitaireCentimes", "surDevis", "montantDevisCentimes", "devisDocumentId", "origine",
-  "posteId", "aVerifier", "detailMenage",
+  "posteId", "aVerifier", "detailMenage", "detailDetartrage",
 ] as const;
 
 /** Le devis référencé doit appartenir au même dossier que la ligne. */

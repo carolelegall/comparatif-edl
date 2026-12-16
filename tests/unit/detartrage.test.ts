@@ -1,0 +1,34 @@
+import { ajouterDetartrage, basculerDetartrage, lireDetailDetartrage, palierDetartrage, texteDetartrage, totalDetartrage } from "@/src/domain/detartrage";
+import { ajouterElementMenage, calculerMenage } from "@/src/domain/menage";
+
+const detail = { elements: [{ piece: "Cuisine", texte: "évier", nombre: 1, retire: false }, { piece: "WC", texte: "cuvette", nombre: 2, retire: false }] };
+
+test("paliers du forfait", () => {
+  expect(palierDetartrage(0)).toBe("DETARTRAGE_FORFAIT_1_A_2_ELEMENTS");
+  expect(palierDetartrage(2)).toBe("DETARTRAGE_FORFAIT_1_A_2_ELEMENTS");
+  expect(palierDetartrage(3)).toBe("DETARTRAGE_FORFAIT_3_A_7_ELEMENTS");
+  expect(palierDetartrage(8)).toBe("DETARTRAGE_FORFAIT_8_ELEMENTS_ET_PLUS");
+});
+
+test("total, retrait, ajout à la suite de sa pièce, texte", () => {
+  expect(totalDetartrage(detail)).toBe(3);
+  const moins = basculerDetartrage(detail, 1, true)!;
+  expect(totalDetartrage(moins)).toBe(1);
+  expect(basculerDetartrage(detail, 5, true)).toBeNull();
+  const plus = ajouterDetartrage(detail, { piece: "Cuisine", texte: " robinet ", nombre: 1 });
+  expect(plus.elements.map((e) => e.texte)).toEqual(["évier", "robinet", "cuvette"]);
+  expect(ajouterDetartrage(detail, { piece: "Salle de bains", texte: "douche", nombre: 1 }).elements[2].piece).toBe("Salle de bains");
+  expect(texteDetartrage(moins, "Forfait 1 à 2")).toBe("Détartrage : 1 élément entartré (Forfait 1 à 2). Cuisine : évier");
+  expect(lireDetailDetartrage({ elements: [{ piece: "x" }] })).toBeNull();
+  expect(lireDetailDetartrage(detail)).toEqual(detail);
+});
+
+test("ménage : ajout d'un élément dans une pièce existante (sans tenir compte des majuscules) ou nouvelle", () => {
+  const m = { pieces: [{ piece: "Salon", plafondMinutes: 35, elements: [{ texte: "sols (10 min)", minutes: 10, retire: false }] }] };
+  const a = ajouterElementMenage(m, { piece: "salon", texte: "crochets adhésifs", minutes: 10 }, 35);
+  expect(a.pieces).toHaveLength(1);
+  expect(a.pieces[0].elements[1]).toEqual({ texte: "crochets adhésifs (10 min)", minutes: 10, retire: false });
+  expect(calculerMenage(a).heures).toBeCloseTo(20 / 60, 4);
+  const b = ajouterElementMenage(m, { piece: "Garage", texte: "sol", minutes: 15 }, null);
+  expect(b.pieces[1]).toMatchObject({ piece: "Garage", plafondMinutes: null });
+});

@@ -10,6 +10,7 @@ import { montantsLigne } from "@/src/domain/recap";
 import { complementPct, formaterEuros, parserMontantCentimes, parserNombre, parserPourcentage } from "@/src/domain/nombres";
 import { ETATS, LIBELLES_ETAT, type LigneVue } from "@/src/dossiers/vue";
 import { CelluleEditable, type ResultatSaisie } from "./cellule-editable";
+import { DetailDetartrageLigne } from "./detail-detartrage";
 import { DetailMenageLigne } from "./detail-menage";
 import { centimesVersSaisie, centimesVersTexte, formaterPct, nombreVersSaisie, raisonsAVerifier } from "./formats";
 import { PhotosLigne, type Executer } from "./photos-ligne";
@@ -115,6 +116,8 @@ export function LigneImputation({ ligne: l, photosDossier, actions }: { ligne: L
       <td className="px-0.5 py-2">
         {l.detailMenage ? (
           <DetailMenageLigne ligne={l} detail={l.detailMenage} modifier={modifier} />
+        ) : l.detailDetartrage ? (
+          <DetailDetartrageLigne detail={l.detailDetartrage} modifier={modifier} />
         ) : (
           <CelluleEditable
             etiquette="Travaux" affichage={l.travaux} texteAccessible={l.travaux}

@@ -86,6 +86,22 @@ export function basculerElement(detail: DetailMenage, piece: number, element: nu
   };
 }
 
+/**
+ * Ajoute un élément au ménage (texte saisi par l'agence et temps en minutes), à la suite de sa pièce ; une nouvelle pièce
+ * est créée avec son temps maximum (`plafondMinutes`, null si la pièce n'en a pas).
+ */
+export function ajouterElementMenage(
+  detail: DetailMenage,
+  e: { piece: string; texte: string; minutes: number },
+  plafondMinutes: number | null,
+): DetailMenage {
+  const piece = e.piece.trim();
+  const element: ElementMenage = { texte: `${e.texte.trim()} (${e.minutes} min)`, minutes: e.minutes, retire: false };
+  const i = detail.pieces.findIndex((p) => p.piece.toLowerCase() === piece.toLowerCase());
+  if (i === -1) return { pieces: [...detail.pieces, { piece, plafondMinutes, elements: [element] }] };
+  return { pieces: detail.pieces.map((p, j) => (j === i ? { ...p, elements: [...p.elements, element] } : p)) };
+}
+
 /** Lit un détail enregistré en base (JSON) ; null s'il est absent ou mal formé. */
 export function lireDetailMenage(v: unknown): DetailMenage | null {
   if (!v || typeof v !== "object" || !Array.isArray((v as DetailMenage).pieces)) return null;

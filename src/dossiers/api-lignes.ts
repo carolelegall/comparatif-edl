@@ -29,6 +29,17 @@ const modification = z
     montantDevis: montant.nullable(),
     aVerifier: z.boolean(),
     menage: z.strictObject({ piece: z.number().int().min(0), element: z.number().int().min(0), retire: z.boolean() }),
+    ajoutMenage: z.strictObject({
+      piece: texteObligatoire(100),
+      texte: texteObligatoire(200),
+      minutes: z.number({ error: "Temps invalide." }).int("Temps invalide : en minutes entières.").min(1, "Temps invalide : au moins 1 minute.").max(600, "Temps invalide : 600 minutes au plus."),
+    }),
+    detartrage: z.strictObject({ element: z.number().int().min(0), retire: z.boolean() }),
+    ajoutDetartrage: z.strictObject({
+      piece: texteObligatoire(100),
+      texte: texteObligatoire(200),
+      nombre: z.number({ error: "Nombre invalide." }).int("Nombre invalide : un nombre entier.").min(1, "Nombre invalide : au moins 1.").max(50, "Nombre invalide : 50 au plus."),
+    }),
   })
   .partial()
   .refine((m) => Object.values(m).some((v) => v !== undefined), "Aucune modification demandée.");

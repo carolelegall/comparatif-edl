@@ -120,6 +120,59 @@ describe("PATCH ligne", () => {
   });
 });
 
+describe("ménage et détartrage : ajout et retrait d'éléments dans la même ligne", () => {
+  it("ménage : ajoute un élément dans une pièce existante ou nouvelle, heures recalculées ; refus sur une ligne sans détail", async () => {
+    const { agence, l1, l2 } = await monde();
+    await prisma.ligne.update({
+      where: { id: l1.id },
+      data: { detailMenage: { pieces: [{ piece: "Salon", plafondMinutes: 35, elements: [{ texte: "sols (10 min)", minutes: 10, retire: false }] }] } },
+    });
+    let l = (await (await patcherLigne(agence.id, l1.id, json({ ajoutMenage: { piece: "Salon", texte: "crochets adhésifs", minutes: 10 } }))).json()).ligne;
+    expect(l.quantite).toBeCloseTo(20 / 60, 4);
+    expect(l.travaux).toContain("crochets adhésifs (10 min)");
+    l = (await (await patcherLigne(agence.id, l1.id, json({ ajoutMenage: { piece: "Cuisine", texte: "four", minutes: 40 } }))).json()).ligne;
+    expect(l.detailMenage.pieces.map((p: { piece: string }) => p.piece)).toEqual(["Salon", "Cuisine"]);
+    expect(l.detailMenage.pieces[1].plafondMinutes).toBe(90);
+    expect(l.quantite).toBeCloseTo(1, 4);
+    expect((await patcherLigne(agence.id, l2.id, json({ ajoutMenage: { piece: "Salon", texte: "x", minutes: 5 } }))).status).toBe(400);
+    expect((await patcherLigne(agence.id, l1.id, json({ ajoutMenage: { piece: "Salon", texte: "x", minutes: 0 } }))).status).toBe(400);
+  });
+
+  it("détartrage : retrait et ajout recalculent le forfait, son prix et les travaux ; prix saisi à la main conservé", async () => {
+    const { agence, l1, cat } = await monde();
+    const poste = (code: string, libelle: string, prix: number) =>
+      prisma.poste.upsert({
+        where: { code }, update: { prixCentimes: prix, libelle },
+        create: { code, libelle, domaine: "Nettoyage", unite: "forfait", prixCentimes: prix, surDevisParDefaut: false, categorieId: cat.id },
+      });
+    const p1 = await poste("DETARTRAGE_FORFAIT_1_A_2_ELEMENTS", "Forfait 1 à 2", 2000);
+    const p3 = await poste("DETARTRAGE_FORFAIT_3_A_7_ELEMENTS", "Forfait 3 à 7", 4000);
+    await prisma.ligne.update({
+      where: { id: l1.id },
+      data: {
+        posteId: p1.id, quantite: 1, prixUnitaireCentimes: 2000, origine: "BIBLIOTHEQUE",
+        detailDetartrage: { elements: [{ piece: "Cuisine", texte: "évier", nombre: 1, retire: false }, { piece: "WC", texte: "cuvette", nombre: 1, retire: false }] },
+      },
+    });
+    let l = (await (await patcherLigne(agence.id, l1.id, json({ ajoutDetartrage: { piece: "Cuisine", texte: "robinet", nombre: 1 } }))).json()).ligne;
+    expect(l.detailDetartrage.elements.map((e: { texte: string }) => e.texte)).toEqual(["évier", "robinet", "cuvette"]);
+    expect(l.prixUnitaireCentimes).toBe(4000);
+    expect(l.travaux).toBe("Détartrage : 3 éléments entartrés (Forfait 3 à 7). Cuisine : évier ; Cuisine : robinet ; WC : cuvette");
+    expect((await prisma.ligne.findUniqueOrThrow({ where: { id: l1.id } })).posteId).toBe(p3.id);
+
+    l = (await (await patcherLigne(agence.id, l1.id, json({ detartrage: { element: 2, retire: true } }))).json()).ligne;
+    expect(l.prixUnitaireCentimes).toBe(2000);
+    for (const element of [0, 1]) l = (await (await patcherLigne(agence.id, l1.id, json({ detartrage: { element, retire: true } }))).json()).ligne;
+    expect(l.prixUnitaireCentimes).toBe(0);
+    expect(l.travaux).toBe("Détartrage : aucun élément retenu.");
+
+    await patcherLigne(agence.id, l1.id, json({ prix: "35" }));
+    l = (await (await patcherLigne(agence.id, l1.id, json({ detartrage: { element: 0, retire: false } }))).json()).ligne;
+    expect(l.prixUnitaireCentimes).toBe(3500);
+    expect((await patcherLigne(agence.id, l1.id, json({ detartrage: { element: 9, retire: true } }))).status).toBe(400);
+  });
+});
+
 describe("lignes : ajout et suppression", () => {
   it("ajoute une ligne dans une pièce existante ou nouvelle, à la suite", async () => {
     const { agence, autre, dossier } = await monde();

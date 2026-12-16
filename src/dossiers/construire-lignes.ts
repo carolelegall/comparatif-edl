@@ -4,6 +4,7 @@ import { pctLocataire } from "@/src/domain/vetuste";
 import type { Comparaison } from "@/src/ia/schemas";
 import { calculerMenage, decouperTravaux, type DetailMenage, type PieceMenage } from "@/src/domain/menage";
 import { plafondPiece } from "@/src/ia/nettoyage";
+import { PALIERS_DETARTRAGE, texteDetartrage, type DetailDetartrage } from "@/src/domain/detartrage";
 import type { NouvelleLigne } from "./depot";
 
 export type LigneConstruite = NouvelleLigne & { photoRefs: string[] };
@@ -16,11 +17,7 @@ export const PIECE_FRAIS_INTERVENTION = "Prise en charge et déplacement";
 /** Le ménage est regroupé en une seule ligne pour tout le logement, dans sa propre rubrique. */
 const MENAGE = { code: "MENAGE_A_L_HEURE", rubrique: "Ménage", element: "Ménage de l'ensemble du logement" };
 /** Détartrage : l'IA compte les éléments entartrés par pièce ; un forfait unique selon le total (1-2, 3-7, 8 et plus). */
-const DETARTRAGE = [
-  { code: "DETARTRAGE_FORFAIT_1_A_2_ELEMENTS", min: 1 },
-  { code: "DETARTRAGE_FORFAIT_3_A_7_ELEMENTS", min: 3 },
-  { code: "DETARTRAGE_FORFAIT_8_ELEMENTS_ET_PLUS", min: 8 },
-] as const;
+const DETARTRAGE = PALIERS_DETARTRAGE;
 
 
 /** Corps de métier qui donnent lieu à un forfait de prise en charge et déplacement. */
@@ -267,14 +264,18 @@ function regrouperDetartrage(lignes: LigneConstruite[], paliers: { min: number; 
   if (connus.length === 0) return;
   const { retirees, ordrePiece } = extraire(lignes, connus.map((p) => p.poste.id));
   if (retirees.length === 0) return;
-  const elements = Math.max(1, Math.round(retirees.reduce((t, l) => t + l.quantite, 0)));
+  // Détail par élément conservé : l'agence peut en retirer ou en ajouter, le forfait est alors recalculé.
+  const detailDetartrage: DetailDetartrage = {
+    elements: retirees.map((l) => ({ piece: l.piece, texte: l.travaux, nombre: Math.max(1, Math.round(l.quantite)), retire: false })),
+  };
+  const elements = detailDetartrage.elements.reduce((t, e) => t + e.nombre, 0);
   const poste = [...connus].sort((x, y) => y.min - x.min).find((p) => elements >= p.min)?.poste ?? connus[0].poste;
-  const detail = retirees.map((l) => `${l.piece} : ${l.travaux}`).join(" ; ");
   lignes.push(synthese(retirees, {
     piece: "Détartrage",
     ordrePiece,
     element: "Détartrage de l'ensemble du logement",
-    travaux: `Détartrage : ${elements} élément${elements > 1 ? "s" : ""} entartré${elements > 1 ? "s" : ""} (${poste.libelle}). ${detail}`,
+    travaux: texteDetartrage(detailDetartrage, poste.libelle),
+    detailDetartrage,
     quantite: 1,
     unite: poste.unite,
     posteId: poste.id,

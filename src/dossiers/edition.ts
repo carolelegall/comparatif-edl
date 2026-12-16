@@ -1,6 +1,10 @@
 import type { Etat, Prisma } from "@prisma/client";
 import { prisma } from "@/src/db";
-import { basculerElement, calculerMenage, lireDetailMenage } from "@/src/domain/menage";
+import { ajouterElementMenage, basculerElement, calculerMenage, lireDetailMenage } from "@/src/domain/menage";
+import {
+  ajouterDetartrage, basculerDetartrage, lireDetailDetartrage, palierDetartrage, texteDetartrage, totalDetartrage, type DetailDetartrage,
+} from "@/src/domain/detartrage";
+import { plafondPiece } from "@/src/ia/nettoyage";
 import { dureeOccupationAnnees } from "@/src/domain/duree";
 import { pctLocataire } from "@/src/domain/vetuste";
 import { ErreurRequete } from "./api";
@@ -27,6 +31,12 @@ export type ModificationLigne = {
   aVerifier?: boolean;
   /** Ligne de ménage : retirer (ou remettre) un élément du détail ; heures et travaux sont recalculés. */
   menage?: { piece: number; element: number; retire: boolean };
+  /** Ligne de ménage : ajouter un élément (pièce, texte, minutes) ; heures et travaux sont recalculés. */
+  ajoutMenage?: { piece: string; texte: string; minutes: number };
+  /** Ligne de détartrage : retirer (ou remettre) un élément ; forfait et travaux sont recalculés. */
+  detartrage?: { element: number; retire: boolean };
+  /** Ligne de détartrage : ajouter un élément entartré ; forfait et travaux sont recalculés. */
+  ajoutDetartrage?: { piece: string; texte: string; nombre: number };
 };
 
 /** Applique les règles métier d'une modification de ligne (origine du prix, vétusté) puis renvoie la ligne à jour. */
@@ -78,20 +88,58 @@ export async function modifierLigne(agenceId: string, ligneId: string, m: Modifi
     if (pct !== null) data.pctLocataire = pct;
   }
 
-  if (m.menage !== undefined) {
+  if (m.menage !== undefined || m.ajoutMenage !== undefined) {
     const detail = lireDetailMenage(l.detailMenage);
-    const nouveau = detail && basculerElement(detail, m.menage.piece, m.menage.element, m.menage.retire);
-    if (!nouveau) throw new ErreurRequete(400, "Élément de ménage introuvable.");
+    if (!detail) throw new ErreurRequete(400, "Cette ligne n'a pas de détail de ménage.");
+    let nouveau = detail;
+    if (m.menage !== undefined) {
+      const bascule = basculerElement(detail, m.menage.piece, m.menage.element, m.menage.retire);
+      if (!bascule) throw new ErreurRequete(400, "Élément de ménage introuvable.");
+      nouveau = bascule;
+    }
+    if (m.ajoutMenage !== undefined) {
+      const plafond = plafondPiece(m.ajoutMenage.piece);
+      nouveau = ajouterElementMenage(nouveau, m.ajoutMenage, plafond === null ? null : Math.round(plafond * 60));
+    }
     const { heures, travaux } = calculerMenage(nouveau);
     data.detailMenage = nouveau;
     data.quantite = heures;
     data.travaux = travaux;
   }
 
+  if (m.detartrage !== undefined || m.ajoutDetartrage !== undefined) {
+    const detail = lireDetailDetartrage(l.detailDetartrage);
+    if (!detail) throw new ErreurRequete(400, "Cette ligne n'a pas de détail de détartrage.");
+    let nouveau: DetailDetartrage = detail;
+    if (m.detartrage !== undefined) {
+      const bascule = basculerDetartrage(detail, m.detartrage.element, m.detartrage.retire);
+      if (!bascule) throw new ErreurRequete(400, "Élément de détartrage introuvable.");
+      nouveau = bascule;
+    }
+    if (m.ajoutDetartrage !== undefined) nouveau = ajouterDetartrage(nouveau, m.ajoutDetartrage);
+    Object.assign(data, await recalculerDetartrage(nouveau, l));
+  }
+
   await majLigne(agenceId, ligneId, data);
   const vue = await lireLigneVue(agenceId, ligneId);
   if (!vue) throw new NonTrouve("Ligne introuvable");
   return vue;
+}
+
+/**
+ * Forfait de détartrage après modification du détail : poste du palier atteint, texte des travaux, et prix de la
+ * bibliothèque si la ligne le suit encore (un prix saisi à la main ou un devis ne sont pas touchés ; aucun élément : 0 €).
+ */
+async function recalculerDetartrage(
+  detail: DetailDetartrage,
+  l: { surDevis: boolean; origine: string; poste: { libelle: string } | null },
+): Promise<DonneesLigne> {
+  const total = totalDetartrage(detail);
+  const poste = await prisma.poste.findUnique({ where: { code: palierDetartrage(total) } });
+  const data: DonneesLigne = { detailDetartrage: detail, travaux: texteDetartrage(detail, poste?.libelle ?? l.poste?.libelle ?? "forfait") };
+  if (poste) data.posteId = poste.id;
+  if (!l.surDevis && l.origine === "BIBLIOTHEQUE" && poste) data.prixUnitaireCentimes = total === 0 ? 0 : poste.prixCentimes;
+  return data;
 }
 
 /** Ajoute une ligne vierge à la fin d'une pièce (la pièce est créée si elle n'existe pas). */

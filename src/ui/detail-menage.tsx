@@ -2,7 +2,9 @@
 
 import { RotateCcw, X } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { basculerElement, calculerMenage, duree, type DetailMenage } from "@/src/domain/menage";
+import { ajouterElementMenage, basculerElement, calculerMenage, duree, type DetailMenage } from "@/src/domain/menage";
+import { plafondPiece } from "@/src/ia/nettoyage";
+import { AjoutElement } from "./ajout-element";
 import type { LigneVue } from "@/src/dossiers/vue";
 
 /**
@@ -23,6 +25,12 @@ export function DetailMenageLigne({
     if (!nouveau) return;
     const { heures, travaux } = calculerMenage(nouveau);
     modifier({ menage: { piece, element, retire } }, { detailMenage: nouveau, quantite: heures, travaux });
+  };
+  const ajouter = ({ piece, texte, quantite: minutes }: { piece: string; texte: string; quantite: number }) => {
+    const plafond = plafondPiece(piece);
+    const nouveau = ajouterElementMenage(detail, { piece, texte, minutes }, plafond === null ? null : Math.round(plafond * 60));
+    const { heures, travaux } = calculerMenage(nouveau);
+    modifier({ ajoutMenage: { piece, texte, minutes } }, { detailMenage: nouveau, quantite: heures, travaux });
   };
 
   return (
@@ -58,6 +66,7 @@ export function DetailMenageLigne({
           </div>
         );
       })}
+      <AjoutElement titre="Ajouter un élément au ménage" pieces={detail.pieces.map((p) => p.piece)} libelleQuantite="Temps (minutes)" quantiteParDefaut={10} maximum={600} ajouter={ajouter} />
     </div>
   );
 }

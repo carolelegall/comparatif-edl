@@ -642,6 +642,56 @@ test.describe("Écran du dossier", () => {
     expect(enBase.travaux).toContain("fenêtre : adhésifs (15 min)");
   });
 
+  test("ménage et détartrage : ajouter un élément dans le cadre, sans nouvelle ligne", async ({ page, agence }) => {
+    const d = await agence.semerDetaille();
+    const sans = await prisma.categorieVetuste.findUniqueOrThrow({ where: { code: "SANS" } });
+    const p1 = await prisma.poste.findUniqueOrThrow({ where: { code: "DETARTRAGE_FORFAIT_1_A_2_ELEMENTS" } });
+    const p3 = await prisma.poste.findUniqueOrThrow({ where: { code: "DETARTRAGE_FORFAIT_3_A_7_ELEMENTS" } });
+    const commun = { dossierId: d.id, ordre: 0, etatEntree: "NC" as const, etatSortie: "NC" as const, domaine: "Nettoyage", categorieId: sans.id, origine: "BIBLIOTHEQUE" as const, pctLocataire: 100 };
+    await prisma.ligne.create({
+      data: {
+        ...commun, piece: "Ménage", ordrePiece: 9, element: "Ménage de l'ensemble du logement", unite: "h", prixUnitaireCentimes: 6000, quantite: 20 / 60,
+        travaux: "Ménage : 20 min au total. Séjour (20 min) : sols (20 min)",
+        detailMenage: { pieces: [{ piece: "Séjour", plafondMinutes: 35, elements: [{ texte: "sols (20 min)", minutes: 20, retire: false }] }] },
+      },
+    });
+    await prisma.ligne.create({
+      data: {
+        ...commun, piece: "Détartrage", ordrePiece: 10, element: "Détartrage de l'ensemble du logement", unite: p1.unite, posteId: p1.id,
+        prixUnitaireCentimes: p1.prixCentimes, quantite: 1, travaux: "Détartrage : 2 éléments entartrés. Cuisine : évier ; WC : cuvette",
+        detailDetartrage: { elements: [{ piece: "Cuisine", texte: "évier", nombre: 1, retire: false }, { piece: "WC", texte: "cuvette", nombre: 1, retire: false }] },
+      },
+    });
+    await page.goto(`/dossiers/${d.id}`);
+    const lignesAvant = await page.getByTestId("ligne").count();
+
+    const menage = ligne(page, "Ménage de l'ensemble du logement");
+    await menage.getByRole("button", { name: "Ajouter un élément" }).click();
+    const formMenage = page.getByRole("dialog", { name: "Ajouter un élément au ménage" });
+    await formMenage.getByLabel("Élément", { exact: true }).fill("crochets adhésifs");
+    await formMenage.getByLabel("Temps (minutes)").fill("10");
+    await formMenage.getByRole("button", { name: "Ajouter", exact: true }).click();
+    await expect(menage.getByTestId("detail-menage")).toContainText("Ménage : 30 min au total");
+    await expect(menage.getByTestId("detail-menage")).toContainText("crochets adhésifs (10 min)");
+    await expect(menage).toContainText(euros("30,00"));
+
+    const detartrage = ligne(page, "Détartrage de l'ensemble du logement");
+    await detartrage.getByRole("button", { name: "Ajouter un élément" }).click();
+    const formDet = page.getByRole("dialog", { name: "Ajouter un élément au détartrage" });
+    await formDet.getByLabel("Pièce").fill("Salle de bains");
+    await formDet.getByLabel("Élément", { exact: true }).fill("paroi de douche");
+    await formDet.getByRole("button", { name: "Ajouter", exact: true }).click();
+    await expect(detartrage.getByTestId("detail-detartrage")).toContainText("Détartrage : 3 éléments entartrés");
+    await expect(detartrage).toContainText(euros((p3.prixCentimes / 100).toFixed(2).replace(".", ",")));
+    if (process.env.CAPTURE_DOSSIER) await page.screenshot({ path: path.resolve(process.env.CAPTURE_DOSSIER.replace(/\.png$/, "-menage.png")), fullPage: true });
+
+    await page.reload();
+    await expect(page.getByTestId("ligne")).toHaveCount(lignesAvant);
+    await expect(ligne(page, "Détartrage de l'ensemble du logement").getByTestId("element-detartrage")).toHaveCount(3);
+    const enBase = await prisma.ligne.findFirstOrThrow({ where: { dossierId: d.id, piece: "Détartrage" } });
+    expect(enBase.posteId).toBe(p3.id);
+  });
+
   // Capture pour la revue visuelle : CAPTURE_DOSSIER=/chemin/dossier.png npm run test:e2e -- tests/e2e/dossier.spec.ts -g capture
   test("capture de l'écran (revue visuelle)", async ({ page, agence }) => {
     test.skip(!process.env.CAPTURE_DOSSIER, "variable CAPTURE_DOSSIER absente");
