@@ -8,7 +8,8 @@ test.describe("Textes juridiques", () => {
     await expect(page).toHaveURL(/\/mentions-legales$/);
     await expect(page.getByRole("heading", { level: 1, name: "Mentions légales" })).toBeVisible();
     await expect(page.getByText("OVH SAS, 2 rue Kellermann")).toBeVisible();
-    await expect(page.locator("mark").first()).toHaveText("à compléter");
+    await expect(page.getByText("Entrepreneur individuel (micro-entreprise)")).toBeVisible();
+    await expect(page.locator("mark")).toHaveCount(0);
 
     for (const [url, titre] of [["/cgu", "Conditions générales d'utilisation"], ["/confidentialite", "Politique de confidentialité"]]) {
       await page.goto(url);

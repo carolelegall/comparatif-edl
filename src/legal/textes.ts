@@ -5,11 +5,11 @@
 export const A_COMPLETER = "[À COMPLÉTER]";
 
 export const EDITEUR = {
-  nom: A_COMPLETER, // nom et prénom, ou raison sociale
-  forme: A_COMPLETER, // entrepreneur individuel (micro-entreprise), SAS, SARL…
-  siege: A_COMPLETER, // adresse du siège
-  siren: A_COMPLETER, // SIREN, et RCS si société
-  directeurPublication: A_COMPLETER, // nom de la personne responsable du site
+  nom: "Carole Le Gall (EI)",
+  forme: "Entrepreneur individuel (micro-entreprise)",
+  siege: "3 impasse du Cervin, 38500 Voiron, France",
+  siren: "SIREN 879 615 151 — SIRET 879 615 151 00013",
+  directeurPublication: "Carole Le Gall",
   email: "contact@comparatif-edl.fr",
   site: "https://comparatif-edl.fr",
 };
@@ -124,7 +124,7 @@ export const MENTIONS: TexteLegal = {
         `Nom ou raison sociale : ${EDITEUR.nom}`,
         `Forme juridique : ${EDITEUR.forme}`,
         `Siège : ${EDITEUR.siege}`,
-        `SIREN / RCS : ${EDITEUR.siren}`,
+        `Immatriculation : ${EDITEUR.siren}`,
         `Directeur de la publication : ${EDITEUR.directeurPublication}`,
         `Contact : ${EDITEUR.email}`,
       ],
