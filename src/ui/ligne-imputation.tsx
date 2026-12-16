@@ -229,8 +229,10 @@ export function LigneImputation({ ligne: l, photosDossier, actions }: { ligne: L
             ) : (
               <DropdownMenuItem onSelect={() => modifier({ surDevis: true }, { surDevis: true, origine: "SUR_DEVIS" })}>Passer sur devis</DropdownMenuItem>
             )}
-            {l.aVerifier && (
+            {l.aVerifier ? (
               <DropdownMenuItem onSelect={() => modifier({ aVerifier: false }, { aVerifier: false })}>Marquer comme vérifié</DropdownMenuItem>
+            ) : (
+              <DropdownMenuItem onSelect={() => modifier({ aVerifier: true }, { aVerifier: true })}>Marquer comme non vérifié</DropdownMenuItem>
             )}
             <DropdownMenuSeparator />
             <DropdownMenuItem className="text-destructive focus:bg-destructive/10 focus:text-destructive" onSelect={() => actions.supprimer(l.id)}>Supprimer</DropdownMenuItem>

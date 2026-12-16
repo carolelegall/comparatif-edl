@@ -22,6 +22,6 @@ export function raisonsAVerifier(l: LigneVue): string[] {
   if (l.origine === "ESTIME_IA") r.push("Prix estimé par l'IA : ce poste n'est pas dans la bibliothèque.");
   if (!l.surDevis && l.prixUnitaireCentimes === null) r.push("Prix à renseigner.");
   if (l.categorieCode === "DEFAUT") r.push("Catégorie de vétusté par défaut (valeurs de la quincaillerie : 10 ans, franchise 2 ans, 10 %/an, 20 % minimum).");
-  if (r.length === 0) r.push("Lecture incertaine de l'état des lieux : contrôlez cette ligne.");
+  if (r.length === 0) r.push("Ligne à contrôler (lecture incertaine de l'état des lieux, ou marquée comme non vérifiée).");
   return r;
 }

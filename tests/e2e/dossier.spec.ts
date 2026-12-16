@@ -164,6 +164,23 @@ test.describe("Écran du dossier", () => {
     await expect(recap(page, "net-imputations")).toHaveText(euros("117,00"));
   });
 
+  test("marquer une ligne comme non vérifiée puis vérifiée (enregistré)", async ({ page, agence }) => {
+    const d = await agence.semerDetaille();
+    await page.goto(`/dossiers/${d.id}`);
+    const robinet = ligne(page, "Robinet");
+    await expect(robinet.getByTestId("a-verifier")).toHaveCount(0);
+    await robinet.getByRole("button", { name: "Actions de la ligne" }).click();
+    await page.getByRole("menuitem", { name: "Marquer comme non vérifié" }).click();
+    await expect(robinet.getByTestId("a-verifier")).toBeVisible();
+    await expect(page.getByText("Enregistré")).toBeVisible();
+
+    await page.reload();
+    await expect(ligne(page, "Robinet").getByTestId("a-verifier")).toBeVisible();
+    await ligne(page, "Robinet").getByRole("button", { name: "Actions de la ligne" }).click();
+    await page.getByRole("menuitem", { name: "Marquer comme vérifié" }).click();
+    await expect(ligne(page, "Robinet").getByTestId("a-verifier")).toHaveCount(0);
+  });
+
   test("photos : agrandissement avec la photo d'entrée, import, choix parmi les EDL", async ({ page, agence }) => {
     const d = await agence.semerDetaille();
     await page.goto(`/dossiers/${d.id}`);
