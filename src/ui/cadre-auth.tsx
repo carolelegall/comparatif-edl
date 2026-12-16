@@ -1,7 +1,9 @@
+import { LiensLegaux } from "./liens-legaux";
+
 /** Cadre des pages de connexion : logo sur bandeau bleu nuit, carte blanche sur fond sable. */
 export function CadreAuth({ titre, children }: { titre: string; children: React.ReactNode }) {
   return (
-    <main className="flex min-h-screen items-center justify-center bg-background p-4">
+    <main className="flex min-h-screen flex-col items-center justify-center bg-background p-4">
       <div className="w-full max-w-sm overflow-hidden rounded-xl border bg-card shadow-sm">
         <div className="flex justify-center bg-sidebar px-6 py-5">
           {/* eslint-disable-next-line @next/next/no-img-element -- petite image statique */}
@@ -12,6 +14,7 @@ export function CadreAuth({ titre, children }: { titre: string; children: React.
           {children}
         </div>
       </div>
+      <div className="mt-6"><LiensLegaux /></div>
     </main>
   );
 }
