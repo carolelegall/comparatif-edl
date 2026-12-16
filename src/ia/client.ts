@@ -182,6 +182,11 @@ export class ClientClaude implements ClientIA {
         throw new ErreurIA("CREDITS", MESSAGE_CREDITS, { cause: err });
       }
       if (err instanceof Anthropic.AnthropicError) {
+        // Cause technique dans les journaux (code HTTP, type, identifiant de requête) ; aucun contenu de document.
+        const e = err as Error & { status?: number; type?: string; requestID?: string | null };
+        console.error(
+          `[ia] echec ${err.constructor.name} statut=${e.status ?? "-"} type=${e.type ?? "-"} requete=${e.requestID ?? "-"} : ${err.message.slice(0, 300)}`,
+        );
         throw new ErreurIA("TECHNIQUE", "Le service d'analyse est momentanément indisponible.", { cause: err });
       }
       throw err;
