@@ -13,25 +13,33 @@ export function dureeOccupationAnnees(
   return { annees: Math.round((jours / 365.25) * 100) / 100, erreur: null };
 }
 
-/** Durée d'occupation en années entières (de date anniversaire à date anniversaire) et jours restants ; null si impossible. */
-export function dureeAnsJours(entree: Date | null, sortie: Date | null): { ans: number; jours: number } | null {
-  if (!entree || !sortie || sortie.getTime() < entree.getTime()) return null;
-  let ans = sortie.getUTCFullYear() - entree.getUTCFullYear();
-  const anniversaire = (n: number) => {
-    const d = new Date(entree.getTime());
-    d.setUTCFullYear(entree.getUTCFullYear() + n);
-    return d;
-  };
-  if (anniversaire(ans).getTime() > sortie.getTime()) ans--;
-  const jours = Math.round((sortie.getTime() - anniversaire(ans).getTime()) / MS_PAR_JOUR);
-  return { ans, jours };
+/** Ajoute n mois à une date (UTC), en restant au dernier jour du mois si besoin (31 janvier + 1 mois = 28 ou 29 février). */
+function ajouterMois(d: Date, n: number): Date {
+  const r = new Date(d.getTime());
+  const jour = d.getUTCDate();
+  r.setUTCDate(1);
+  r.setUTCMonth(d.getUTCMonth() + n);
+  const dernier = new Date(Date.UTC(r.getUTCFullYear(), r.getUTCMonth() + 1, 0)).getUTCDate();
+  r.setUTCDate(Math.min(jour, dernier));
+  return r;
 }
 
-/** « 5 ans et 1 jour », « 1 an », « 200 jours ». */
-export function formaterAnsJours(d: { ans: number; jours: number }): string {
+/** Durée d'occupation en années, mois et jours (de date à date, comme on compte un bail) ; null si impossible. */
+export function dureeAnsMoisJours(entree: Date | null, sortie: Date | null): { ans: number; mois: number; jours: number } | null {
+  if (!entree || !sortie || sortie.getTime() < entree.getTime()) return null;
+  let total = (sortie.getUTCFullYear() - entree.getUTCFullYear()) * 12 + (sortie.getUTCMonth() - entree.getUTCMonth());
+  while (total > 0 && ajouterMois(entree, total).getTime() > sortie.getTime()) total--;
+  const jours = Math.round((sortie.getTime() - ajouterMois(entree, total).getTime()) / MS_PAR_JOUR);
+  return { ans: Math.floor(total / 12), mois: total % 12, jours };
+}
+
+/** « 5 ans, 2 mois et 1 jour », « 1 an », « 11 mois et 27 jours ». */
+export function formaterAnsMoisJours(d: { ans: number; mois: number; jours: number }): string {
   const parties = [
     d.ans > 0 ? `${d.ans} ${d.ans > 1 ? "ans" : "an"}` : null,
+    d.mois > 0 ? `${d.mois} mois` : null,
     d.jours > 0 ? `${d.jours} ${d.jours > 1 ? "jours" : "jour"}` : null,
-  ].filter(Boolean);
-  return parties.length ? parties.join(" et ") : "0 jour";
+  ].filter((x): x is string => x !== null);
+  if (!parties.length) return "0 jour";
+  return parties.length === 1 ? parties[0] : `${parties.slice(0, -1).join(", ")} et ${parties[parties.length - 1]}`;
 }
