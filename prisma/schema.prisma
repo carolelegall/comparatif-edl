@@ -162,6 +162,8 @@ model Poste {
   agence            Agence?          @relation(fields: [agenceId], references: [id], onDelete: Cascade)
   /// Poste commun modifié ou ajouté par une administratrice : la mise à jour du serveur ne le touche plus.
   modifie           Boolean          @default(false)
+  /// Retiré par une administratrice : plus proposé (gardé pour les dossiers qui l'utilisent, et pour que la mise à jour ne le recrée pas).
+  actif             Boolean          @default(true)
   majLe             DateTime         @updatedAt
   lignes            Ligne[]
   prixAgence        PrixAgence[]

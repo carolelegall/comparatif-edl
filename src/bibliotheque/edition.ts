@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { prisma } from "@/src/db";
 import { ErreurRequete } from "@/src/dossiers/api";
 import { NonTrouve } from "@/src/dossiers/depot";
+import { POSTES_PROTEGES } from "./postes-proteges";
 
 /** Un poste tel que l'écran « Bibliothèque » l'affiche, pour une agence. */
 export type PosteVue = {
@@ -19,6 +20,8 @@ export type PosteVue = {
   surDevisAgence: boolean | null;
   /** Poste créé par l'agence elle-même. */
   propre: boolean;
+  /** Poste commun utilisé directement par l'analyse : modifiable, pas supprimable. */
+  protege: boolean;
   /** Nouveau prix commun proposé, en attente de l'accord de l'agence (null : aucune proposition). */
   proposition: { prix: number; surDevis: boolean } | null;
 };
@@ -30,7 +33,7 @@ export type CategorieVue = {
 
 export async function lireBibliotheque(agenceId: string): Promise<{ postes: PosteVue[]; categories: CategorieVue[] }> {
   const [postes, prix, categories] = await Promise.all([
-    prisma.poste.findMany({ where: { OR: [{ agenceId: null }, { agenceId }] }, include: { categorie: { select: { code: true } } }, orderBy: [{ domaine: "asc" }, { libelle: "asc" }] }),
+    prisma.poste.findMany({ where: { actif: true, OR: [{ agenceId: null }, { agenceId }] }, include: { categorie: { select: { code: true } } }, orderBy: [{ domaine: "asc" }, { libelle: "asc" }] }),
     prisma.prixAgence.findMany({ where: { agenceId } }),
     lireCategories(),
   ]);
@@ -41,6 +44,7 @@ export async function lireBibliotheque(agenceId: string): Promise<{ postes: Post
       prixCommun: p.prixCentimes, surDevisCommun: p.surDevisParDefaut,
       prixAgence: parPoste.get(p.id)?.prixCentimes ?? null, surDevisAgence: parPoste.get(p.id)?.surDevis ?? null,
       propre: p.agenceId === agenceId,
+      protege: POSTES_PROTEGES.has(p.code),
       proposition: (() => {
         const a = parPoste.get(p.id);
         return a?.propositionLe ? { prix: a.propositionPrix ?? p.prixCentimes, surDevis: a.propositionSurDevis ?? p.surDevisParDefaut } : null;
@@ -212,4 +216,19 @@ export async function modifierCategorie(
     throw new ErreurRequete(400, "Cette catégorie n'a pas de vétusté.");
   }
   await prisma.categorieVetuste.update({ where: { id }, data: { ...m, modifie: true } });
+}
+
+/**
+ * Retire un poste de la bibliothèque commune (administratrices) : il n'est plus proposé à l'analyse ni affiché ; il reste en
+ * base pour les dossiers qui l'utilisent et pour que la mise à jour du serveur ne le recrée pas.
+ */
+export async function supprimerPosteCommun(agenceId: string, posteId: string): Promise<void> {
+  await exigerAdministrateur(agenceId);
+  const p = await prisma.poste.findFirst({ where: { id: posteId, agenceId: null, actif: true } });
+  if (!p) throw new NonTrouve("Poste introuvable");
+  if (POSTES_PROTEGES.has(p.code)) throw new ErreurRequete(400, "Ce poste est utilisé directement par l'analyse : il peut être modifié, mais pas supprimé.");
+  await prisma.$transaction([
+    prisma.poste.update({ where: { id: p.id }, data: { actif: false, modifie: true } }),
+    prisma.prixAgence.deleteMany({ where: { posteId: p.id } }),
+  ]);
 }

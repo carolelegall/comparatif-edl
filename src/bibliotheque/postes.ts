@@ -9,7 +9,7 @@ type Client = Prisma.TransactionClient | typeof prisma;
  */
 export async function postesAgence(agenceId: string, db: Client = prisma): Promise<Poste[]> {
   const [postes, prix] = await Promise.all([
-    db.poste.findMany({ where: { OR: [{ agenceId: null }, { agenceId }] } }),
+    db.poste.findMany({ where: { actif: true, OR: [{ agenceId: null }, { agenceId }] } }),
     db.prixAgence.findMany({ where: { agenceId } }),
   ]);
   const parPoste = new Map(prix.map((p) => [p.posteId, p]));

@@ -3,7 +3,7 @@ import { lireJson, montant, nombre, repondre, texteObligatoire } from "@/src/dos
 import {
   accepterProposition, refuserProposition,
   creerPosteAgence, creerPosteCommun, fixerPrixAgence, lireBibliotheque, lireCategories, modifierCategorie, modifierPosteAgence,
-  modifierPosteCommun, supprimerPosteAgence,
+  modifierPosteCommun, supprimerPosteAgence, supprimerPosteCommun,
 } from "./edition";
 
 const id = z.string().min(1).max(64);
@@ -32,6 +32,7 @@ const requete = z.discriminatedUnion("action", [
   // Administratrices : bibliothèque commune et grille de vétusté.
   z.strictObject({ action: z.literal("modifierPosteCommun"), posteId: id, ...z.object(champsPoste).partial().shape }),
   z.strictObject({ action: z.literal("creerPosteCommun"), ...champsPoste }),
+  z.strictObject({ action: z.literal("supprimerPosteCommun"), posteId: id }),
   z.strictObject({
     action: z.literal("modifierCategorie"), categorieId: id, libelle: texteObligatoire(200).optional(),
     dureeVieAns: annees("Durée de vie").optional(), franchiseAns: annees("Franchise").optional(),
@@ -60,6 +61,7 @@ export const bibliothequeApi = (agenceId: string, req: Request) =>
       case "refuserProposition": await refuserProposition(agenceId, r.posteId ?? null); break;
       case "modifierPosteCommun": await modifierPosteCommun(agenceId, r.posteId, sansIndefinis(versPoste(r))); break;
       case "creerPosteCommun": await creerPosteCommun(agenceId, complet(r)); break;
+      case "supprimerPosteCommun": await supprimerPosteCommun(agenceId, r.posteId); break;
       case "modifierCategorie": {
         const { action: _a, categorieId, ...m } = r;
         void _a;

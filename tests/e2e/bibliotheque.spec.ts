@@ -34,6 +34,7 @@ test.describe("Bibliothèque de prix", () => {
     const nouveau = page.getByTestId("poste").filter({ hasText: "Portail coulissant" });
     await expect(nouveau).toContainText("poste de votre agence");
     await expect(nouveau).toContainText("120,00 €");
+    page.once("dialog", (d) => void d.accept()); // confirmation de la suppression
     await nouveau.getByRole("button", { name: /^Supprimer le poste/ }).click();
     await expect(nouveau).toHaveCount(0);
 
@@ -73,6 +74,22 @@ test.describe("Bibliothèque de prix", () => {
       expect((await prisma.categorieVetuste.findUniqueOrThrow({ where: { id: peinture.id } })).tauxAnnuel).toBe(12.5);
       await page.goto("/administration/bibliotheque");
       await expect(page.getByRole("heading", { level: 1, name: "Bibliothèque commune" })).toBeVisible();
+      // Modifier un poste existant (libellé, unité) depuis la bibliothèque commune.
+      const tonte = await prisma.poste.findUniqueOrThrow({ where: { code: "TONTE_DE_PELOUSE" } });
+      try {
+        await page.getByRole("searchbox", { name: "Rechercher un poste" }).fill("tonte");
+        const ligneTonte = page.getByTestId("poste").filter({ hasText: tonte.libelle });
+        await ligneTonte.getByRole("button", { name: /^Modifier le poste/ }).click();
+        const form = page.getByRole("form", { name: /^Modifier le poste/ });
+        await form.getByLabel("Libellé").fill("Tonte de pelouse (jusqu'à 100 m²)");
+        await form.getByRole("button", { name: "Enregistrer" }).click();
+        await expect(page.getByTestId("poste").filter({ hasText: "Tonte de pelouse (jusqu'à 100 m²)" })).toBeVisible();
+        expect((await prisma.poste.findUniqueOrThrow({ where: { id: tonte.id } })).libelle).toBe("Tonte de pelouse (jusqu'à 100 m²)");
+        await page.getByRole("searchbox", { name: "Rechercher un poste" }).fill("menage a l heure");
+        await expect(page.getByTestId("poste").first().getByRole("button", { name: /^Supprimer le poste/ })).toHaveCount(0);
+      } finally {
+        await prisma.poste.update({ where: { id: tonte.id }, data: { libelle: tonte.libelle, modifie: false } });
+      }
       await expect(page.getByRole("link", { name: "Grille de vétusté" })).toBeVisible();
     } finally {
       await prisma.categorieVetuste.update({ where: { id: peinture.id }, data: { tauxAnnuel: peinture.tauxAnnuel, modifie: false } });

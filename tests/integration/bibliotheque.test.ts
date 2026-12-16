@@ -142,3 +142,31 @@ describe("nouveaux prix communs proposés aux agences", () => {
     expect((await vue(troisieme.id)).proposition).toBeNull();
   });
 });
+
+describe("modifier et retirer des postes de la bibliothèque commune", () => {
+  it("modification complète ; suppression refusée pour un poste utilisé par l'analyse ; retrait durable sinon", { timeout: 60_000 }, async () => {
+    const { agence, poste, cat } = await monde();
+    await prisma.agence.update({ where: { id: agence.id }, data: { administrateur: true } });
+    expect((await appel(agence.id, { action: "modifierPosteCommun", posteId: poste.id, libelle: "Nouveau libellé", domaine: "Divers", unite: "m²", categorieCode: cat.code })).status).toBe(200);
+    expect(await prisma.poste.findUniqueOrThrow({ where: { id: poste.id } })).toMatchObject({ libelle: "Nouveau libellé", domaine: "Divers", unite: "m²" });
+
+    execFileSync("npx", ["tsx", "prisma/seed.ts"], { env: process.env, stdio: "pipe" });
+    await prisma.categorieVetuste.update({ where: { id: cat.id }, data: { actif: true } });
+    const menage = await prisma.poste.findUniqueOrThrow({ where: { code: "MENAGE_A_L_HEURE" } });
+    const r = await appel(agence.id, { action: "supprimerPosteCommun", posteId: menage.id });
+    expect(r.status).toBe(400);
+    expect((await r.json()).erreur).toMatch(/utilisé directement par l'analyse/);
+
+    const tonte = await prisma.poste.findFirstOrThrow({ where: { agenceId: null, actif: true, code: { notIn: [...(await import("@/src/bibliotheque/postes-proteges")).POSTES_PROTEGES] } } });
+    try {
+      expect((await appel(agence.id, { action: "supprimerPosteCommun", posteId: tonte.id })).status).toBe(200);
+      expect((await postesAgence(agence.id)).some((p) => p.id === tonte.id)).toBe(false);
+      execFileSync("npx", ["tsx", "prisma/seed.ts"], { env: process.env, stdio: "pipe" });
+      expect((await prisma.poste.findUniqueOrThrow({ where: { id: tonte.id } })).actif).toBe(false);
+      expect((await appel((await creerAgenceTest()).id, { action: "supprimerPosteCommun", posteId: menage.id })).status).toBe(403);
+    } finally {
+      await prisma.poste.update({ where: { id: tonte.id }, data: { actif: true, modifie: false } });
+      await prisma.categorieVetuste.update({ where: { id: cat.id }, data: { actif: true } });
+    }
+  });
+});

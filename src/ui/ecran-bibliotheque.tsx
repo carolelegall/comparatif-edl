@@ -1,6 +1,6 @@
 "use client";
 
-import { Plus, RotateCcw, Search, Trash2 } from "lucide-react";
+import { Pencil, Plus, RotateCcw, Search, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { FormEvent, useMemo, useState } from "react";
 import { toast } from "sonner";
@@ -98,7 +98,7 @@ export function EcranBibliotheque({ initial, mode }: { initial: Donnees; mode: "
                 <th scope="col" className="px-3 py-2 font-medium">Vétusté</th>
                 <th scope="col" className="px-3 py-2 text-right font-medium">Prix TTC</th>
                 <th scope="col" className="px-3 py-2 text-center font-medium">Sur devis</th>
-                <th scope="col" className="w-10 px-2 py-2"><span className="sr-only">Actions</span></th>
+                <th scope="col" className="w-20 px-2 py-2"><span className="sr-only">Actions</span></th>
               </tr>
             </thead>
             <tbody>
@@ -109,7 +109,9 @@ export function EcranBibliotheque({ initial, mode }: { initial: Donnees; mode: "
                   retablir={() => envoyer({ action: "prix", posteId: p.id, prix: null, surDevis: null }, "Prix commun rétabli.")}
                   accepter={() => envoyer({ action: "accepterProposition", posteId: p.id }, "Nouveau prix accepté.")}
                   garder={() => envoyer({ action: "refuserProposition", posteId: p.id }, "Votre prix est conservé.")}
-                  supprimer={() => envoyer({ action: "supprimerPoste", posteId: p.id }, "Poste supprimé.")}
+                  supprimer={() => envoyer({ action: commune ? "supprimerPosteCommun" : "supprimerPoste", posteId: p.id }, "Poste supprimé.")}
+                  categories={donnees.categories}
+                  modifier={(m) => envoyer({ action: commune ? "modifierPosteCommun" : "modifierPoste", posteId: p.id, ...m }, "Poste modifié.")}
                 />
               ))}
               {affiches.length === 0 && (
@@ -124,16 +126,48 @@ export function EcranBibliotheque({ initial, mode }: { initial: Donnees; mode: "
 }
 
 function LignePoste({
-  p, commune, categorie, desactive, fixerPrix, fixerDevis, retablir, accepter, garder, supprimer,
+  p, commune, categorie, desactive, fixerPrix, fixerDevis, retablir, accepter, garder, supprimer, categories, modifier,
 }: {
   p: PosteVue; commune: boolean; categorie: string; desactive: boolean;
   fixerPrix: (prix: string | null) => Promise<boolean>; fixerDevis: (d: boolean | null) => Promise<boolean>;
   retablir: () => void; accepter: () => void; garder: () => void; supprimer: () => void;
+  categories: CategorieVue[]; modifier: (m: { libelle: string; domaine: string; unite: string; categorieCode: string }) => Promise<boolean>;
 }) {
+  const [edition, setEdition] = useState<{ libelle: string; domaine: string; unite: string; categorieCode: string } | null>(null);
+  const [saisie, setSaisie] = useState<string | null>(null);
+  const modifiable = commune || p.propre;
+  const supprimable = (commune && !p.protege) || (!commune && p.propre);
+  if (edition) {
+    const enregistrer = async (e: FormEvent) => {
+      e.preventDefault();
+      if (await modifier(edition)) setEdition(null);
+    };
+    return (
+      <tr data-testid="poste" className="border-b bg-secondary/40 align-top last:border-0">
+        <td colSpan={6} className="px-3 py-3">
+          <form onSubmit={enregistrer} aria-label={`Modifier le poste : ${p.libelle}`} className="grid gap-2 md:grid-cols-[2fr_1fr_0.6fr_1.4fr_auto]">
+            <label className="space-y-0.5"><span className="text-[11px] text-muted-foreground">Libellé</span>
+              <Input required value={edition.libelle} onChange={(e) => setEdition({ ...edition, libelle: e.target.value })} /></label>
+            <label className="space-y-0.5"><span className="text-[11px] text-muted-foreground">Domaine</span>
+              <Input required value={edition.domaine} onChange={(e) => setEdition({ ...edition, domaine: e.target.value })} /></label>
+            <label className="space-y-0.5"><span className="text-[11px] text-muted-foreground">Unité</span>
+              <Input required value={edition.unite} onChange={(e) => setEdition({ ...edition, unite: e.target.value })} /></label>
+            <label className="space-y-0.5"><span className="text-[11px] text-muted-foreground">Vétusté</span>
+              <select className={cn(champ, "h-9 w-full")} value={edition.categorieCode} onChange={(e) => setEdition({ ...edition, categorieCode: e.target.value })}>
+                {categories.map((c) => <option key={c.code} value={c.code}>{c.libelle}</option>)}
+              </select></label>
+            <div className="flex items-end gap-1.5">
+              <Button type="button" variant="ghost" size="sm" onClick={() => setEdition(null)}>Annuler</Button>
+              <Button type="submit" size="sm" disabled={desactive}>Enregistrer</Button>
+            </div>
+          </form>
+        </td>
+      </tr>
+    );
+  }
   const prix = !commune && p.prixAgence !== null ? p.prixAgence : p.prixCommun;
   const surDevis = !commune && p.surDevisAgence !== null ? p.surDevisAgence : p.surDevisCommun;
   const personnalise = !commune && !p.propre && (p.prixAgence !== null || p.surDevisAgence !== null);
-  const [saisie, setSaisie] = useState<string | null>(null);
   const valider = async () => {
     if (saisie === null) return;
     if (saisie.trim() === "" || saisie === centimesVersSaisie(prix)) return setSaisie(null);
@@ -179,11 +213,21 @@ function LignePoste({
             <RotateCcw aria-hidden />
           </Button>
         )}
-        {p.propre && !commune && (
-          <Button variant="ghost" size="icon" className="size-8 text-muted-foreground" disabled={desactive} aria-label={`Supprimer le poste : ${p.libelle}`} onClick={supprimer}>
-            <Trash2 aria-hidden />
-          </Button>
-        )}
+        <div className="flex">
+          {modifiable && (
+            <Button variant="ghost" size="icon" className="size-8 text-muted-foreground" disabled={desactive} title="Modifier le poste"
+              aria-label={`Modifier le poste : ${p.libelle}`} onClick={() => setEdition({ libelle: p.libelle, domaine: p.domaine, unite: p.unite, categorieCode: p.categorieCode })}>
+              <Pencil aria-hidden />
+            </Button>
+          )}
+          {supprimable && (
+            <Button variant="ghost" size="icon" className="size-8 text-muted-foreground" disabled={desactive} title="Supprimer le poste"
+              aria-label={`Supprimer le poste : ${p.libelle}`}
+              onClick={() => { if (window.confirm(commune ? `Retirer « ${p.libelle} » de la bibliothèque commune pour toutes les agences ?` : `Supprimer « ${p.libelle} » ?`)) supprimer(); }}>
+              <Trash2 aria-hidden />
+            </Button>
+          )}
+        </div>
       </td>
     </tr>
   );
