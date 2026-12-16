@@ -6,7 +6,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import type { z } from "zod";
 import { Comparaison, EdlExtrait, type EntreeComparaison } from "./schemas";
-import { ajusterTaille } from "./taille";
+import { ajusterTaille, reduirePourIA } from "./taille";
 import { TIMEOUT_APPEL_IA_MS } from "@/src/taches/limites";
 import { SYSTEM_COMPARAISON, SYSTEM_EXTRACTION, instructionComparaison, instructionExtraction } from "./prompts";
 
@@ -133,7 +133,7 @@ export class ClientClaude implements ClientIA {
   async extraireEdl(e: EntreeExtraction, options: OptionsAppel = {}): Promise<EdlExtrait> {
     verifierEntree(e);
     const doc = e.pdf ?? e.image!.data;
-    const ajuste = await ajusterTaille(doc.length, !e.pdf, e.photos);
+    const ajuste = await ajusterTaille(doc.length, !e.pdf, await reduirePourIA(e.photos));
     if (!ajuste) throw new ErreurIA("TROP_VOLUMINEUX", "Le document est trop volumineux pour être analysé (limite ~22 Mo).");
     this.dernieresRefsRetirees = ajuste.refsRetirees;
 

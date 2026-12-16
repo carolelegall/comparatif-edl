@@ -1,5 +1,5 @@
 import sharp from "sharp";
-import { ajusterTaille, base64Taille, MAX_IMAGES } from "@/src/ia/taille";
+import { ajusterTaille, base64Taille, coteMaxPhotoIA, MAX_IMAGES, reduirePourIA } from "@/src/ia/taille";
 
 async function jpeg(l: number, bruit = true) {
   const raw = Buffer.alloc(l * l * 3);
@@ -44,5 +44,23 @@ describe("ajusterTaille", () => {
     const photos = Array.from({ length: 100 }, (_, i) => ({ ref: `S${i + 1}`, page: 1, jpeg: j }));
     expect((await ajusterTaille(10, false, photos))!.photos).toHaveLength(MAX_IMAGES);
     expect((await ajusterTaille(10, true, photos))!.photos).toHaveLength(MAX_IMAGES - 1);
+  });
+});
+
+describe("reduirePourIA", () => {
+  it("ramène les photos à 1024 px de côté au plus, sans agrandir les petites", async () => {
+    const grande = await sharp({ create: { width: 2048, height: 1536, channels: 3, background: "#888" } }).jpeg().toBuffer();
+    const petite = await sharp({ create: { width: 600, height: 400, channels: 3, background: "#888" } }).jpeg().toBuffer();
+    const [g, p] = await reduirePourIA([{ ref: "S1", page: 1, jpeg: grande }, { ref: "S2", page: 2, jpeg: petite }]);
+    expect(await sharp(g.jpeg).metadata()).toMatchObject({ width: 1024, height: 768, format: "jpeg" });
+    expect(await sharp(p.jpeg).metadata()).toMatchObject({ width: 600, height: 400 });
+    expect([g.ref, p.ref]).toEqual(["S1", "S2"]);
+  });
+  it("côté réglable par IA_PHOTO_COTE (valeurs hors bornes ignorées)", () => {
+    process.env.IA_PHOTO_COTE = "768";
+    expect(coteMaxPhotoIA()).toBe(768);
+    process.env.IA_PHOTO_COTE = "99999";
+    expect(coteMaxPhotoIA()).toBe(1024);
+    delete process.env.IA_PHOTO_COTE;
   });
 });

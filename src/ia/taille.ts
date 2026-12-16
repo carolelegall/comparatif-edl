@@ -8,6 +8,29 @@ export const MAX_IMAGES = 90;
 export const base64Taille = (octets: number) => Math.ceil(octets / 3) * 4;
 
 /**
+ * Côté maximal des photos envoyées à l'IA (variable IA_PHOTO_COTE, 1024 px par défaut). L'agence garde les photos en
+ * 2048 px ; l'IA n'a pas besoin de cette définition pour voir une tache ou un trou, et chaque image se paie en jetons
+ * selon sa surface : 1024 px coûte environ 4 fois moins que 2048 px, et l'analyse est plus rapide.
+ */
+export function coteMaxPhotoIA(): number {
+  const v = Number(process.env.IA_PHOTO_COTE);
+  return Number.isInteger(v) && v >= 256 && v <= 2048 ? v : 1024;
+}
+
+/** Réduit les photos pour l'IA (jamais agrandies), en JPEG q80 ; une photo illisible est laissée telle quelle. */
+export async function reduirePourIA(photos: PhotoIA[], cote: number = coteMaxPhotoIA()): Promise<PhotoIA[]> {
+  return Promise.all(
+    photos.map(async (p) => {
+      try {
+        return { ...p, jpeg: await sharp(p.jpeg, { limitInputPixels: 100_000_000 }).resize(cote, cote, { fit: "inside", withoutEnlargement: true }).jpeg({ quality: 80 }).toBuffer() };
+      } catch {
+        return p; // photo illisible par sharp : envoyée telle quelle (l'analyse ne doit pas échouer pour si peu)
+      }
+    }),
+  );
+}
+
+/**
  * Fait tenir document + photos dans le budget (taille base64) et le plafond d'images.
  * 1) plafond d'images (les plus petites photos sont retirées) ; 2) ré-encodage réduit (1024 px, q70) ;
  * 3) retrait des plus petites photos. `docOctets` : taille brute du document, `docEstImage` : il compte comme image.
