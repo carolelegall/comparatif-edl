@@ -9,7 +9,7 @@ const SEUIL_PROLONGATION_MS = 3600_000;
 /** Le cookie vit plus longtemps que la session : l'expiration glissante est portée par la base. */
 export const DUREE_COOKIE_SESSION_S = 7 * 24 * 3600;
 
-export type SessionAgence = { agenceId: string; agenceNom: string; sessionId: string };
+export type SessionAgence = { agenceId: string; agenceNom: string; sessionId: string; administrateur: boolean };
 
 export async function creerSession(agenceId: string, ip: string | null, userAgent: string): Promise<string> {
   const jeton = nouveauJeton();
@@ -40,7 +40,7 @@ export async function sessionDepuisJeton(jeton: string | undefined | null): Prom
     await prisma.session.update({ where: { id: s.id }, data: { expireLe: new Date(maintenant + DUREE_SESSION_MS) } });
   }
   // Nom affiché dans l'application : le nom commercial choisi dans « Mon agence », sinon le nom du compte.
-  return { agenceId: s.agenceId, agenceNom: s.agence.nomCommercial?.trim() || s.agence.nom, sessionId: s.id };
+  return { agenceId: s.agenceId, agenceNom: s.agence.nomCommercial?.trim() || s.agence.nom, sessionId: s.id, administrateur: s.agence.administrateur };
 }
 
 export async function sessionCourante(): Promise<SessionAgence | null> {

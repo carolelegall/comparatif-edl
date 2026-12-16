@@ -59,7 +59,7 @@ describe("connexion", () => {
     const v = await validerCode(r.jetonEtape, code, ip, UA);
     expect(v.ok).toBe(true);
     if (!v.ok) return;
-    expect(await sessionDepuisJeton(v.jetonSession)).toEqual({ agenceId: a.id, agenceNom: a.nom, sessionId: expect.any(String) });
+    expect(await sessionDepuisJeton(v.jetonSession)).toEqual({ agenceId: a.id, agenceNom: a.nom, sessionId: expect.any(String), administrateur: false });
     // stockage : seul le hash du jeton, jamais le jeton ni le code en clair
     const s = await prisma.session.findFirstOrThrow({ where: { agenceId: a.id } });
     expect(s.jetonHash).toBe(createHash("sha256").update(v.jetonSession).digest("hex"));

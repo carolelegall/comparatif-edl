@@ -1,5 +1,6 @@
 import type { Etat, Prisma } from "@prisma/client";
 import { prisma } from "@/src/db";
+import { posteAgenceParCode, posteAgenceParId } from "@/src/bibliotheque/postes";
 import { ajouterElementMenage, basculerElement, calculerMenage, lireDetailMenage, modifierTempsElement } from "@/src/domain/menage";
 import {
   ajouterDetartrage, basculerDetartrage, detailDepuisTexte, lireDetailDetartrage, palierDetartrage, texteDetartrage, totalDetartrage, type DetailDetartrage,
@@ -74,10 +75,12 @@ export async function modifierLigne(agenceId: string, ligneId: string, m: Modifi
       data.origine = "SUR_DEVIS";
     } else {
       // Retour au prix : le prix de la bibliothèque est repris s'il n'y en a plus.
+      // Prix de la bibliothèque de l'agence (son prix à elle si elle en a fixé un).
+      const poste = l.posteId ? await posteAgenceParId(agenceId, l.posteId) : null;
       let prix = data.prixUnitaireCentimes ?? l.prixUnitaireCentimes;
-      if (prix === null && l.poste && !l.poste.surDevisParDefaut) prix = l.poste.prixCentimes;
+      if (prix === null && poste && !poste.surDevisParDefaut) prix = poste.prixCentimes;
       data.prixUnitaireCentimes = prix;
-      data.origine = l.poste && prix === l.poste.prixCentimes ? "BIBLIOTHEQUE" : "MODIFIE";
+      data.origine = poste && prix === poste.prixCentimes ? "BIBLIOTHEQUE" : "MODIFIE";
     }
   }
 
@@ -125,7 +128,7 @@ export async function modifierLigne(agenceId: string, ligneId: string, m: Modifi
       nouveau = bascule;
     }
     if (m.ajoutDetartrage !== undefined) nouveau = ajouterDetartrage(nouveau, m.ajoutDetartrage);
-    Object.assign(data, await recalculerDetartrage(nouveau, l));
+    Object.assign(data, await recalculerDetartrage(agenceId, nouveau, l));
   }
 
   await majLigne(agenceId, ligneId, data);
@@ -139,11 +142,12 @@ export async function modifierLigne(agenceId: string, ligneId: string, m: Modifi
  * bibliothèque si la ligne le suit encore (un prix saisi à la main ou un devis ne sont pas touchés ; aucun élément : 0 €).
  */
 async function recalculerDetartrage(
+  agenceId: string,
   detail: DetailDetartrage,
   l: { surDevis: boolean; origine: string; poste: { libelle: string } | null },
 ): Promise<DonneesLigne> {
   const total = totalDetartrage(detail);
-  const poste = await prisma.poste.findUnique({ where: { code: palierDetartrage(total) } });
+  const poste = await posteAgenceParCode(agenceId, palierDetartrage(total));
   const data: DonneesLigne = { detailDetartrage: detail, travaux: texteDetartrage(detail, poste?.libelle ?? l.poste?.libelle ?? "forfait") };
   if (poste) data.posteId = poste.id;
   if (!l.surDevis && l.origine === "BIBLIOTHEQUE" && poste) data.prixUnitaireCentimes = total === 0 ? 0 : poste.prixCentimes;

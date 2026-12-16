@@ -8,6 +8,7 @@ import { BUDGET_ANALYSE_MS } from "./limites";
 import { extrairePhotosPdf, versJpeg } from "@/src/fichiers/images-pdf";
 import { ErreurIA, type ClientIA, type ConsommationAppel, type OptionsAppel, type Role } from "@/src/ia/client";
 import { coutMicroUsd } from "@/src/ia/tarifs";
+import { postesAgence } from "@/src/bibliotheque/postes";
 import type { EdlExtrait } from "@/src/ia/schemas";
 import { dedoublonnerLectures, empreinte } from "@/src/ia/dedoublonner";
 import { clesPhoto, cleMiniature, fabriquerMiniature } from "@/src/fichiers/miniature";
@@ -256,7 +257,7 @@ export async function analyserDossier(
     const duree = dureeOccupationAnnees(dateEntree, dateSortie);
     if (duree.erreur === "SORTIE_AVANT_ENTREE") avertissements.push(MSG_INVERSE);
 
-    const [postes, categories] = await Promise.all([prisma.poste.findMany(), prisma.categorieVetuste.findMany({ where: { actif: true } })]);
+    const [postes, categories] = await Promise.all([postesAgence(dossier.agenceId), prisma.categorieVetuste.findMany({ where: { actif: true } })]);
     await etape("COMPARAISON");
     signal.throwIfAborted();
     const comparaison = await ia.comparer({
