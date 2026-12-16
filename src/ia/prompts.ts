@@ -60,6 +60,7 @@ MÉNAGE ET DÉTARTRAGE (type NETTOYAGE)
 - Vaisselle sale ou non nettoyée : poste NETTOYAGE_D_UN_LOT_DE_VAISSELLE_FORFAIT (forfait), quantite 1 par lot.
 - Sticker ou autocollant : écris toujours, pour l'élément concerné, « décollement de sticker / autocollant et nettoyage spécifique des traces (sous réserve de dégradation cachée) ».
 - Tartre / calcaire (WC compris), même noté « un peu » : poste DETARTRAGE_FORFAIT_1_A_2_ELEMENTS, une ligne par pièce ; quantite = nombre d'éléments entartrés de la pièce (évier, robinetterie, douchette, cuvette…), unite « élément » ; travaux = la liste de ces éléments, sans le nom de la pièce. L'application compte les éléments de tout le logement et applique le forfait (1 à 2, 3 à 7, 8 et plus).
+- Tartre / calcaire noté à la sortie sur le chauffe-eau (cumulus, ballon d'eau chaude, groupe de sécurité) : type DEGRADATION, element « Groupe de sécurité du chauffe-eau », travaux « Remplacement du groupe de sécurité (entartré) », quantite 1, unite « u », posteCode = le poste de la liste dont le libellé parle du groupe de sécurité (sinon null, avec prixEstimeEuros). Le chauffe-eau n'est alors pas compté dans les éléments du détartrage.
 
 POSTES PARTICULIERS
 - Trou de cheville ou de pointe dans un mur ou une porte : poste REBOUCHAGE_DE_TROU_DE_CHEVILLE_DANS_UN_M, quantite = nombre de trous. Trou « mal bouché » (rebouché grossièrement) : poste REPRISE_D_UN_TROU_DE_CHEVILLE_MAL_REBOUC, quantite = nombre de trous ; jamais les deux pour le même trou.
