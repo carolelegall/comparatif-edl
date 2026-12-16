@@ -73,6 +73,21 @@ describe("ClientClaude", () => {
     vi.unstubAllEnvs();
   });
 
+  it("réglages propres à la lecture (IA_MODELE_LECTURE, IA_EFFORT_LECTURE), sinon réglages généraux", async () => {
+    vi.stubEnv("IA_MODELE_LECTURE", "claude-sonnet-5-5");
+    vi.stubEnv("IA_EFFORT_LECTURE", "low");
+    vi.stubEnv("IA_EFFORT", "high");
+    const t = client(flux(fixtureSortie));
+    await t.ia.extraireEdl(entree);
+    expect(t.corps[0].body.model).toBe("claude-sonnet-5-5");
+    expect(t.corps[0].body.output_config.effort).toBe("low");
+    vi.unstubAllEnvs();
+    const u = client(flux(fixtureSortie));
+    await u.ia.extraireEdl(entree);
+    expect(u.corps[0].body.model).toBe("claude-opus-5-5");
+    expect(u.corps[0].body.output_config.effort).toBe("medium");
+  });
+
   it("une image seule est envoyée comme bloc image", async () => {
     const { ia, corps } = client(flux(fixtureSortie));
     await ia.extraireEdl({ pdf: null, image: { data: Buffer.from([1, 2]), mime: "image/png" }, photos: [], role: "ENTREE" });

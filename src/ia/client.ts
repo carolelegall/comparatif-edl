@@ -115,9 +115,15 @@ export class FauxClientIA implements ClientIA {
 // ---------- Client Claude ----------
 
 const EFFORTS = ["low", "medium", "high", "xhigh", "max"] as const;
-function effort(): (typeof EFFORTS)[number] {
-  const v = env("IA_EFFORT") as (typeof EFFORTS)[number] | undefined;
+function effort(lecture = false): (typeof EFFORTS)[number] {
+  // Réglage propre à la lecture des états des lieux (IA_EFFORT_LECTURE), sinon le réglage général (IA_EFFORT).
+  const v = ((lecture && env("IA_EFFORT_LECTURE")) || env("IA_EFFORT")) as (typeof EFFORTS)[number] | undefined;
   return v && EFFORTS.includes(v) ? v : "medium";
+}
+
+/** Modèle : IA_MODELE_LECTURE pour la lecture des états des lieux (si défini), sinon IA_MODELE, sinon Claude Opus 5.5. */
+function modele(lecture = false): string {
+  return (lecture && env("IA_MODELE_LECTURE")) || envOuDefaut("IA_MODELE", "claude-opus-5-5");
 }
 
 export class ClientClaude implements ClientIA {
@@ -167,13 +173,13 @@ export class ClientClaude implements ClientIA {
       // Streaming obligatoire pour max_tokens élevé (le SDK refuse sinon la requête non diffusée).
       const flux = this.sdk.beta.messages.stream(
         {
-        model: envOuDefaut("IA_MODELE", "claude-opus-5-5"),
+        model: modele(schema === (EdlExtrait as unknown)),
         // La réflexion de l'IA compte dans cette limite : un gros dossier (comparaison de 60 lignes et plus) dépasse 32 000 jetons.
         max_tokens: 64000,
         system,
         betas: ["server-side-fallback-2026-07-01"],
         fallbacks: "default",
-        output_config: { format: zodOutputFormat(schema), effort: effort() },
+        output_config: { format: zodOutputFormat(schema), effort: effort(schema === (EdlExtrait as unknown)) },
         messages: [{ role: "user", content }],
         },
         // Délai par appel ; `maxRetries` du SDK (2 par défaut) reste dans le budget global de l'analyse.
