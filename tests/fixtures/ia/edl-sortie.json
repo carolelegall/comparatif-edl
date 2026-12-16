@@ -1,0 +1,130 @@
+{
+  "logiciel": "EDL+",
+  "adresseLogement": "12 rue des Lilas, 44000 Nantes",
+  "locataireNom": "M. Jean Durand",
+  "proprietaireNom": "SCI Les Tilleuls",
+  "nouvelleAdresseLocataire": "8 rue des Mimosas, 44000 Nantes",
+  "dateEtatDesLieux": "2024-12-01",
+  "dateEntreeDansLesLieux": null,
+  "depotGarantieEuros": 800,
+  "champsIncertains": [
+    "dateEntreeDansLesLieux"
+  ],
+  "pieces": [
+    {
+      "nom": "Séjour",
+      "elements": [
+        {
+          "nom": "Murs",
+          "etatLibelle": "Usagé",
+          "observation": "6 trous de cheville au mur du séjour (côté fenêtre)",
+          "photoRefs": [
+            "S1",
+            "S2"
+          ]
+        },
+        {
+          "nom": "Sol",
+          "etatLibelle": "Très bon",
+          "observation": null,
+          "photoRefs": []
+        },
+        {
+          "nom": "Fenêtres",
+          "etatLibelle": "Très bon",
+          "observation": null,
+          "photoRefs": []
+        }
+      ]
+    },
+    {
+      "nom": "Chambre",
+      "elements": [
+        {
+          "nom": "Murs",
+          "etatLibelle": "Usagé",
+          "observation": null,
+          "photoRefs": []
+        },
+        {
+          "nom": "Tringle à rideaux",
+          "etatLibelle": "Dégradé",
+          "observation": "Tringle à rideaux arrachée, rebouchage nécessaire",
+          "photoRefs": [
+            "S3"
+          ]
+        },
+        {
+          "nom": "Moquette",
+          "etatLibelle": "Dégradé",
+          "observation": "Moquette tachée près de la fenêtre",
+          "photoRefs": [
+            "S4"
+          ]
+        }
+      ]
+    },
+    {
+      "nom": "Cuisine",
+      "elements": [
+        {
+          "nom": "Plan de travail",
+          "etatLibelle": "Très bon",
+          "observation": null,
+          "photoRefs": []
+        },
+        {
+          "nom": "Évier",
+          "etatLibelle": "Usagé",
+          "observation": null,
+          "photoRefs": []
+        },
+        {
+          "nom": "Plaques",
+          "etatLibelle": "Très bon",
+          "observation": null,
+          "photoRefs": []
+        },
+        {
+          "nom": "Détecteur de fumée (DAAF)",
+          "etatLibelle": "Dégradé",
+          "observation": "DAAF absent",
+          "photoRefs": [
+            "S5"
+          ]
+        }
+      ]
+    },
+    {
+      "nom": "Salle de bains",
+      "elements": [
+        {
+          "nom": "Baignoire",
+          "etatLibelle": "Usagé",
+          "observation": null,
+          "photoRefs": []
+        },
+        {
+          "nom": "Lavabo",
+          "etatLibelle": "Très bon",
+          "observation": null,
+          "photoRefs": []
+        },
+        {
+          "nom": "Carrelage",
+          "etatLibelle": "Très bon",
+          "observation": null,
+          "photoRefs": []
+        },
+        {
+          "nom": "Robinetterie",
+          "etatLibelle": "Usagé",
+          "observation": "Calcaire",
+          "photoRefs": [
+            "S6"
+          ]
+        }
+      ]
+    }
+  ]
+}
