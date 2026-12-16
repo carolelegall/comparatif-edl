@@ -1,0 +1,64 @@
+import { prisma } from "@/src/db";
+import { test, expect } from "./fixtures";
+
+test.describe("Bibliothèque de prix", () => {
+  test("agence : remplacer un prix, le rétablir, ajouter et supprimer un poste ; pas d'accès à l'administration", async ({ page, agence }) => {
+    await page.goto("/bibliotheque");
+    await page.getByRole("searchbox", { name: "Rechercher un poste" }).fill("menage a l heure");
+    const ligne = page.getByTestId("poste").filter({ hasText: /Ménage/i }).first();
+    await expect(ligne).toBeVisible();
+    const libelle = (await ligne.locator("p").first().textContent())!;
+    await ligne.getByRole("button", { name: /^Modifier le prix/ }).click();
+    await ligne.getByRole("textbox", { name: /^Prix/ }).fill("37,50");
+    await page.keyboard.press("Enter");
+    await expect(ligne).toContainText("37,50 €");
+    await expect(ligne).toContainText("commun :");
+    if (process.env.CAPTURE_PAGES) {
+      await page.getByRole("searchbox", { name: "Rechercher un poste" }).fill("");
+      await page.screenshot({ path: `${process.env.CAPTURE_PAGES}bibliotheque.png` });
+      await page.getByRole("searchbox", { name: "Rechercher un poste" }).fill("menage a l heure");
+    }
+    const poste = await prisma.poste.findFirstOrThrow({ where: { libelle, agenceId: null } });
+    expect((await prisma.prixAgence.findUniqueOrThrow({ where: { agenceId_posteId: { agenceId: agence.id, posteId: poste.id } } })).prixCentimes).toBe(3750);
+    await ligne.getByRole("button", { name: /^Rétablir le prix commun/ }).click();
+    await expect(ligne).not.toContainText("commun :");
+    expect(await prisma.prixAgence.count({ where: { agenceId: agence.id } })).toBe(0);
+
+    await page.getByRole("button", { name: "Ajouter un poste à ma bibliothèque" }).click();
+    const form = page.getByRole("form", { name: "Nouveau poste" });
+    await form.getByLabel("Libellé").fill("Portail coulissant");
+    await form.getByLabel("Domaine").fill("Serrurerie");
+    await form.getByLabel("Prix TTC (€)").fill("120");
+    await form.getByRole("button", { name: "Ajouter", exact: true }).click();
+    await page.getByRole("searchbox", { name: "Rechercher un poste" }).fill("portail coulissant");
+    const nouveau = page.getByTestId("poste").filter({ hasText: "Portail coulissant" });
+    await expect(nouveau).toContainText("poste de votre agence");
+    await expect(nouveau).toContainText("120,00 €");
+    await nouveau.getByRole("button", { name: /^Supprimer le poste/ }).click();
+    await expect(nouveau).toHaveCount(0);
+
+    await expect(page.getByRole("link", { name: "Grille de vétusté" })).toHaveCount(0);
+    expect((await page.goto("/administration/vetuste"))?.status()).toBe(404);
+  });
+
+  test("administratrice : grille de vétusté modifiable (puis remise en état)", async ({ page, agence }) => {
+    await prisma.agence.update({ where: { id: agence.id }, data: { administrateur: true } });
+    const peinture = await prisma.categorieVetuste.findUniqueOrThrow({ where: { code: "PEINTURE" } });
+    try {
+      await page.goto("/administration/vetuste");
+      const ligne = page.getByTestId("categorie").filter({ hasText: peinture.libelle });
+      await ligne.getByRole("button", { name: /^Modifier Usure par an/ }).click();
+      await ligne.getByRole("textbox", { name: /^Usure par an/ }).fill("12,5");
+      await page.keyboard.press("Enter");
+      await expect(ligne).toContainText("12,5 %");
+      await expect(ligne).toContainText("modifiée par une administratrice");
+      if (process.env.CAPTURE_PAGES) await page.screenshot({ path: `${process.env.CAPTURE_PAGES}vetuste.png`, fullPage: true });
+      expect((await prisma.categorieVetuste.findUniqueOrThrow({ where: { id: peinture.id } })).tauxAnnuel).toBe(12.5);
+      await page.goto("/administration/bibliotheque");
+      await expect(page.getByRole("heading", { level: 1, name: "Bibliothèque commune" })).toBeVisible();
+      await expect(page.getByRole("link", { name: "Grille de vétusté" })).toBeVisible();
+    } finally {
+      await prisma.categorieVetuste.update({ where: { id: peinture.id }, data: { tauxAnnuel: peinture.tauxAnnuel, modifie: false } });
+    }
+  });
+});

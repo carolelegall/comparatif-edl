@@ -10,6 +10,7 @@
     "test": "vitest run",
     "test:e2e": "playwright test --trace off",
     "postinstall": "prisma generate",
+    "administrateur": "tsx scripts/administrateur.ts",
     "consommation": "tsx scripts/consommation.ts",
     "creer-compte": "tsx scripts/creer-compte.ts",
     "worker": "tsx src/worker.ts",

@@ -124,6 +124,27 @@ export const AIDE: RubriqueAide[] = [
     ],
   },
   {
+    id: "prix",
+    titre: "Bibliothèque de prix",
+    questions: [
+      {
+        q: "D'où viennent les prix proposés ?",
+        r: [
+          "De votre bibliothèque de prix (menu « Bibliothèque de prix ») : une base commune de plus de 150 postes, que votre agence peut adapter à ses propres tarifs.",
+          "Quand l'analyse ne trouve pas de poste correspondant, elle estime un prix : la ligne est alors « à vérifier », avec la mention « Estimé IA ».",
+        ],
+      },
+      {
+        q: "Comment mettre mes propres prix ?",
+        r: [
+          "Dans « Bibliothèque de prix », cherchez le poste puis cliquez sur son prix pour le remplacer. Le prix commun reste affiché en dessous ; la flèche le rétablit. Vous pouvez aussi cocher ou décocher « Sur devis ».",
+          "« Ajouter un poste à ma bibliothèque » crée un poste propre à votre agence (libellé, domaine, unité, prix, catégorie de vétusté).",
+          "Les changements s'appliquent aux nouvelles analyses ; les dossiers déjà analysés gardent leurs prix.",
+        ],
+      },
+    ],
+  },
+  {
     id: "vetuste",
     titre: "Vétusté",
     questions: [

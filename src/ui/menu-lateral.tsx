@@ -1,7 +1,7 @@
 "use client";
 
 import {
-  Archive, Building2, ChevronDown, CreditCard, FileText, LayoutDashboard, LifeBuoy, LogOut, Trash2, UserCog,
+  Archive, BookOpen, Building2, ChevronDown, CreditCard, FileText, LayoutDashboard, Library, LifeBuoy, LogOut, Percent, Trash2, UserCog,
   type LucideIcon,
 } from "lucide-react";
 import Link from "next/link";
@@ -54,7 +54,7 @@ export function CarteAgence({ agenceNom }: { agenceNom: string }) {
   );
 }
 
-export function MenuLateral({ agenceNom, corbeille }: { agenceNom: string; corbeille: number }) {
+export function MenuLateral({ agenceNom, corbeille, administrateur = false }: { agenceNom: string; corbeille: number; administrateur?: boolean }) {
   const chemin = usePathname();
   const actif = (href: string) => (href === "/" ? chemin === "/" || chemin.startsWith("/dossiers") : chemin.startsWith(href));
   const groupes: { titre: string; entrees: Entree[] }[] = [
@@ -71,9 +71,19 @@ export function MenuLateral({ agenceNom, corbeille }: { agenceNom: string; corbe
       entrees: [
         { href: "/parametres", libelle: "Mon agence", icone: Building2 },
         { href: "/compte", libelle: "Mon compte", icone: UserCog },
+        { href: "/bibliotheque", libelle: "Bibliothèque de prix", icone: BookOpen },
         { href: "/abonnement", libelle: "Abonnement", icone: CreditCard },
       ],
     },
+    ...(administrateur
+      ? [{
+          titre: "Administration",
+          entrees: [
+            { href: "/administration/bibliotheque", libelle: "Bibliothèque commune", icone: Library },
+            { href: "/administration/vetuste", libelle: "Grille de vétusté", icone: Percent },
+          ],
+        }]
+      : []),
     {
       titre: "Assistance",
       entrees: [
