@@ -1,10 +1,11 @@
 import { prisma } from "@/src/db";
-import { ajouterPointApi, commenterPointApi } from "@/src/dossiers/securite";
+import { securiteApi } from "@/src/dossiers/securite";
 import { lireEtatDossier } from "@/src/dossiers/vue-serveur";
 import { categorieTest, creerAgenceTest } from "./helpers";
 
-const json = (corps: unknown, method = "POST") =>
-  new Request("http://x/api", { method, body: JSON.stringify(corps), headers: { "content-type": "application/json" } });
+const json = (corps: unknown) =>
+  new Request("http://x/api", { method: "POST", body: JSON.stringify(corps), headers: { "content-type": "application/json" } });
+const appel = async (agenceId: string, dossierId: string, corps: Record<string, unknown>) => securiteApi(agenceId, dossierId, json(corps));
 
 const constat = (element: string, extra: Record<string, unknown> = {}) => ({
   piece: "Chambre", element, type: "SECURITE", etatEntreeLibelle: "Bon état", observationEntree: null, etatSortieLibelle: "Mauvais état",
@@ -32,34 +33,61 @@ async function monde() {
 }
 
 describe("points de sécurité", () => {
-  it("seuls les constats SECURITE sont affichés ; constats cochés et commentaire enregistrés ; isolation", async () => {
+  it("points de l'analyse : seuls les SECURITE ; constats cochés et commentaire enregistrés ; non supprimables ; isolation", async () => {
     const { agence, autre, dossier } = await monde();
     let etat = (await lireEtatDossier(agence.id, dossier.id))!;
     expect(etat.securite.map((p) => p.element)).toEqual(["Détecteur de fumée", "Prise"]);
-    expect(etat.securite[0]).toMatchObject({ index: 0, piece: "Chambre", constat: "absent", commentaire: "", alterations: [], ligneId: null });
+    expect(etat.securite[0]).toMatchObject({ cle: "0", manuel: false, piece: "Chambre", constat: "absent", commentaire: "", alterations: [], ligneId: null });
 
-    const rep = await commenterPointApi(agence.id, dossier.id, json({ index: 0, alterations: ["Absent", "Ne fonctionne pas"], commentaire: " 2 détecteurs " }, "PATCH"));
+    const rep = await appel(agence.id, dossier.id, { action: "modifier", cle: "0", alterations: ["Absent", "Ne fonctionne pas"], commentaire: " 2 détecteurs " });
     expect((await rep.json()).point).toMatchObject({ alterations: ["Absent", "Ne fonctionne pas"], commentaire: "2 détecteurs" });
-    await commenterPointApi(agence.id, dossier.id, json({ index: 0, alterations: ["Absent"] }, "PATCH"));
+    await appel(agence.id, dossier.id, { action: "modifier", cle: "0", alterations: ["Absent"] });
     etat = (await lireEtatDossier(agence.id, dossier.id))!;
     expect(etat.securite[0]).toMatchObject({ alterations: ["Absent"], commentaire: "2 détecteurs" });
 
-    expect((await commenterPointApi(agence.id, dossier.id, json({ index: 0, alterations: ["Inconnu"] }, "PATCH"))).status).toBe(400);
-    expect((await commenterPointApi(agence.id, dossier.id, json({ index: 5, commentaire: "x" }, "PATCH"))).status).toBe(400);
-    expect((await commenterPointApi(autre.id, dossier.id, json({ index: 0, commentaire: "x" }, "PATCH"))).status).toBe(404);
+    expect((await appel(agence.id, dossier.id, { action: "modifier", cle: "0", alterations: ["Inconnu"] })).status).toBe(400);
+    expect((await appel(agence.id, dossier.id, { action: "modifier", cle: "0", piece: "Salon" })).status).toBe(400);
+    expect((await appel(agence.id, dossier.id, { action: "modifier", cle: "9", commentaire: "x" })).status).toBe(400);
+    expect((await appel(agence.id, dossier.id, { action: "supprimer", cle: "0" })).status).toBe(400);
+    expect((await appel(autre.id, dossier.id, { action: "modifier", cle: "0", commentaire: "x" })).status).toBe(404);
   });
 
-  it("ajout au tableau : ligne chiffrée « à vérifier » dans sa pièce, une seule fois ; à nouveau possible si la ligne est supprimée", async () => {
+  it("points ajoutés par l'agence : catégorie de la liste, localisation, modification, suppression", async () => {
     const { agence, dossier } = await monde();
-    const r = await (await ajouterPointApi(agence.id, dossier.id, json({ index: 0 }))).json();
+    expect((await appel(agence.id, dossier.id, { action: "creer", categorie: "Inconnue", piece: "Entrée" })).status).toBe(400);
+    expect((await appel(agence.id, dossier.id, { action: "creer", categorie: "Gaz", piece: " " })).status).toBe(400);
+    const a = (await (await appel(agence.id, dossier.id, { action: "creer", categorie: "Gaz", piece: "Cuisine" })).json()).point;
+    const b = (await (await appel(agence.id, dossier.id, { action: "creer", categorie: "DAAF", piece: "Entrée", commentaire: "absent" })).json()).point;
+    expect(a).toMatchObject({ manuel: true, categorie: "Gaz", piece: "Cuisine", element: "Gaz" });
+    expect(b.cle).toMatch(/^m-/);
+    await appel(agence.id, dossier.id, { action: "modifier", cle: a.cle, categorie: "Électricité", piece: "Cuisine (plan de travail)", alterations: ["Déposé"] });
+    let etat = (await lireEtatDossier(agence.id, dossier.id))!;
+    expect(etat.securite.map((p) => `${p.element}@${p.piece}`)).toEqual([
+      "Détecteur de fumée@Chambre", "Prise@Chambre", "Électricité@Cuisine (plan de travail)", "DAAF@Entrée",
+    ]);
+    expect(etat.securite[2].alterations).toEqual(["Déposé"]);
+    expect(etat.securite[3].commentaire).toBe("absent");
+    expect((await appel(agence.id, dossier.id, { action: "supprimer", cle: a.cle })).status).toBe(200);
+    etat = (await lireEtatDossier(agence.id, dossier.id))!;
+    expect(etat.securite).toHaveLength(3);
+  });
+
+  it("ajout au tableau : ligne « à vérifier » dans sa pièce, une seule fois ; à nouveau possible si la ligne est supprimée ; point DAAF ajouté par l'agence", async () => {
+    const { agence, dossier } = await monde();
+    const r = await (await appel(agence.id, dossier.id, { action: "ajouterAuTableau", cle: "0" })).json();
     expect(r.ligne).toMatchObject({ piece: "Chambre", element: "Détecteur de fumée", prixUnitaireCentimes: 3500, aVerifier: true });
     expect(r.point.ligneId).toBe(r.ligne.id);
-    expect((await ajouterPointApi(agence.id, dossier.id, json({ index: 0 }))).status).toBe(409);
-    // Point sans poste : ligne quand même créée (prix à saisir).
-    expect((await ajouterPointApi(agence.id, dossier.id, json({ index: 1 }))).status).toBe(200);
+    expect((await appel(agence.id, dossier.id, { action: "ajouterAuTableau", cle: "0" })).status).toBe(409);
+    expect((await appel(agence.id, dossier.id, { action: "ajouterAuTableau", cle: "1" })).status).toBe(200);
 
     await prisma.ligne.delete({ where: { id: r.ligne.id } });
     expect((await lireEtatDossier(agence.id, dossier.id))!.securite[0].ligneId).toBeNull();
-    expect((await ajouterPointApi(agence.id, dossier.id, json({ index: 0 }))).status).toBe(200);
+    expect((await appel(agence.id, dossier.id, { action: "ajouterAuTableau", cle: "0" })).status).toBe(200);
+
+    const m = (await (await appel(agence.id, dossier.id, { action: "creer", categorie: "Garde-corps", piece: "Balcon" })).json()).point;
+    await appel(agence.id, dossier.id, { action: "modifier", cle: m.cle, alterations: ["Déposé"], commentaire: "scellement descellé" });
+    const l = (await (await appel(agence.id, dossier.id, { action: "ajouterAuTableau", cle: m.cle })).json()).ligne;
+    expect(l).toMatchObject({ piece: "Balcon", element: "Garde-corps", aVerifier: true });
+    expect(l.travaux).toBe("Mise en sécurité : Garde-corps (Déposé — scellement descellé)");
   });
 });

@@ -1,51 +1,96 @@
+import { randomUUID } from "node:crypto";
 import type { Prisma } from "@prisma/client";
+import { z } from "zod";
 import { prisma } from "@/src/db";
 import { dureeOccupationAnnees } from "@/src/domain/duree";
-import { z } from "zod";
-import { ErreurRequete, lireJson, repondre } from "./api";
+import { ErreurRequete, lireJson, repondre, texteObligatoire } from "./api";
 import { construireLignes, PIECE_FRAIS_INTERVENTION } from "./construire-lignes";
 import { NonTrouve } from "./depot";
-import { ALTERATIONS_SECURITE, constatsSecurite, lireSuivi, pointsSecurite, type Suivi } from "./points-securite";
+import {
+  ALTERATIONS_SECURITE, CATEGORIES_SECURITE, constatsSecurite, lireSuivi, pointsSecurite, type Constat, type Suivi, type SuiviPoint,
+} from "./points-securite";
 import type { LigneVue, PointSecuriteVue } from "./vue";
 import { lireLigneVue } from "./vue-serveur";
 
-async function lirePoint(agenceId: string, dossierId: string, index: number) {
+async function lireDossier(agenceId: string, dossierId: string) {
   const d = await prisma.dossier.findFirst({
     where: { id: dossierId, agenceId },
     select: { resultatIA: true, suiviSecurite: true, dateEntree: true, dateSortie: true, lignes: { select: { id: true, piece: true, ordrePiece: true, ordre: true } } },
   });
   if (!d) throw new NonTrouve("Dossier introuvable");
-  const constat = constatsSecurite(d.resultatIA)[index];
-  if (!constat) throw new ErreurRequete(400, "Point de sécurité introuvable.");
-  return { d, constat, suivi: lireSuivi(d.suiviSecurite) };
+  return { d, suivi: lireSuivi(d.suiviSecurite), ids: new Set(d.lignes.map((l) => l.id)) };
 }
 
-/** Enregistre le commentaire et/ou les constats cochés par l'agence sur un point. */
-export async function commenterPoint(
+const enregistrerSuivi = (dossierId: string, suivi: Suivi, tx: Prisma.TransactionClient = prisma) =>
+  tx.dossier.update({ where: { id: dossierId }, data: { suiviSecurite: suivi as Prisma.InputJsonValue } });
+
+function point(d: { resultatIA: unknown }, suivi: Suivi, ids: Set<string>, cle: string): PointSecuriteVue {
+  const p = pointsSecurite(d.resultatIA, suivi, ids).find((x) => x.cle === cle);
+  if (!p) throw new ErreurRequete(400, "Point de sécurité introuvable.");
+  return p;
+}
+
+/** Ajoute un point de sécurité saisi par l'agence (catégorie, localisation, commentaire facultatif). */
+export async function creerPoint(agenceId: string, dossierId: string, m: { categorie: string; piece: string; commentaire?: string }): Promise<PointSecuriteVue> {
+  const { d, suivi, ids } = await lireDossier(agenceId, dossierId);
+  const cle = `m-${randomUUID()}`;
+  const nouveau: Suivi = { ...suivi, [cle]: { manuel: { categorie: m.categorie, piece: m.piece, creeLe: new Date().toISOString() }, commentaire: m.commentaire ?? "", alterations: [] } };
+  await enregistrerSuivi(dossierId, nouveau);
+  return point(d, nouveau, ids, cle);
+}
+
+/** Modifie un point : commentaire, constats cochés ; pour un point de l'agence, aussi la catégorie et la localisation. */
+export async function modifierPoint(
   agenceId: string,
   dossierId: string,
-  index: number,
-  m: { commentaire?: string; alterations?: string[] },
+  cle: string,
+  m: { commentaire?: string; alterations?: string[]; categorie?: string; piece?: string },
 ): Promise<PointSecuriteVue> {
-  const { d, suivi } = await lirePoint(agenceId, dossierId, index);
-  const nouveau: Suivi = { ...suivi, [String(index)]: { ...suivi[String(index)], ...m } };
-  await prisma.dossier.update({ where: { id: dossierId }, data: { suiviSecurite: nouveau as Prisma.InputJsonValue } });
-  return pointsSecurite(d.resultatIA, nouveau, new Set(d.lignes.map((l) => l.id)))[index];
+  const { d, suivi, ids } = await lireDossier(agenceId, dossierId);
+  const actuel = point(d, suivi, ids, cle);
+  const { categorie, piece, ...reste } = m;
+  const s: SuiviPoint = { ...suivi[cle], ...Object.fromEntries(Object.entries(reste).filter(([, v]) => v !== undefined)) };
+  if (categorie !== undefined || piece !== undefined) {
+    if (!actuel.manuel || !s.manuel) throw new ErreurRequete(400, "La catégorie et la pièce d'un point repéré par l'analyse ne se modifient pas.");
+    s.manuel = { ...s.manuel, ...(categorie !== undefined && { categorie }), ...(piece !== undefined && { piece }) };
+  }
+  const nouveau: Suivi = { ...suivi, [cle]: s };
+  await enregistrerSuivi(dossierId, nouveau);
+  return point(d, nouveau, ids, cle);
+}
+
+/** Supprime un point ajouté par l'agence (les points repérés par l'analyse restent affichés). */
+export async function supprimerPoint(agenceId: string, dossierId: string, cle: string): Promise<void> {
+  const { d, suivi, ids } = await lireDossier(agenceId, dossierId);
+  if (!point(d, suivi, ids, cle).manuel) throw new ErreurRequete(400, "Un point repéré par l'analyse ne se supprime pas : ajoutez un commentaire.");
+  const nouveau = { ...suivi };
+  delete nouveau[cle];
+  await enregistrerSuivi(dossierId, nouveau);
 }
 
 /**
  * Ajoute un point au tableau des imputations : ligne chiffrée comme une dégradation (poste de la bibliothèque proposé
- * par l'IA, vétusté de sa catégorie), « à vérifier », à la fin de sa pièce. Le point reste affiché, marqué « ajouté ».
+ * par l'IA, ou détecteur de fumée pour un point DAAF), « à vérifier », à la fin de sa pièce. Le point reste affiché.
  */
-export async function ajouterPointAuTableau(agenceId: string, dossierId: string, index: number): Promise<{ point: PointSecuriteVue; ligne: LigneVue }> {
-  const { d, constat, suivi } = await lirePoint(agenceId, dossierId, index);
-  const ids = new Set(d.lignes.map((l) => l.id));
-  const deja = suivi[String(index)]?.ligneId;
-  if (deja && ids.has(deja)) throw new ErreurRequete(409, "Ce point est déjà dans le tableau.");
+export async function ajouterPointAuTableau(agenceId: string, dossierId: string, cle: string): Promise<{ point: PointSecuriteVue; ligne: LigneVue }> {
+  const { d, suivi, ids } = await lireDossier(agenceId, dossierId);
+  const p = point(d, suivi, ids, cle);
+  if (p.ligneId) throw new ErreurRequete(409, "Ce point est déjà dans le tableau.");
+
+  const precisions = [p.alterations.join(", "), p.commentaire].filter(Boolean).join(" — ");
+  const constat: Constat = p.manuel
+    ? {
+        piece: p.piece, element: p.categorie === "DAAF" ? "Détecteur de fumée (DAAF)" : p.element, type: "DEGRADATION",
+        etatEntreeLibelle: "Non constaté", observationEntree: null, etatSortieLibelle: "Mauvais état", observationSortie: precisions || null,
+        travaux: `Mise en sécurité : ${p.element}${precisions ? ` (${precisions})` : ""}`, domaine: p.categorie ?? "Divers",
+        categorieCode: "DEFAUT", posteCode: p.categorie === "DAAF" ? "DETECTEUR_FUMEE" : null, quantite: 1, unite: "u",
+        prixEstimeEuros: null, photoRefs: [], incertain: true,
+      }
+    : { ...constatsSecurite(d.resultatIA)[Number(cle)], type: "DEGRADATION" };
 
   const [postes, categories] = await Promise.all([prisma.poste.findMany(), prisma.categorieVetuste.findMany({ where: { actif: true } })]);
   const { annees } = dureeOccupationAnnees(d.dateEntree, d.dateSortie);
-  const { lignes } = construireLignes({ constats: [{ ...constat, type: "DEGRADATION" }] }, { postes, categories, dureeAnnees: annees });
+  const { lignes } = construireLignes({ constats: [constat] }, { postes, categories, dureeAnnees: annees });
   const construite = lignes.find((l) => l.piece !== PIECE_FRAIS_INTERVENTION);
   if (!construite) throw new ErreurRequete(400, "Ce point ne peut pas être chiffré automatiquement : ajoutez une ligne à la main.");
   const { photoRefs, ...l } = construite;
@@ -53,39 +98,44 @@ export async function ajouterPointAuTableau(agenceId: string, dossierId: string,
   const dansPiece = d.lignes.filter((x) => x.piece === l.piece);
   const ordrePiece = dansPiece[0]?.ordrePiece ?? Math.max(-1, ...d.lignes.map((x) => x.ordrePiece)) + 1;
   const ordre = Math.max(-1, ...dansPiece.map((x) => x.ordre)) + 1;
-  const photos = photoRefs.length
-    ? await prisma.photo.findMany({ where: { dossierId, refIA: { in: photoRefs } }, select: { id: true } })
-    : [];
+  const photos = photoRefs.length ? await prisma.photo.findMany({ where: { dossierId, refIA: { in: photoRefs } }, select: { id: true } }) : [];
 
+  const nouveau: Suivi = { ...suivi };
   const ligneId = await prisma.$transaction(async (tx) => {
     const creee = await tx.ligne.create({ data: { ...l, ordrePiece, ordre, aVerifier: true, dossierId } as Prisma.LigneUncheckedCreateInput });
-    if (photos.length) await tx.lignePhoto.createMany({ data: photos.map((p) => ({ ligneId: creee.id, photoId: p.id })) });
-    const nouveau: Suivi = { ...suivi, [String(index)]: { ...suivi[String(index)], ligneId: creee.id } };
-    await tx.dossier.update({ where: { id: dossierId }, data: { suiviSecurite: nouveau as Prisma.InputJsonValue } });
+    if (photos.length) await tx.lignePhoto.createMany({ data: photos.map((ph) => ({ ligneId: creee.id, photoId: ph.id })) });
+    nouveau[cle] = { ...suivi[cle], ligneId: creee.id };
+    await enregistrerSuivi(dossierId, nouveau, tx);
     return creee.id;
   });
   const ligne = await lireLigneVue(agenceId, ligneId);
   if (!ligne) throw new NonTrouve("Ligne introuvable");
   ids.add(ligneId);
-  return { point: pointsSecurite(d.resultatIA, { ...suivi, [String(index)]: { ...suivi[String(index)], ligneId } }, ids)[index], ligne };
+  return { point: point(d, nouveau, ids, cle), ligne };
 }
 
-const modificationPoint = z
-  .strictObject({
-    index: z.number().int().min(0),
-    commentaire: z.string().trim().max(500, "Commentaire trop long : 500 caractères au plus."),
-    alterations: z.array(z.enum(ALTERATIONS_SECURITE, { error: "Constat inconnu." })).max(ALTERATIONS_SECURITE.length),
-  })
-  .partial({ commentaire: true, alterations: true });
+const cle = z.string().min(1).max(64);
+const commentaire = z.string().trim().max(500, "Commentaire trop long : 500 caractères au plus.");
+const categorie = z.enum(CATEGORIES_SECURITE, { error: "Catégorie inconnue." });
 
-export const commenterPointApi = (agenceId: string, dossierId: string, req: Request) =>
-  repondre(async () => {
-    const { index, ...m } = await lireJson(req, modificationPoint);
-    return { point: await commenterPoint(agenceId, dossierId, index, m) };
-  });
+const requete = z.discriminatedUnion("action", [
+  z.strictObject({ action: z.literal("creer"), categorie, piece: texteObligatoire(100), commentaire: commentaire.optional() }),
+  z.strictObject({
+    action: z.literal("modifier"), cle, commentaire: commentaire.optional(), categorie: categorie.optional(), piece: texteObligatoire(100).optional(),
+    alterations: z.array(z.enum(ALTERATIONS_SECURITE, { error: "Constat inconnu." })).max(ALTERATIONS_SECURITE.length).optional(),
+  }),
+  z.strictObject({ action: z.literal("supprimer"), cle }),
+  z.strictObject({ action: z.literal("ajouterAuTableau"), cle }),
+]);
 
-export const ajouterPointApi = (agenceId: string, dossierId: string, req: Request) =>
+/** Une seule route pour les points de sécurité d'un dossier : créer, modifier, supprimer, ajouter au tableau. */
+export const securiteApi = (agenceId: string, dossierId: string, req: Request) =>
   repondre(async () => {
-    const { index } = await lireJson(req, z.strictObject({ index: z.number().int().min(0) }));
-    return await ajouterPointAuTableau(agenceId, dossierId, index);
+    const r = await lireJson(req, requete);
+    switch (r.action) {
+      case "creer": return { point: await creerPoint(agenceId, dossierId, r) };
+      case "modifier": return { point: await modifierPoint(agenceId, dossierId, r.cle, { commentaire: r.commentaire, alterations: r.alterations, categorie: r.categorie, piece: r.piece }) };
+      case "supprimer": await supprimerPoint(agenceId, dossierId, r.cle); return { ok: true };
+      case "ajouterAuTableau": return await ajouterPointAuTableau(agenceId, dossierId, r.cle);
+    }
   });

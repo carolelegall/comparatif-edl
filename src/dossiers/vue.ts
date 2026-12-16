@@ -56,11 +56,15 @@ export type DossierVue = {
 
 /** Point de sécurité repéré par l'IA (détecteur de fumée, prise arrachée…), affiché dans l'encadré du dossier. */
 export type PointSecuriteVue = {
-  index: number;
+  /** « 0 », « 1 »… (point repéré par l'IA) ou « m-… » (point ajouté par l'agence). */
+  cle: string;
+  manuel: boolean;
+  /** Catégorie choisie par l'agence (DAAF, Électricité…) ; null pour un point de l'IA. */
+  categorie: string | null;
+  /** Localisation. */
   piece: string;
   element: string;
   constat: string;
-  travaux: string;
   commentaire: string;
   /** Constats rapides cochés par l'agence (« Absent », « Ne fonctionne pas »…), plusieurs possibles. */
   alterations: string[];

@@ -175,6 +175,7 @@ export function EcranDossier({ initial }: { initial: EtatDossierVue }) {
           )}
           <PointsSecurite
             dossierId={dossier.id} initial={initial.securite} lignesIds={new Set(lignes.map((l) => l.id))} executer={executer}
+            pieces={[...new Set(lignes.map((l) => l.piece))]}
             onLigneAjoutee={(l) => setSuivis((ss) => trier2([...ss, creerSuivi(l)]))}
           />
           <TableauImputations lignes={lignes} photosDossier={photosDossier} actions={actions} ajouterLigne={ajouterLigne} />

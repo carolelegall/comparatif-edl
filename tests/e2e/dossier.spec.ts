@@ -728,6 +728,16 @@ test.describe("Écran du dossier", () => {
     await detecteur.getByRole("button", { name: /^Ajouter au tableau/ }).click();
     await expect(detecteur).toContainText("Ajouté au tableau");
     await expect(page.getByTestId("ligne")).toHaveCount(lignesAvant + 1);
+    // Point ajouté par l'agence : catégorie (liste), localisation, constats.
+    await encadre.getByRole("button", { name: "Ajouter un point de sécurité" }).click();
+    const nouveau = encadre.getByRole("form", { name: "Nouveau point de sécurité" });
+    await nouveau.getByLabel("Catégorie").selectOption("Garde-corps");
+    await nouveau.getByLabel("Localisation").fill("Balcon");
+    await nouveau.getByRole("button", { name: "Ajouter", exact: true }).click();
+    const garde = encadre.getByTestId("point-securite").nth(2);
+    await expect(garde.getByLabel("Catégorie")).toHaveValue("Garde-corps");
+    await garde.getByRole("button", { name: "Déposé" }).click();
+    await expect(garde.getByRole("button", { name: "Déposé" })).toHaveAttribute("aria-pressed", "true");
     if (process.env.CAPTURE_DOSSIER) await page.screenshot({ path: path.resolve(process.env.CAPTURE_DOSSIER.replace(/\.png$/, "-securite.png")), fullPage: true });
 
     await page.reload();
@@ -736,6 +746,10 @@ test.describe("Écran du dossier", () => {
     await expect(apres.getByRole("textbox")).toHaveValue("Un absent dans la chambre, un autre périmé");
     await expect(apres).toContainText("Ajouté au tableau");
     await expect(ligne(page, "Détecteur de fumée")).toBeVisible();
+    const gardeApres = page.getByTestId("point-securite").nth(2);
+    await expect(gardeApres.getByLabel(/^Localisation/)).toHaveValue("Balcon");
+    await gardeApres.getByRole("button", { name: /^Supprimer le point/ }).click();
+    await expect(page.getByTestId("point-securite")).toHaveCount(2);
   });
 
   // Capture pour la revue visuelle : CAPTURE_DOSSIER=/chemin/dossier.png npm run test:e2e -- tests/e2e/dossier.spec.ts -g capture
