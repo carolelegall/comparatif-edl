@@ -90,3 +90,4 @@ Connexion faible : enregistrer et pousser après chaque étape.
 - 16/12 : échecs « service momentanément indisponible » sur un dossier réel (19 p + 24 p) : ce n était pas l IA mais l extraction des photos (pdfimages -png dépassait 120 s). Correctif : photos JPEG copiées sans ré-encodage (-j, ~7x plus rapide), délai porté à 300 s ; journal de la cause technique des échecs IA ajouté.
 
 - À faire (demande du 16/12) : suivi de la consommation d IA par agence (jetons et coût enregistrés par analyse, total mensuel par agence visible dans Abonnement ; base de la future facturation).
+- Avec ce suivi : quota d analyses par agence (selon l abonnement) ; au-delà, nouvelle analyse bloquée avec un message clair (dossiers existants toujours consultables).
