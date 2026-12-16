@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import sharp from "sharp";
 import { prisma } from "@/src/db";
+import { consommationAgence, consommationToutes } from "@/src/consommation/stats";
 import { DELAI_ANALYSE_PERIMEE_MS } from "@/src/domain/statuts";
 import { supprimerDossierComplet } from "@/src/dossiers/pieces-jointes";
 import { ErreurIA, FauxClientIA } from "@/src/ia/client";
@@ -83,6 +84,26 @@ describe("analyserDossier", () => {
     const rebouchage = d.lignes.find((l) => l.element === "Murs")!;
     expect(rebouchage.photos.map((lp) => lp.photo.refIA).sort()).toEqual(["S1", "S2"]);
     expect(rebouchage.prixUnitaireCentimes).toBe(500);
+  });
+
+  it("consommation d'IA : chaque appel réussi est enregistré pour l'agence et le dossier, avec son coût ; totaux par mois", async () => {
+    const { agence, dossier } = await dossierPret();
+    await analyserDossier(dossier.id, new FauxClientIA());
+    const appels = await prisma.consommationIA.findMany({ where: { dossierId: dossier.id }, orderBy: { creeLe: "asc" } });
+    expect(appels.map((a) => a.etape)).toEqual(["EXTRACTION", "EXTRACTION", "COMPARAISON"]);
+    expect(appels.every((a) => a.agenceId === agence.id && a.modele === "claude-opus-5-5")).toBe(true);
+    expect(new Set(appels.map((a) => a.analyseLe.toISOString())).size).toBe(1);
+    // 2 lectures (60 000 × 4 + 10 000 × 20 = 440 000) + comparaison (20 000 × 4 + 8 000 × 20 = 240 000)
+    expect(appels.reduce((t, a) => t + a.coutMicroUsd, 0)).toBe(1_120_000);
+
+    const mois = await consommationAgence(agence.id);
+    expect(mois).toHaveLength(1);
+    expect(mois[0]).toMatchObject({ analyses: 1, appels: 3 });
+    expect(mois[0].coutUsd).toBeCloseTo(1.12, 6);
+    // Dossier supprimé : la dépense reste comptée.
+    await prisma.dossier.delete({ where: { id: dossier.id } });
+    expect((await consommationAgence(agence.id))[0].coutUsd).toBeCloseTo(1.12, 6);
+    expect((await consommationToutes(new Date(Date.now() - 86_400_000))).some((x) => x.mois[0].appels === 3)).toBe(true);
   });
 
   it("étapes de progression enregistrées avant chaque phase puis effacées (succès et échec)", async () => {

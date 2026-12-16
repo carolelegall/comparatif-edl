@@ -21,7 +21,18 @@ export type EntreeExtraction = {
 };
 
 /** `signal` : annulation de l'appel (tâche expirée ou budget d'analyse épuisé). */
-export type OptionsAppel = { signal?: AbortSignal };
+/** Jetons consommés par un appel réussi (pour le suivi de la dépense par agence). */
+export type ConsommationAppel = {
+  etape: "EXTRACTION" | "COMPARAISON";
+  modele: string;
+  entree: number;
+  sortie: number;
+  cacheLecture: number;
+  cacheEcriture: number;
+  dureeMs: number;
+};
+
+export type OptionsAppel = { signal?: AbortSignal; surConsommation?: (c: ConsommationAppel) => Promise<void> | void };
 
 export interface ClientIA {
   extraireEdl(e: EntreeExtraction, options?: OptionsAppel): Promise<EdlExtrait>;
@@ -85,16 +96,19 @@ export class FauxClientIA implements ClientIA {
   async comparer(e: EntreeComparaison, options: OptionsAppel = {}): Promise<Comparaison> {
     options.signal?.throwIfAborted();
     if (this.options.erreur) throw this.options.erreur;
-    if (this.options.comparer) return this.options.comparer(e, options);
-    return fixtureComparaison();
+    const r = this.options.comparer ? await this.options.comparer(e, options) : fixtureComparaison();
+    await options.surConsommation?.({ etape: "COMPARAISON", modele: "claude-opus-5-5", entree: 20_000, sortie: 8_000, cacheLecture: 0, cacheEcriture: 0, dureeMs: 1 });
+    return r;
   }
 
   async extraireEdl(e: EntreeExtraction, options: OptionsAppel = {}): Promise<EdlExtrait> {
     verifierEntree(e);
     options.signal?.throwIfAborted();
     if (this.options.erreur) throw this.options.erreur;
-    if (this.options.extraireEdl) return this.options.extraireEdl(e, options);
-    return fixture(e.role);
+    const r = this.options.extraireEdl ? await this.options.extraireEdl(e, options) : fixture(e.role);
+    // Consommation fictive, pour vérifier le suivi de la dépense (Opus 5.5 : 0,44 $ par lecture).
+    await options.surConsommation?.({ etape: "EXTRACTION", modele: "claude-opus-5-5", entree: 60_000, sortie: 10_000, cacheLecture: 0, cacheEcriture: 0, dureeMs: 1 });
+    return r;
   }
 }
 
@@ -134,11 +148,11 @@ export class ClientClaude implements ClientIA {
       contenu.push({ type: "image", source: { type: "base64", media_type: "image/jpeg", data: p.jpeg.toString("base64") } });
     }
     contenu.push({ type: "text", text: instructionExtraction(e.role) });
-    return this.appelerStructure(EdlExtrait, SYSTEM_EXTRACTION, contenu, options.signal);
+    return this.appelerStructure(EdlExtrait, SYSTEM_EXTRACTION, contenu, options);
   }
 
   async comparer(e: EntreeComparaison, options: OptionsAppel = {}): Promise<Comparaison> {
-    return this.appelerStructure(Comparaison, SYSTEM_COMPARAISON, [{ type: "text", text: instructionComparaison(e) }], options.signal);
+    return this.appelerStructure(Comparaison, SYSTEM_COMPARAISON, [{ type: "text", text: instructionComparaison(e) }], options);
   }
 
   /** Appel en sortie structurée : requête en streaming, correspondance des erreurs, validation du schéma. */
@@ -146,7 +160,7 @@ export class ClientClaude implements ClientIA {
     schema: S,
     system: string,
     content: Anthropic.Beta.BetaContentBlockParam[],
-    signal?: AbortSignal,
+    { signal, surConsommation }: OptionsAppel = {},
   ): Promise<z.infer<S>> {
     let message;
     try {
@@ -173,6 +187,18 @@ export class ClientClaude implements ClientIA {
         `[ia] ${schema === (EdlExtrait as unknown) ? "extraction" : "comparaison"} modele=${message.model} duree_ms=${Date.now() - debut} ` +
           `jetons_entree=${u.input_tokens} jetons_sortie=${u.output_tokens} cache_lecture=${u.cache_read_input_tokens ?? 0} cache_ecriture=${u.cache_creation_input_tokens ?? 0} fin=${message.stop_reason}`,
       );
+      // Suivi de la dépense par agence : une erreur d'enregistrement ne fait pas échouer l'analyse.
+      await Promise.resolve(
+        surConsommation?.({
+          etape: schema === (EdlExtrait as unknown) ? "EXTRACTION" : "COMPARAISON",
+          modele: message.model,
+          entree: u.input_tokens,
+          sortie: u.output_tokens,
+          cacheLecture: u.cache_read_input_tokens ?? 0,
+          cacheEcriture: u.cache_creation_input_tokens ?? 0,
+          dureeMs: Date.now() - debut,
+        }),
+      ).catch((e) => console.error("Consommation d'IA non enregistrée", e));
     } catch (err) {
       // Le flux interprète lui-même la sortie structurée : un JSON/schéma invalide arrive en AnthropicError simple.
       if (err instanceof Anthropic.AnthropicError && !(err instanceof Anthropic.APIError) && /structured output/i.test(err.message)) {

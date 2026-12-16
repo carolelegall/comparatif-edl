@@ -6,7 +6,8 @@ import { dureeOccupationAnnees } from "@/src/domain/duree";
 import { DELAI_ANALYSE_PERIMEE_MS } from "@/src/domain/statuts";
 import { BUDGET_ANALYSE_MS } from "./limites";
 import { extrairePhotosPdf, versJpeg } from "@/src/fichiers/images-pdf";
-import { ErreurIA, type ClientIA, type Role } from "@/src/ia/client";
+import { ErreurIA, type ClientIA, type ConsommationAppel, type OptionsAppel, type Role } from "@/src/ia/client";
+import { coutMicroUsd } from "@/src/ia/tarifs";
 import type { EdlExtrait } from "@/src/ia/schemas";
 import { dedoublonnerLectures, empreinte } from "@/src/ia/dedoublonner";
 import { clesPhoto, cleMiniature, fabriquerMiniature } from "@/src/fichiers/miniature";
@@ -74,7 +75,7 @@ async function lireRole(
   dossierId: string,
   ia: ClientIA,
   ecrites: string[],
-  signal: AbortSignal,
+  options: OptionsAppel & { signal: AbortSignal },
 ): Promise<LectureRole> {
   const prefixe = role === "ENTREE" ? "E" : "S";
   const edls: EdlExtrait[] = [];
@@ -86,7 +87,7 @@ async function lireRole(
   const deja = new Set<string>();
   const lus: string[] = [];
   for (const doc of docs) {
-    signal.throwIfAborted();
+    options.signal.throwIfAborted();
     const data = await stockage().lire(doc.cle);
     // Fichier déposé deux fois à l'identique : lu une seule fois.
     const e = empreinte(data);
@@ -130,7 +131,7 @@ async function lireRole(
         pdf: estPdf ? data : null,
         image: estPdf ? null : { data, mime: doc.mime === "image/png" ? "image/png" : "image/jpeg" },
         photos: pourIA,
-      }, { signal }),
+      }, options),
     );
     refsRetirees += ia.refsRetireesDernierAppel?.().length ?? 0;
   }
@@ -202,7 +203,18 @@ export async function analyserDossier(
     const etape = async (e: EtapeAnalyse) => {
       await prisma.dossier.updateMany({ where: { id: dossierId, analyseDebutLe: debut, analyse: "EN_COURS" }, data: { analyseEtape: e } });
     };
-    const lire = (role: Role) => lireRole(role, docsDe(role), dossier.agenceId, dossierId, ia, ecrites, signal);
+    // Chaque appel réussi à l'IA est enregistré pour suivre la dépense de l'agence (et fixer les tarifs).
+    const surConsommation = async (c: ConsommationAppel) => {
+      await prisma.consommationIA.create({
+        data: {
+          agenceId: dossier.agenceId, dossierId, analyseLe: debut, etape: c.etape, modele: c.modele,
+          jetonsEntree: c.entree, jetonsSortie: c.sortie, cacheLecture: c.cacheLecture, cacheEcriture: c.cacheEcriture,
+          coutMicroUsd: coutMicroUsd(c.modele, { entree: c.entree, sortie: c.sortie, cacheLecture: c.cacheLecture, cacheEcriture: c.cacheEcriture }),
+          dureeMs: c.dureeMs,
+        },
+      });
+    };
+    const lire = (role: Role) => lireRole(role, docsDe(role), dossier.agenceId, dossierId, ia, ecrites, { signal, surConsommation });
     // Un client qui garde un état par appel (refs retirées) ne tolère pas deux lectures simultanées.
     await etape("LECTURE_ENTREE");
     let entree: LectureRole;
@@ -252,7 +264,7 @@ export async function analyserDossier(
       sortie: sortie.edl,
       postes: postes.map((p) => ({ code: p.code, libelle: p.libelle, unite: p.unite, domaine: p.domaine })),
       categories: categories.map((c) => ({ code: c.code, libelle: c.libelle })),
-    }, { signal });
+    }, { signal, surConsommation });
     const { lignes, horsTableau } = construireLignes(comparaison, { postes, categories, dureeAnnees: duree.annees });
 
     const depotEuros = entree.edl.depotGarantieEuros ?? sortie.edl.depotGarantieEuros;

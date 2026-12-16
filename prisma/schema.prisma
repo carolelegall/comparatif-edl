@@ -84,6 +84,7 @@ model Agence {
   sessions               Session[]
   codesOtp               CodeOtp[]
   dossiers               Dossier[]
+  consommationsIA        ConsommationIA[]
 }
 
 model Session {
@@ -188,6 +189,7 @@ model Dossier {
   lignes            Ligne[]
   autresRetenues    AutreRetenue[]
   jetonsImpression  JetonImpression[]
+  consommationsIA   ConsommationIA[]
 
   @@index([agenceId, statut])
   @@index([agenceId, creeLe])
@@ -288,4 +290,34 @@ model JetonImpression {
   utiliseLe DateTime?
 
   @@index([expireLe])
+}
+
+/// Un appel à l'IA (lecture d'un état des lieux ou comparaison) : jetons consommés et coût, pour suivre la dépense par agence.
+model ConsommationIA {
+  id            String   @id @default(cuid())
+  agenceId      String
+  agence        Agence   @relation(fields: [agenceId], references: [id], onDelete: Cascade)
+  /// Conservé après suppression du dossier (la dépense reste comptée).
+  dossierId     String?
+  dossier       Dossier? @relation(fields: [dossierId], references: [id], onDelete: SetNull)
+  /// Début de l'exécution de l'analyse : regroupe les appels d'une même analyse.
+  analyseLe     DateTime
+  etape         EtapeIA
+  modele        String
+  jetonsEntree  Int
+  jetonsSortie  Int
+  cacheLecture  Int      @default(0)
+  cacheEcriture Int      @default(0)
+  /// Coût au tarif public, en millionièmes de dollar.
+  coutMicroUsd  Int
+  dureeMs       Int
+  creeLe        DateTime @default(now())
+
+  @@index([agenceId, creeLe])
+  @@index([dossierId])
+}
+
+enum EtapeIA {
+  EXTRACTION
+  COMPARAISON
 }
