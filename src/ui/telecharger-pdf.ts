@@ -25,10 +25,10 @@ export function nomFichierDepuisEntete(entete: string | null): string | null {
  * Renvoie un message d'erreur en français à montrer à l'utilisateur, ou null si le téléchargement a démarré
  * (ou si la session est perdue : la redirection vers la connexion est alors lancée).
  */
-export async function telechargerPdf(dossierId: string): Promise<string | null> {
+export async function telechargerPdf(dossierId: string, sorte: "imputations" | "securite" = "imputations"): Promise<string | null> {
   let rep: Response;
   try {
-    rep = await fetch(`/api/dossiers/${dossierId}/pdf`, { cache: "no-store" });
+    rep = await fetch(`/api/dossiers/${dossierId}/pdf${sorte === "securite" ? "?document=securite" : ""}`, { cache: "no-store" });
   } catch {
     return "Connexion impossible. Vérifiez votre réseau.";
   }

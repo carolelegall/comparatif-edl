@@ -12,11 +12,12 @@ export const GET = avecSession(async (s, req: Request, ctx: { params: Promise<{ 
   try {
     const dossier = await prisma.dossier.findFirst({ where: { id, agenceId: s.agenceId }, select: { adresseLogement: true } });
     if (!dossier) throw new NonTrouve("Dossier introuvable");
-    const pdf = await genererPdf(s.agenceId, id, req.signal);
+    const document = new URL(req.url).searchParams.get("document") === "securite" ? "securite" : "imputations";
+    const pdf = await genererPdf(s.agenceId, id, req.signal, document);
     return new Response(new Uint8Array(pdf), {
       headers: {
         "Content-Type": "application/pdf",
-        "Content-Disposition": contentDispositionPdf(nomFichierPdf(dossier.adresseLogement)),
+        "Content-Disposition": contentDispositionPdf(nomFichierPdf(dossier.adresseLogement, new Date(), document === "securite" ? "Securite" : "Imputations")),
         "Content-Length": String(pdf.length),
         "Cache-Control": "no-store",
       },

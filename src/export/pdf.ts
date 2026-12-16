@@ -41,15 +41,17 @@ const pool = creerPool<Page>({
 });
 
 /**
- * PDF A4 (portrait) des imputations d'un dossier de l'agence. Chromium charge la page d'impression avec un jeton
+ * PDF A4 (portrait) d'un dossier de l'agence : imputations, ou points de sécurité pour le propriétaire (`sorte`). Chromium charge la page d'impression avec un jeton
  * interne à usage unique (60 s) ; la mise en page (marges, numéros de page, pied de page) vient du CSS de cette page.
  * Lève NonTrouve si le dossier n'appartient pas à l'agence, ErreurIndisponible si trop de générations sont en cours,
  * ErreurDelai au-delà de 30 s (lancement du navigateur compris), ErreurAnnulee si `signal` est interrompu.
  */
-export async function genererPdf(agenceId: string, dossierId: string, signal?: AbortSignal): Promise<Buffer> {
+export type DocumentPdf = "imputations" | "securite";
+
+export async function genererPdf(agenceId: string, dossierId: string, signal?: AbortSignal, sorte: DocumentPdf = "imputations"): Promise<Buffer> {
   if (!(await prisma.dossier.findFirst({ where: { id: dossierId, agenceId }, select: { id: true } }))) throw new NonTrouve("Dossier introuvable");
   return pool.rendre(async (page, jeton) => {
-    const url = `${urlInterne()}/dossiers/${encodeURIComponent(dossierId)}/imprimer?jeton=${encodeURIComponent(jeton)}`;
+    const url = `${urlInterne()}/dossiers/${encodeURIComponent(dossierId)}/imprimer?${sorte === "securite" ? "document=securite&" : ""}jeton=${encodeURIComponent(jeton)}`;
     page.setDefaultTimeout(DELAI_MS);
     // Défense en profondeur : la page ne peut joindre que l'application elle-même (jamais un hôte tiers ou interne).
     const origine = new URL(urlInterne()).origin;

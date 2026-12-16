@@ -129,10 +129,10 @@ function Info({ libelle, children }: { libelle: string; children: React.ReactNod
  * (la seule zone répétée sur chaque page sans recouvrir le contenu) : le texte est repris dans une règle @page
  * propre au document, avec une marge basse agrandie à la mesure du texte. À l'écran, c'est un simple bloc sous le document.
  */
-function PiedIdentite({ identite }: { identite: IdentiteImpression }) {
+export function PiedIdentite({ identite, texteBas }: { identite: IdentiteImpression; texteBas?: string }) {
   const ligne = identite.elements.join(" · ");
   if (!ligne && !identite.mentions) return null;
-  const css = cssPiedIdentite(ligne, identite.mentions);
+  const css = cssPiedIdentite(ligne, identite.mentions, texteBas);
   if (!css) return null;
   return (
     <>

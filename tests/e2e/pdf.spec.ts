@@ -100,6 +100,47 @@ test.describe("Impression et PDF", () => {
     expect(Math.min(...[...bbox.matchAll(/xMin="([\d.]+)"/g)].map((m) => Number(m[1])))).toBeGreaterThanOrEqual((8 / 25.4) * 72);
   });
 
+  test("PDF propriétaire : points de sécurité (analyse et agence), constats, commentaire, prise en charge ; sans montants", async ({ agence, page }) => {
+    const d = await agence.semerDetaille();
+    await prisma.dossier.update({
+      where: { id: d.id },
+      data: {
+        proprietaireNom: "SCI Les Tilleuls",
+        resultatIA: { horsTableau: [{
+          piece: "Chambre", element: "Détecteur de fumée", type: "SECURITE", etatEntreeLibelle: "Bon état", observationEntree: null, etatSortieLibelle: "Mauvais état",
+          observationSortie: "absent", travaux: "Pose", domaine: "Électricité", categorieCode: "ELECTRICITE", posteCode: null, quantite: 1, unite: "u",
+          prixEstimeEuros: null, photoRefs: [], incertain: false,
+        }] },
+        suiviSecurite: {
+          "0": { alterations: ["Absent"], commentaire: "Aucun détecteur dans le logement", ligneId: d.lignes.Robinet },
+          "m-1": { manuel: { categorie: "Garde-corps", piece: "Balcon", creeLe: "2026-12-16T10:00:00Z" }, alterations: ["Déposé"], commentaire: "Scellement à reprendre" },
+        },
+      },
+    });
+    const pdf = await genererPdf(agence.id, d.id, undefined, "securite");
+    if (process.env.EXEMPLE_PDF_SECURITE) writeFileSync(process.env.EXEMPLE_PDF_SECURITE, pdf);
+    const texte = texteDuPdf(pdf);
+    expect(texte).toContain("Points de sécurité à traiter");
+    expect(texte).toContain("SCI Les Tilleuls");
+    for (const t of ["Chambre", "Détecteur de fumée", "Absent", "Aucun détecteur dans le", "Imputé au", "Balcon", "Garde-corps", "Déposé", "Scellement à reprendre", "Propriétaire"]) {
+      expect(texte).toContain(t);
+    }
+    expect(texte).not.toContain("Somme à restituer");
+    expect(texte).not.toContain("montants proposés");
+    expect(texte).not.toContain("Absent, absent");
+    expect(texte).toContain("points relevés et vérifiés par l'agence");
+    expect(infosPdf(pdf)).toMatch(/Title:\s+Points de sécurité – 12 rue des Lilas, 44000 Nantes/);
+
+    const r = await page.request.get(`/api/dossiers/${d.id}/pdf?document=securite`);
+    expect(r.headers()["content-disposition"]).toMatch(/^attachment; filename="Securite-12-rue-des-Lilas-44000-Nantes-\d{4}-\d{2}-\d{2}\.pdf"/);
+
+    await page.goto(`/dossiers/${d.id}`);
+    const encadre = page.getByTestId("points-securite");
+    const [telechargement] = await Promise.all([page.waitForEvent("download"), encadre.getByRole("button", { name: "PDF pour le propriétaire" }).click()]);
+    expect(telechargement.suggestedFilename()).toMatch(/^Securite-12-rue-des-Lilas/);
+    await expect(encadre.getByRole("link", { name: "Imprimer" })).toHaveAttribute("href", `/dossiers/${d.id}/imprimer?document=securite&imprimer=1`);
+  });
+
   test("genererPdf : dossier d'une autre agence -> NonTrouve", async ({ agence }) => {
     const d = await agence.semerDetaille();
     const autre = await prisma.agence.create({ data: { nom: "Autre", email: `autre-${Date.now()}@example.test`, motDePasseHash: "x" } });

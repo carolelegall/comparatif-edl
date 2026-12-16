@@ -1,6 +1,7 @@
 "use client";
 
-import { Check, Plus, ShieldAlert, Trash2 } from "lucide-react";
+import { Check, Download, Loader2, Plus, Printer, ShieldAlert, Trash2 } from "lucide-react";
+import { toast } from "sonner";
 import { FormEvent, useId, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -8,6 +9,7 @@ import { ALTERATIONS_SECURITE, CATEGORIES_SECURITE } from "@/src/dossiers/points
 import type { LigneVue, PointSecuriteVue } from "@/src/dossiers/vue";
 import { appelerApi } from "./api-dossier";
 import type { Executer } from "./photos-ligne";
+import { telechargerPdf } from "./telecharger-pdf";
 
 const champ =
   "h-8 rounded-md border border-input bg-card px-2.5 text-sm outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/30";
@@ -26,6 +28,7 @@ export function PointsSecurite({
   pieces,
   executer,
   onLigneAjoutee,
+  avantPdf,
 }: {
   dossierId: string;
   initial: PointSecuriteVue[];
@@ -33,8 +36,21 @@ export function PointsSecurite({
   pieces: string[];
   executer: Executer;
   onLigneAjoutee: (l: LigneVue) => void;
+  /** Attend la fin des enregistrements en cours (un commentaire validé par le clic sur le bouton). */
+  avantPdf: () => Promise<void>;
 }) {
   const id = useId();
+  const [pdfEnCours, setPdfEnCours] = useState(false);
+  const pdf = async () => {
+    setPdfEnCours(true);
+    try {
+      await avantPdf();
+      const erreur = await telechargerPdf(dossierId, "securite");
+      if (erreur) toast.error(erreur);
+    } finally {
+      setPdfEnCours(false);
+    }
+  };
   const [points, setPoints] = useState(initial);
   const api = <T,>(json: Record<string, unknown>) => executer(() => appelerApi<T>(`/api/dossiers/${dossierId}/securite`, { method: "POST", json }));
 
@@ -62,9 +78,9 @@ export function PointsSecurite({
 
   return (
     <section aria-labelledby="titre-securite" data-testid="points-securite" className="space-y-3 rounded-xl border border-l-4 border-orange-300 border-l-orange-500 bg-orange-100 p-5 text-sm">
-      <div className="flex items-start gap-3">
+      <div className="flex flex-wrap items-start gap-3">
         <ShieldAlert className="mt-0.5 size-5 shrink-0 text-orange-600" aria-hidden />
-        <div>
+        <div className="min-w-0 flex-1">
           <h2 id="titre-securite" className="font-semibold text-orange-950">Points de sécurité</h2>
           <p className="text-orange-900">
             {points.length === 0
@@ -72,6 +88,19 @@ export function PointsSecurite({
               : "À signaler au propriétaire. Ajoutez un point au tableau seulement si le locataire est en cause."}
           </p>
         </div>
+        {points.length > 0 && (
+          <div className="flex flex-wrap gap-2">
+            <Button variant="outline" size="sm" asChild>
+              <a href={`/dossiers/${dossierId}/imprimer?document=securite&imprimer=1`} target="_blank" rel="noreferrer">
+                <Printer aria-hidden /> Imprimer
+              </a>
+            </Button>
+            <Button variant="outline" size="sm" onClick={pdf} disabled={pdfEnCours}>
+              {pdfEnCours ? <Loader2 className="animate-spin" aria-hidden /> : <Download aria-hidden />}
+              {pdfEnCours ? "Préparation…" : "PDF pour le propriétaire"}
+            </Button>
+          </div>
+        )}
       </div>
       {points.length > 0 && (
         <ul className="space-y-2">

@@ -125,3 +125,14 @@ table.imputations tr, table.imputations tbody.ligne { break-inside: avoid; page-
 .pied-identite p { white-space: pre-line; }
 .pied-identite .mentions { margin-top: 0.4mm; }
 @media print { .pied-identite { display: none; } }
+
+/* Document « Points de sécurité » destiné au propriétaire. */
+.intro { font-size: 9pt; line-height: 1.45; margin: 0 0 4mm; }
+.securite { width: 100%; border-collapse: collapse; font-size: 8.5pt; }
+.securite th, .securite td { padding: 1.8mm 1.5mm; vertical-align: top; text-align: left; overflow-wrap: anywhere; border-bottom: 0.5pt solid var(--trait); }
+.securite thead th { font-size: 7pt; text-transform: uppercase; letter-spacing: 0.04em; color: var(--discret); font-weight: 500; border-bottom: 1.2pt solid var(--accent); }
+.securite tbody tr { break-inside: avoid; page-break-inside: avoid; }
+.s-lieu { width: 19%; } .s-element { width: 21%; } .s-constats { width: 24%; } .s-commentaire { width: 24%; } .s-charge { width: 12%; }
+.securite .s-lieu { font-weight: 600; }
+.securite .s-charge { font-size: 7.5pt; }
+.document .signature { margin-top: 10mm; font-size: 9pt; line-height: 1.5; break-inside: avoid; }
