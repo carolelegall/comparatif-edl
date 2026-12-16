@@ -1,4 +1,4 @@
-import { ajouterDetartrage, basculerDetartrage, lireDetailDetartrage, palierDetartrage, texteDetartrage, totalDetartrage } from "@/src/domain/detartrage";
+import { ajouterDetartrage, basculerDetartrage, detailDepuisTexte, lireDetailDetartrage, palierDetartrage, texteDetartrage, totalDetartrage } from "@/src/domain/detartrage";
 import { ajouterElementMenage, calculerMenage, modifierTempsElement, texteSansTemps } from "@/src/domain/menage";
 
 const detail = { elements: [{ piece: "Cuisine", texte: "évier", nombre: 1, retire: false }, { piece: "WC", texte: "cuvette", nombre: 2, retire: false }] };
@@ -41,4 +41,14 @@ test("ménage : changer le temps d'un élément met à jour le texte et le total
   expect(modifierTempsElement(m, 0, 1, 5)!.pieces[0].elements[1].texte).toBe("plafonnier (5 min)");
   expect(calculerMenage(a).heures).toBeCloseTo(35 / 60, 4);
   expect(modifierTempsElement(m, 3, 0, 5)).toBeNull();
+});
+
+test("détartrage : détail reconstitué depuis le texte d'une ancienne ligne, total annoncé respecté", () => {
+  expect(detailDepuisTexte("Détartrage : 2 éléments entartrés (Détartrage, forfait 1 à 2 éléments). Cuisine : évier ; WC : cuvette")).toEqual({
+    elements: [{ piece: "Cuisine", texte: "évier", nombre: 1, retire: false }, { piece: "WC", texte: "cuvette", nombre: 1, retire: false }],
+  });
+  const d = detailDepuisTexte("Détartrage : 5 éléments entartrés (Forfait 3 à 7). Salle de bains : robinetterie, douchette et paroi ; WC : cuvette")!;
+  expect(d.elements.map((e) => e.nombre)).toEqual([3, 2]);
+  expect(totalDetartrage(d)).toBe(5);
+  expect(detailDepuisTexte("Détartrage de la douche")).toBeNull();
 });

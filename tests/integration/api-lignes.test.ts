@@ -173,6 +173,21 @@ describe("ménage et détartrage : ajout et retrait d'éléments dans la même l
   });
 });
 
+describe("détartrage d'un dossier analysé avant le détail par élément", () => {
+  it("le détail est reconstitué depuis le texte : affiché, puis enregistré au premier retrait", async () => {
+    const { agence, l1 } = await monde();
+    await prisma.ligne.update({
+      where: { id: l1.id },
+      data: { piece: "Détartrage", travaux: "Détartrage : 2 éléments entartrés (Forfait 1 à 2). Cuisine : évier ; WC : cuvette" },
+    });
+    const l = (await (await patcherLigne(agence.id, l1.id, json({ detartrage: { element: 1, retire: true } }))).json()).ligne;
+    expect(l.detailDetartrage.elements).toHaveLength(2);
+    expect(l.detailDetartrage.elements[1].retire).toBe(true);
+    expect(l.travaux).toContain("1 élément entartré");
+    expect((await prisma.ligne.findUniqueOrThrow({ where: { id: l1.id } })).detailDetartrage).not.toBeNull();
+  });
+});
+
 describe("lignes : ajout et suppression", () => {
   it("ajoute une ligne dans une pièce existante ou nouvelle, à la suite", async () => {
     const { agence, autre, dossier } = await monde();

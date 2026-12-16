@@ -57,3 +57,30 @@ export function lireDetailDetartrage(v: unknown): DetailDetartrage | null {
   );
   return ok ? { elements } : null;
 }
+
+/**
+ * Détail reconstitué à partir du texte d'une ligne de détartrage créée avant le détail par élément
+ * (« Détartrage : 3 éléments entartrés (Forfait…). Cuisine : évier, robinetterie ; WC : cuvette »).
+ * Une pièce = un élément ; son nombre = le nombre d'éléments listés, ajusté pour retrouver le total annoncé. null si illisible.
+ */
+export function detailDepuisTexte(travaux: string): DetailDetartrage | null {
+  const m = /^Détartrage\s*:\s*(\d+)\s+éléments?[^.]*\.\s*([\s\S]+)$/.exec(travaux.trim());
+  if (!m) return null;
+  const annonce = Number(m[1]);
+  const elements: ElementDetartrage[] = [];
+  for (const morceau of m[2].split(" ; ")) {
+    const i = morceau.indexOf(" : ");
+    if (i <= 0) return null;
+    const texte = morceau.slice(i + 3).trim();
+    elements.push({ piece: morceau.slice(0, i).trim(), texte, nombre: Math.max(1, texte.split(/,|\set\s/).filter((x) => x.trim()).length), retire: false });
+  }
+  if (elements.length === 0) return null;
+  // Ajuste le dernier élément pour retrouver le total annoncé (le forfait ne change pas tant que l'agence n'a rien modifié).
+  const ecart = annonce - elements.reduce((t, e) => t + e.nombre, 0);
+  for (let k = elements.length - 1, reste = ecart; k >= 0 && reste !== 0; k--) {
+    const nouveau = Math.max(1, elements[k].nombre + reste);
+    reste -= nouveau - elements[k].nombre;
+    elements[k].nombre = nouveau;
+  }
+  return { elements };
+}

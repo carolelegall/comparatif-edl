@@ -2,7 +2,7 @@ import type { Etat, Prisma } from "@prisma/client";
 import { prisma } from "@/src/db";
 import { ajouterElementMenage, basculerElement, calculerMenage, lireDetailMenage, modifierTempsElement } from "@/src/domain/menage";
 import {
-  ajouterDetartrage, basculerDetartrage, lireDetailDetartrage, palierDetartrage, texteDetartrage, totalDetartrage, type DetailDetartrage,
+  ajouterDetartrage, basculerDetartrage, detailDepuisTexte, lireDetailDetartrage, palierDetartrage, texteDetartrage, totalDetartrage, type DetailDetartrage,
 } from "@/src/domain/detartrage";
 import { plafondPiece } from "@/src/ia/nettoyage";
 import { dureeOccupationAnnees } from "@/src/domain/duree";
@@ -115,7 +115,8 @@ export async function modifierLigne(agenceId: string, ligneId: string, m: Modifi
   }
 
   if (m.detartrage !== undefined || m.ajoutDetartrage !== undefined) {
-    const detail = lireDetailDetartrage(l.detailDetartrage);
+    // Ligne créée avant le détail par élément : il est reconstitué à partir du texte des travaux.
+    const detail = lireDetailDetartrage(l.detailDetartrage) ?? (l.piece === "Détartrage" ? detailDepuisTexte(l.travaux) : null);
     if (!detail) throw new ErreurRequete(400, "Cette ligne n'a pas de détail de détartrage.");
     let nouveau: DetailDetartrage = detail;
     if (m.detartrage !== undefined) {
