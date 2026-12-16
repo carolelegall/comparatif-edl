@@ -1,4 +1,5 @@
 import { lireDetailMenage } from "@/src/domain/menage";
+import { pointsSecurite } from "./points-securite";
 import { detailDepuisTexte, lireDetailDetartrage } from "@/src/domain/detartrage";
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/src/db";
@@ -64,6 +65,7 @@ export async function lireEtatDossier(agenceId: string, id: string): Promise<Eta
   if (!d) return null;
   return {
     dossier: dossierVue(d),
+    securite: pointsSecurite(d.resultatIA, d.suiviSecurite, new Set(d.lignes.map((l) => l.id))),
     lignes: d.lignes.map(ligneVue),
     retenues: d.autresRetenues.map((r) => ({ id: r.id, libelle: r.libelle, montantCentimes: r.montantCentimes })),
     photos: d.photos.map(photoVue),

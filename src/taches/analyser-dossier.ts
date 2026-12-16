@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import type { EtapeAnalyse, Prisma } from "@prisma/client";
+import { Prisma, type EtapeAnalyse } from "@prisma/client";
 import { prisma } from "@/src/db";
 import { construireLignes } from "@/src/dossiers/construire-lignes";
 import { dureeOccupationAnnees } from "@/src/domain/duree";
@@ -277,6 +277,7 @@ export async function analyserDossier(
             champsAVerifier: [...champsAVerifier],
             avertissements,
             resultatIA,
+            suiviSecurite: Prisma.DbNull, // nouvelle analyse : nouveaux points de sécurité
             analyse: "TERMINEE",
             analyseEtape: null,
             erreurAnalyse: null,

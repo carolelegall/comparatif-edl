@@ -699,6 +699,45 @@ test.describe("Écran du dossier", () => {
     expect(enBase.posteId).toBe(p3.id);
   });
 
+  test("points de sécurité : encadré, constats cochés, commentaire, ajout au tableau", async ({ page, agence }) => {
+    const d = await agence.semerDetaille();
+    const k = {
+      type: "SECURITE", etatEntreeLibelle: "Bon état", observationEntree: null, etatSortieLibelle: "Mauvais état", domaine: "Électricité",
+      categorieCode: "ELECTRICITE", quantite: 1, unite: "u", prixEstimeEuros: null, photoRefs: [], incertain: false,
+    };
+    await prisma.dossier.update({
+      where: { id: d.id },
+      data: { resultatIA: { horsTableau: [
+        { ...k, piece: "Chambre", element: "Détecteur de fumée", observationSortie: "absent", travaux: "Pose d'un détecteur de fumée", posteCode: "DETECTEUR_FUMEE" },
+        { ...k, piece: "Salon", element: "Prise", observationSortie: "arrachée", travaux: "Remplacement de la prise", posteCode: null },
+      ] } },
+    });
+    await page.goto(`/dossiers/${d.id}`);
+    const encadre = page.getByTestId("points-securite");
+    await expect(encadre.getByTestId("point-securite")).toHaveCount(2);
+    const detecteur = encadre.getByTestId("point-securite").filter({ hasText: "Détecteur de fumée" });
+
+    await detecteur.getByRole("button", { name: "Absent" }).click();
+    await detecteur.getByRole("button", { name: "Date NC" }).click();
+    await expect(detecteur.getByRole("button", { name: "Absent" })).toHaveAttribute("aria-pressed", "true");
+    await detecteur.getByRole("textbox").fill("Un absent dans la chambre, un autre périmé");
+    await detecteur.getByRole("textbox").blur();
+    await expect(page.getByText("Enregistré")).toBeVisible();
+
+    const lignesAvant = await page.getByTestId("ligne").count();
+    await detecteur.getByRole("button", { name: /^Ajouter au tableau/ }).click();
+    await expect(detecteur).toContainText("Ajouté au tableau");
+    await expect(page.getByTestId("ligne")).toHaveCount(lignesAvant + 1);
+    if (process.env.CAPTURE_DOSSIER) await page.screenshot({ path: path.resolve(process.env.CAPTURE_DOSSIER.replace(/\.png$/, "-securite.png")), fullPage: true });
+
+    await page.reload();
+    const apres = page.getByTestId("point-securite").filter({ hasText: "Détecteur de fumée" });
+    await expect(apres.getByRole("button", { name: "Date NC" })).toHaveAttribute("aria-pressed", "true");
+    await expect(apres.getByRole("textbox")).toHaveValue("Un absent dans la chambre, un autre périmé");
+    await expect(apres).toContainText("Ajouté au tableau");
+    await expect(ligne(page, "Détecteur de fumée")).toBeVisible();
+  });
+
   // Capture pour la revue visuelle : CAPTURE_DOSSIER=/chemin/dossier.png npm run test:e2e -- tests/e2e/dossier.spec.ts -g capture
   test("capture de l'écran (revue visuelle)", async ({ page, agence }) => {
     test.skip(!process.env.CAPTURE_DOSSIER, "variable CAPTURE_DOSSIER absente");

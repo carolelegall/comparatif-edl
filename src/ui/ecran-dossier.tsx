@@ -14,6 +14,7 @@ import { AutresRetenues } from "./autres-retenues";
 import { EnteteDossier } from "./entete-dossier";
 import type { ActionsLigne } from "./ligne-imputation";
 import type { Executer } from "./photos-ligne";
+import { PointsSecurite } from "./points-securite";
 import { Recapitulatif } from "./recapitulatif";
 import { SupprimerDossier } from "./supprimer-dossier";
 import { TableauImputations } from "./tableau-imputations";
@@ -172,6 +173,10 @@ export function EcranDossier({ initial }: { initial: EtatDossierVue }) {
               </ul>
             </div>
           )}
+          <PointsSecurite
+            dossierId={dossier.id} initial={initial.securite} lignesIds={new Set(lignes.map((l) => l.id))} executer={executer}
+            onLigneAjoutee={(l) => setSuivis((ss) => trier2([...ss, creerSuivi(l)]))}
+          />
           <TableauImputations lignes={lignes} photosDossier={photosDossier} actions={actions} ajouterLigne={ajouterLigne} />
           <AutresRetenues retenues={retenues} ajouter={ajouterRetenue} supprimer={supprimerRetenue} />
           <SupprimerDossier supprimer={supprimerDossier} />

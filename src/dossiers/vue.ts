@@ -54,8 +54,23 @@ export type DossierVue = {
   avertissements: string[];
 };
 
+/** Point de sécurité repéré par l'IA (détecteur de fumée, prise arrachée…), affiché dans l'encadré du dossier. */
+export type PointSecuriteVue = {
+  index: number;
+  piece: string;
+  element: string;
+  constat: string;
+  travaux: string;
+  commentaire: string;
+  /** Constats rapides cochés par l'agence (« Absent », « Ne fonctionne pas »…), plusieurs possibles. */
+  alterations: string[];
+  /** Ligne du tableau créée à partir de ce point (null si aucune, ou si elle a été supprimée). */
+  ligneId: string | null;
+};
+
 export type EtatDossierVue = {
   dossier: DossierVue;
+  securite: PointSecuriteVue[];
   lignes: LigneVue[];
   retenues: RetenueVue[];
   /** Toutes les photos du dossier (extraites des EDL et importées), pour « Choisir dans les EDL ». */

@@ -175,6 +175,8 @@ model Dossier {
   depotCentimes     Int?
   champsAVerifier   Json              @default("[]")
   resultatIA        Json?
+  /// Points de sécurité (constats SECURITE de resultatIA) : commentaire de l'agence et ligne créée, par index du point.
+  suiviSecurite     Json?
   analyseTermineeLe DateTime?
   analyseDebutLe    DateTime?
   analyseEtape      EtapeAnalyse?
