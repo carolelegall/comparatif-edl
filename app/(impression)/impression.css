@@ -1,4 +1,4 @@
-/* Document imprimable : noir sur blanc, un seul accent (bleu-vert), A4 portrait. */
+/* Document imprimable : noir sur blanc, accent bleu nuit, cartouches sable (couleurs de chiffrEDL), A4 portrait. */
 @page {
   size: A4;
   margin: 15mm;
@@ -20,8 +20,8 @@
 }
 
 .impression {
-  --accent: oklch(0.45 0.085 205);
-  --accent-clair: oklch(0.955 0.02 205);
+  --accent: oklch(0.26 0.075 263); /* bleu nuit */
+  --accent-clair: oklch(0.945 0.018 82); /* sable : cartouches (pièces, résultat) */
   --trait: #cfd4d8;
   --texte: #111;
   --discret: #4b5258;
@@ -105,14 +105,14 @@ table.imputations tr, table.imputations tbody.ligne { break-inside: avoid; page-
 
 /* Autres retenues + récapitulatif : toujours ensemble sur la même page. */
 .bas { display: flex; flex-direction: column; gap: 6mm; break-inside: avoid; page-break-inside: avoid; margin-top: 2mm; }
-.bas h2 { font-size: 10pt; padding-bottom: 1.5mm; border-bottom: 1.2pt solid var(--accent); margin-bottom: 1mm; }
+.bas h2 { font-size: 10pt; color: var(--accent); padding-bottom: 1.5mm; border-bottom: 1.2pt solid var(--accent); margin-bottom: 1mm; }
 .retenues { width: 100%; }
 .retenues li { display: flex; justify-content: space-between; gap: 6mm; padding: 1.3mm 0; border-bottom: 0.5pt solid var(--trait); font-size: 9pt; }
 .retenues li span:last-child { font-weight: 600; white-space: nowrap; }
 .recap { width: 100mm; align-self: flex-end; }
 .recap dl > div { display: flex; justify-content: space-between; gap: 6mm; padding: 1.2mm 0; font-size: 9pt; border-bottom: 0.5pt solid var(--trait); }
 .recap dd { white-space: nowrap; font-weight: 500; }
-.recap .sous-total { border-bottom: 0.8pt solid var(--texte); font-weight: 700; }
+.recap .sous-total { border-bottom: 0.8pt solid var(--accent); font-weight: 700; color: var(--accent); }
 .recap .sous-total dd { font-weight: 700; }
 .recap .resultat { margin-top: 2mm; padding: 2.4mm 2.5mm; background: var(--accent-clair); border: 1.2pt solid var(--accent); font-weight: 700; font-size: 11pt; }
 .recap .resultat dd { font-weight: 700; font-size: 12pt; }
