@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { lireJson, montant, nombre, repondre, texteObligatoire } from "@/src/dossiers/api";
 import {
+  accepterProposition, refuserProposition,
   creerPosteAgence, creerPosteCommun, fixerPrixAgence, lireBibliotheque, lireCategories, modifierCategorie, modifierPosteAgence,
   modifierPosteCommun, supprimerPosteAgence,
 } from "./edition";
@@ -25,6 +26,9 @@ const requete = z.discriminatedUnion("action", [
   z.strictObject({ action: z.literal("creerPoste"), ...champsPoste }),
   z.strictObject({ action: z.literal("modifierPoste"), posteId: id, ...z.object(champsPoste).partial().shape }),
   z.strictObject({ action: z.literal("supprimerPoste"), posteId: id }),
+  // Nouveau prix commun proposé : accepter ou garder son prix (un poste, ou tous si posteId est absent).
+  z.strictObject({ action: z.literal("accepterProposition"), posteId: id.optional() }),
+  z.strictObject({ action: z.literal("refuserProposition"), posteId: id.optional() }),
   // Administratrices : bibliothèque commune et grille de vétusté.
   z.strictObject({ action: z.literal("modifierPosteCommun"), posteId: id, ...z.object(champsPoste).partial().shape }),
   z.strictObject({ action: z.literal("creerPosteCommun"), ...champsPoste }),
@@ -52,6 +56,8 @@ export const bibliothequeApi = (agenceId: string, req: Request) =>
       case "creerPoste": await creerPosteAgence(agenceId, complet(r)); break;
       case "modifierPoste": await modifierPosteAgence(agenceId, r.posteId, sansIndefinis(versPoste(r))); break;
       case "supprimerPoste": await supprimerPosteAgence(agenceId, r.posteId); break;
+      case "accepterProposition": await accepterProposition(agenceId, r.posteId ?? null); break;
+      case "refuserProposition": await refuserProposition(agenceId, r.posteId ?? null); break;
       case "modifierPosteCommun": await modifierPosteCommun(agenceId, r.posteId, sansIndefinis(versPoste(r))); break;
       case "creerPosteCommun": await creerPosteCommun(agenceId, complet(r)); break;
       case "modifierCategorie": {

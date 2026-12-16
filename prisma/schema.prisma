@@ -171,16 +171,20 @@ model Poste {
 
 /// Prix d'une agence pour un poste de la bibliothèque commune (remplace le prix commun pour ses analyses).
 model PrixAgence {
-  id           String   @id @default(cuid())
-  agenceId     String
-  agence       Agence   @relation(fields: [agenceId], references: [id], onDelete: Cascade)
-  posteId      String
-  poste        Poste    @relation(fields: [posteId], references: [id], onDelete: Cascade)
+  id                  String    @id @default(cuid())
+  agenceId            String
+  agence              Agence    @relation(fields: [agenceId], references: [id], onDelete: Cascade)
+  posteId             String
+  poste               Poste     @relation(fields: [posteId], references: [id], onDelete: Cascade)
   /// Prix TTC en centimes (null : prix commun).
-  prixCentimes Int?
+  prixCentimes        Int?
   /// Sur devis (null : comme la bibliothèque commune).
-  surDevis     Boolean?
-  majLe        DateTime @updatedAt
+  surDevis            Boolean?
+  /// Nouveau prix commun proposé par une administratrice, en attente de l'accord de l'agence (qui garde son tarif d'ici là).
+  propositionPrix     Int?
+  propositionSurDevis Boolean?
+  propositionLe       DateTime?
+  majLe               DateTime  @updatedAt
 
   @@unique([agenceId, posteId])
 }

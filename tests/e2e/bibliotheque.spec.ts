@@ -41,6 +41,23 @@ test.describe("Bibliothèque de prix", () => {
     expect((await page.goto("/administration/vetuste"))?.status()).toBe(404);
   });
 
+  test("nouveau prix proposé : pastille dans le menu, accepter depuis la bibliothèque", async ({ page, agence }) => {
+    const poste = await prisma.poste.findFirstOrThrow({ where: { code: "MENAGE_A_L_HEURE" } });
+    await prisma.prixAgence.create({
+      data: { agenceId: agence.id, posteId: poste.id, prixCentimes: poste.prixCentimes, surDevis: poste.surDevisParDefaut, propositionPrix: poste.prixCentimes + 500, propositionSurDevis: false, propositionLe: new Date() },
+    });
+    await page.goto("/");
+    await expect(page.getByRole("link", { name: /Bibliothèque de prix/ })).toContainText("1");
+    await page.getByRole("link", { name: /Bibliothèque de prix/ }).click();
+    await expect(page.getByTestId("propositions")).toContainText("1 nouveau prix proposé");
+    await page.getByRole("button", { name: "Voir les propositions" }).click();
+    await expect(page.getByTestId("poste")).toHaveCount(1);
+    await page.getByRole("button", { name: /^Accepter le nouveau prix/ }).click();
+    await expect(page.getByTestId("propositions")).toHaveCount(0);
+    await expect(page.getByRole("link", { name: /Bibliothèque de prix/ })).not.toContainText("1");
+    expect(await prisma.prixAgence.count({ where: { agenceId: agence.id } })).toBe(0);
+  });
+
   test("administratrice : grille de vétusté modifiable (puis remise en état)", async ({ page, agence }) => {
     await prisma.agence.update({ where: { id: agence.id }, data: { administrateur: true } });
     const peinture = await prisma.categorieVetuste.findUniqueOrThrow({ where: { code: "PEINTURE" } });

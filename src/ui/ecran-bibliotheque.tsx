@@ -1,6 +1,7 @@
 "use client";
 
 import { Plus, RotateCcw, Search, Trash2 } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { FormEvent, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -25,13 +26,19 @@ export function EcranBibliotheque({ initial, mode }: { initial: Donnees; mode: "
   const [recherche, setRecherche] = useState("");
   const [domaine, setDomaine] = useState("");
   const [enCours, setEnCours] = useState(false);
+  const [seulementPropositions, setSeulementPropositions] = useState(false);
+  const router = useRouter();
   const commune = mode === "commune";
   const postes = commune ? donnees.postes.filter((p) => !p.propre) : donnees.postes;
   const libelleCat = new Map(donnees.categories.map((c) => [c.code, c.libelle]));
   const domaines = useMemo(() => [...new Set(postes.map((p) => p.domaine))].sort((a, b) => a.localeCompare(b, "fr")), [postes]);
   const termes = normaliser(recherche).split(/\s+/).filter(Boolean);
+  const propositions = commune ? [] : postes.filter((p) => p.proposition);
   const affiches = postes.filter(
-    (p) => (!domaine || p.domaine === domaine) && termes.every((t) => normaliser(`${p.libelle} ${p.domaine} ${p.code}`).includes(t)),
+    (p) =>
+      (!seulementPropositions || p.proposition) &&
+      (!domaine || p.domaine === domaine) &&
+      termes.every((t) => normaliser(`${p.libelle} ${p.domaine} ${p.code}`).includes(t)),
   );
 
   const envoyer = async (corps: Record<string, unknown>, succes?: string) => {
@@ -40,6 +47,7 @@ export function EcranBibliotheque({ initial, mode }: { initial: Donnees; mode: "
       const r = await appelerApi<Donnees>("/api/bibliotheque", { method: "POST", json: corps });
       setDonnees((d) => ({ postes: r.postes ?? d.postes, categories: r.categories ?? d.categories }));
       if (succes) toast.success(succes);
+      if (String(corps.action).endsWith("Proposition")) router.refresh(); // pastille du menu
       return true;
     } catch (e) {
       toast.error(e instanceof ErreurApi ? e.message : "L'enregistrement a échoué.");
@@ -55,6 +63,19 @@ export function EcranBibliotheque({ initial, mode }: { initial: Donnees; mode: "
 
   return (
     <div className="space-y-4">
+      {propositions.length > 0 && (
+        <div role="status" data-testid="propositions" className="flex flex-wrap items-center gap-3 rounded-xl border border-sky-200 bg-sky-50 p-4 text-sm text-sky-950">
+          <p className="min-w-0 flex-1">
+            <span className="font-semibold">{propositions.length} nouveau{propositions.length > 1 ? "x" : ""} prix proposé{propositions.length > 1 ? "s" : ""}</span>{" "}
+            par chiffrEDL. Vous gardez vos tarifs tant que vous ne les acceptez pas.
+          </p>
+          <Button variant="outline" size="sm" onClick={() => setSeulementPropositions((v) => !v)}>
+            {seulementPropositions ? "Voir tous les postes" : "Voir les propositions"}
+          </Button>
+          <Button variant="outline" size="sm" disabled={enCours} onClick={() => envoyer({ action: "refuserProposition" }, "Vos prix sont conservés.")}>Tout garder</Button>
+          <Button size="sm" disabled={enCours} onClick={() => envoyer({ action: "accepterProposition" }, "Nouveaux prix acceptés.")}>Tout accepter</Button>
+        </div>
+      )}
       <NouveauPoste categories={donnees.categories} domaines={domaines} commune={commune} creer={(m) => envoyer({ action: commune ? "creerPosteCommun" : "creerPoste", ...m }, "Poste ajouté.")} />
       <section className="space-y-3 rounded-xl border bg-secondary p-4">
         <div className="flex flex-wrap items-center gap-3">
@@ -86,6 +107,8 @@ export function EcranBibliotheque({ initial, mode }: { initial: Donnees; mode: "
                   key={p.id} p={p} commune={commune} categorie={libelleCat.get(p.categorieCode) ?? p.categorieCode} desactive={enCours}
                   fixerPrix={(prix) => fixerPrix(p, prix)} fixerDevis={(d) => fixerDevis(p, d)}
                   retablir={() => envoyer({ action: "prix", posteId: p.id, prix: null, surDevis: null }, "Prix commun rétabli.")}
+                  accepter={() => envoyer({ action: "accepterProposition", posteId: p.id }, "Nouveau prix accepté.")}
+                  garder={() => envoyer({ action: "refuserProposition", posteId: p.id }, "Votre prix est conservé.")}
                   supprimer={() => envoyer({ action: "supprimerPoste", posteId: p.id }, "Poste supprimé.")}
                 />
               ))}
@@ -101,10 +124,11 @@ export function EcranBibliotheque({ initial, mode }: { initial: Donnees; mode: "
 }
 
 function LignePoste({
-  p, commune, categorie, desactive, fixerPrix, fixerDevis, retablir, supprimer,
+  p, commune, categorie, desactive, fixerPrix, fixerDevis, retablir, accepter, garder, supprimer,
 }: {
   p: PosteVue; commune: boolean; categorie: string; desactive: boolean;
-  fixerPrix: (prix: string | null) => Promise<boolean>; fixerDevis: (d: boolean | null) => Promise<boolean>; retablir: () => void; supprimer: () => void;
+  fixerPrix: (prix: string | null) => Promise<boolean>; fixerDevis: (d: boolean | null) => Promise<boolean>;
+  retablir: () => void; accepter: () => void; garder: () => void; supprimer: () => void;
 }) {
   const prix = !commune && p.prixAgence !== null ? p.prixAgence : p.prixCommun;
   const surDevis = !commune && p.surDevisAgence !== null ? p.surDevisAgence : p.surDevisCommun;
@@ -134,7 +158,16 @@ function LignePoste({
             onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); void valider(); } if (e.key === "Escape") setSaisie(null); }}
             className={cn(champ, "w-24 text-right")} />
         )}
-        {personnalise && p.prixAgence !== null && <p className="px-1.5 text-[11px] text-muted-foreground">commun : {formaterEuros(p.prixCommun)}</p>}
+        {personnalise && p.prixAgence !== null && !p.proposition && <p className="px-1.5 text-[11px] text-muted-foreground">commun : {formaterEuros(p.prixCommun)}</p>}
+        {!commune && p.proposition && (
+          <div data-testid="proposition" className="mt-1 space-y-1 rounded-md bg-sky-50 px-2 py-1.5 text-left text-xs text-sky-950">
+            <p>Nouveau prix proposé : <strong className="tabular-nums">{formaterEuros(p.proposition.prix)}</strong>{p.proposition.surDevis ? " (sur devis)" : ""}</p>
+            <div className="flex gap-1.5">
+              <button type="button" disabled={desactive} onClick={accepter} aria-label={`Accepter le nouveau prix : ${p.libelle}`} className="rounded bg-primary px-2 py-0.5 font-medium text-primary-foreground hover:bg-primary/90">Accepter</button>
+              <button type="button" disabled={desactive} onClick={garder} aria-label={`Garder mon prix : ${p.libelle}`} className="rounded border bg-card px-2 py-0.5 font-medium hover:bg-muted">Garder mon prix</button>
+            </div>
+          </div>
+        )}
       </td>
       <td className="px-3 py-2 text-center">
         <input type="checkbox" checked={surDevis} disabled={desactive} onChange={(e) => fixerDevis(e.target.checked)} aria-label={`Sur devis : ${p.libelle}`} className="size-4 accent-[var(--primary)]" />

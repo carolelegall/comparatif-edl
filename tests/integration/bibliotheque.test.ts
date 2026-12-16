@@ -105,3 +105,40 @@ describe("bibliothèque par agence", () => {
     }
   });
 });
+
+describe("nouveaux prix communs proposés aux agences", () => {
+  it("chaque agence garde son tarif et voit la proposition ; accepter ou garder, un poste ou tous", async () => {
+    const { agence: admin, autre, poste } = await monde();
+    const troisieme = await creerAgenceTest();
+    await prisma.agence.update({ where: { id: admin.id }, data: { administrateur: true } });
+    // « troisieme » avait déjà son propre prix.
+    await appel(troisieme.id, { action: "prix", posteId: poste.id, prix: "11" });
+
+    await appel(admin.id, { action: "modifierPosteCommun", posteId: poste.id, prix: "14" });
+    expect((await prisma.poste.findUniqueOrThrow({ where: { id: poste.id } })).prixCentimes).toBe(1400);
+    // L'administratrice qui modifie adopte le nouveau prix ; les autres gardent le leur.
+    expect((await prixDe(admin.id, poste.id))?.prixCentimes).toBe(1400);
+    expect((await prixDe(autre.id, poste.id))?.prixCentimes).toBe(1000);
+    expect((await prixDe(troisieme.id, poste.id))?.prixCentimes).toBe(1100);
+    const vue = async (a: string) => (await (await appel(a, { action: "refuserProposition", posteId: "aucun" })).json()).postes.find((p: { id: string }) => p.id === poste.id);
+    expect((await vue(autre.id)).proposition).toEqual({ prix: 1400, surDevis: false });
+    expect((await vue(troisieme.id)).proposition).toEqual({ prix: 1400, surDevis: false });
+    expect((await vue(admin.id)).proposition).toBeNull();
+    expect(await prisma.prixAgence.count({ where: { agenceId: autre.id, propositionLe: { not: null } } })).toBe(1);
+
+    await appel(autre.id, { action: "accepterProposition", posteId: poste.id });
+    expect((await prixDe(autre.id, poste.id))?.prixCentimes).toBe(1400);
+    expect(await prisma.prixAgence.count({ where: { agenceId: autre.id } })).toBe(0);
+
+    await appel(troisieme.id, { action: "refuserProposition" });
+    expect((await prixDe(troisieme.id, poste.id))?.prixCentimes).toBe(1100);
+    expect((await vue(troisieme.id)).proposition).toBeNull();
+
+    // Changer seulement le libellé ne propose rien.
+    const compter = () => prisma.prixAgence.count({ where: { posteId: poste.id } });
+    const avant = await compter();
+    await appel(admin.id, { action: "modifierPosteCommun", posteId: poste.id, libelle: "Rebouchage (renommé)" });
+    expect(await compter()).toBe(avant);
+    expect((await vue(troisieme.id)).proposition).toBeNull();
+  });
+});

@@ -19,6 +19,8 @@ export type PosteVue = {
   surDevisAgence: boolean | null;
   /** Poste créé par l'agence elle-même. */
   propre: boolean;
+  /** Nouveau prix commun proposé, en attente de l'accord de l'agence (null : aucune proposition). */
+  proposition: { prix: number; surDevis: boolean } | null;
 };
 
 export type CategorieVue = {
@@ -39,6 +41,10 @@ export async function lireBibliotheque(agenceId: string): Promise<{ postes: Post
       prixCommun: p.prixCentimes, surDevisCommun: p.surDevisParDefaut,
       prixAgence: parPoste.get(p.id)?.prixCentimes ?? null, surDevisAgence: parPoste.get(p.id)?.surDevis ?? null,
       propre: p.agenceId === agenceId,
+      proposition: (() => {
+        const a = parPoste.get(p.id);
+        return a?.propositionLe ? { prix: a.propositionPrix ?? p.prixCentimes, surDevis: a.propositionSurDevis ?? p.surDevisParDefaut } : null;
+      })(),
     })),
     categories,
   };
@@ -132,12 +138,51 @@ export async function exigerAdministrateur(agenceId: string): Promise<void> {
   if (!a?.administrateur) throw new ErreurRequete(403, "Réservé aux administratrices de chiffrEDL.");
 }
 
-/** Modifie un poste de la bibliothèque commune ; il n'est plus jamais remplacé par la mise à jour du serveur. */
+/**
+ * Modifie un poste de la bibliothèque commune ; il n'est plus jamais remplacé par la mise à jour du serveur.
+ * Un changement de prix ou de « sur devis » n'est pas imposé aux agences : chacune garde son tarif actuel et voit le
+ * nouveau prix comme une proposition, qu'elle accepte ou non (l'agence de l'administratrice qui modifie l'adopte d'office).
+ */
 export async function modifierPosteCommun(agenceId: string, posteId: string, m: Partial<NouveauPoste>): Promise<void> {
   await exigerAdministrateur(agenceId);
   const p = await prisma.poste.findFirst({ where: { id: posteId, agenceId: null } });
   if (!p) throw new NonTrouve("Poste introuvable");
-  await prisma.poste.update({ where: { id: p.id }, data: { ...(await champsPoste(m)), modifie: true, aValider: false } });
+  const data = await champsPoste(m);
+  const nouveauPrix = data.prixCentimes ?? p.prixCentimes;
+  const nouveauDevis = data.surDevisParDefaut ?? p.surDevisParDefaut;
+  const tarifChange = nouveauPrix !== p.prixCentimes || nouveauDevis !== p.surDevisParDefaut;
+  await prisma.$transaction(async (tx) => {
+    await tx.poste.update({ where: { id: p.id }, data: { ...data, modifie: true, aValider: false } });
+    if (!tarifChange) return;
+    const proposition = { propositionPrix: nouveauPrix, propositionSurDevis: nouveauDevis, propositionLe: new Date() };
+    // Agences qui suivaient le prix commun : elles gardent l'ancien, le nouveau leur est proposé.
+    const avecPrix = new Set((await tx.prixAgence.findMany({ where: { posteId: p.id }, select: { agenceId: true } })).map((x) => x.agenceId));
+    const agences = await tx.agence.findMany({ where: { id: { not: agenceId } }, select: { id: true } });
+    const aFiger = agences.filter((a) => !avecPrix.has(a.id));
+    if (aFiger.length) {
+      await tx.prixAgence.createMany({
+        data: aFiger.map((a) => ({ agenceId: a.id, posteId: p.id, prixCentimes: p.prixCentimes, surDevis: p.surDevisParDefaut, ...proposition })),
+        skipDuplicates: true,
+      });
+    }
+    // Agences qui avaient déjà leur propre prix : elles le gardent, et voient aussi la proposition.
+    await tx.prixAgence.updateMany({ where: { posteId: p.id, agenceId: { in: [...avecPrix].filter((id) => id !== agenceId) } }, data: proposition });
+    // L'administratrice qui modifie adopte le nouveau prix commun.
+    await tx.prixAgence.deleteMany({ where: { posteId: p.id, agenceId, prixCentimes: p.prixCentimes, surDevis: p.surDevisParDefaut } });
+  });
+}
+
+/** L'agence accepte le prix commun proposé (un poste, ou tous) : elle suit désormais la bibliothèque commune pour ce poste. */
+export async function accepterProposition(agenceId: string, posteId: string | null): Promise<void> {
+  await prisma.prixAgence.deleteMany({ where: { agenceId, propositionLe: { not: null }, ...(posteId && { posteId }) } });
+}
+
+/** L'agence garde son prix (un poste, ou tous) : la proposition disparaît. */
+export async function refuserProposition(agenceId: string, posteId: string | null): Promise<void> {
+  await prisma.prixAgence.updateMany({
+    where: { agenceId, propositionLe: { not: null }, ...(posteId && { posteId }) },
+    data: { propositionPrix: null, propositionSurDevis: null, propositionLe: null },
+  });
 }
 
 export async function creerPosteCommun(agenceId: string, m: NouveauPoste): Promise<string> {

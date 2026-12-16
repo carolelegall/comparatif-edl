@@ -142,6 +142,12 @@ export const AIDE: RubriqueAide[] = [
           "Les changements s'appliquent aux nouvelles analyses ; les dossiers déjà analysés gardent leurs prix.",
         ],
       },
+      {
+        q: "Que veut dire la pastille sur « Bibliothèque de prix » ?",
+        r: [
+          "chiffrEDL a mis à jour des prix de la bibliothèque commune. Vos tarifs ne changent pas sans votre accord : ouvrez « Bibliothèque de prix » et, pour chaque poste, choisissez « Accepter » (le nouveau prix s'applique à vos prochaines analyses) ou « Garder mon prix ». « Tout accepter » et « Tout garder » traitent toutes les propositions d'un coup.",
+        ],
+      },
     ],
   },
   {

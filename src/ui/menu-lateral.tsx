@@ -54,7 +54,9 @@ export function CarteAgence({ agenceNom }: { agenceNom: string }) {
   );
 }
 
-export function MenuLateral({ agenceNom, corbeille, administrateur = false }: { agenceNom: string; corbeille: number; administrateur?: boolean }) {
+export function MenuLateral({
+  agenceNom, corbeille, propositions = 0, administrateur = false,
+}: { agenceNom: string; corbeille: number; propositions?: number; administrateur?: boolean }) {
   const chemin = usePathname();
   const actif = (href: string) => (href === "/" ? chemin === "/" || chemin.startsWith("/dossiers") : chemin.startsWith(href));
   const groupes: { titre: string; entrees: Entree[] }[] = [
@@ -71,7 +73,8 @@ export function MenuLateral({ agenceNom, corbeille, administrateur = false }: { 
       entrees: [
         { href: "/parametres", libelle: "Mon agence", icone: Building2 },
         { href: "/compte", libelle: "Mon compte", icone: UserCog },
-        { href: "/bibliotheque", libelle: "Bibliothèque de prix", icone: BookOpen },
+        // Pastille : nouveaux prix communs proposés, à accepter ou non par l'agence.
+        { href: "/bibliotheque", libelle: "Bibliothèque de prix", icone: BookOpen, badge: propositions },
         { href: "/abonnement", libelle: "Abonnement", icone: CreditCard },
       ],
     },
