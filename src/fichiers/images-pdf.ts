@@ -11,7 +11,8 @@ const execFileAsync = promisify(execFile);
 const COTE_MIN = 200;
 const MAX_PHOTOS = 90;
 const COTE_MAX = 2048;
-const DELAI_PDFIMAGES_MS = 120_000;
+// Large : un PDF de 40 pages riche en photos sur un petit serveur ; les photos JPEG sont copiées telles quelles (rapide).
+const DELAI_PDFIMAGES_MS = 300_000;
 const VOLUME_MAX_OCTETS = 500 * 1024 * 1024;
 const PIXELS_MAX = 100_000_000;
 
@@ -51,9 +52,10 @@ export async function extrairePhotosPdf(
     const vraies = new Set<string>();
     for (const ligne of liste.split("\n").slice(2)) {
       const [page, num, type] = ligne.trim().split(/\s+/);
-      if (type === "image") vraies.add(`img-${page.padStart(3, "0")}-${num.padStart(3, "0")}.png`);
+      if (type === "image") vraies.add(`img-${page.padStart(3, "0")}-${num.padStart(3, "0")}`);
     }
-    await pdfimages(["-png", "-p", "source.pdf", "img"], dossier);
+    // -j : les photos JPEG du PDF sont copiées sans ré-encodage (le PNG de grandes photos est très lent) ; les autres en PNG.
+    await pdfimages(["-j", "-png", "-p", "source.pdf", "img"], dossier);
 
     const fichiers = await readdir(dossier);
     let volume = 0;
@@ -62,13 +64,13 @@ export async function extrairePhotosPdf(
 
     const candidats: Candidate[] = [];
     for (const f of fichiers) {
-      const m = /^img-(\d+)-(\d+)\.png$/.exec(f);
-      if (!m || !vraies.has(f)) continue;
+      const m = /^(img-(\d+)-(\d+))\.(png|jpg)$/.exec(f);
+      if (!m || !vraies.has(m[1])) continue;
       const meta = await sharp(path.join(dossier, f), { limitInputPixels: PIXELS_MAX }).metadata();
       const l = meta.width ?? 0;
       const h = meta.height ?? 0;
       if (l < COTE_MIN || h < COTE_MIN) continue;
-      candidats.push({ page: Number(m[1]), num: Number(m[2]), fichier: f, surface: l * h });
+      candidats.push({ page: Number(m[2]), num: Number(m[3]), fichier: f, surface: l * h });
     }
 
     const trouvees = candidats.length;

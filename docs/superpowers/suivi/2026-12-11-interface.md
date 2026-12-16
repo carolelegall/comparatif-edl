@@ -86,3 +86,5 @@ Connexion faible : enregistrer et pousser après chaque étape.
 - 15/12 : mise à jour déployée et vérifiée par l'utilisatrice (connexion, mot de passe oublié, changement de mot de passe) : tout fonctionne.
 
 - 16/12 : réponse automatique de sales@anthropic.com (boîte plus surveillée). Nouvelle voie : support.claude.com, connectée avec le compte de la console API, bouton de message, en collant la demande ZDR (docs/demarches/2026-12-15-demande-zdr-anthropic.md). Le formulaire contact-sales refuse les adresses Gmail : à réessayer plus tard avec une adresse au nom de domaine.
+
+- 16/12 : échecs « service momentanément indisponible » sur un dossier réel (19 p + 24 p) : ce n était pas l IA mais l extraction des photos (pdfimages -png dépassait 120 s). Correctif : photos JPEG copiées sans ré-encodage (-j, ~7x plus rapide), délai porté à 300 s ; journal de la cause technique des échecs IA ajouté.
