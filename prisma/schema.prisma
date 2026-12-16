@@ -63,6 +63,8 @@ model Agence {
   email                  String                  @unique
   motDePasseHash         String
   suspendue              Boolean                 @default(false)
+  /// Administratrice de chiffrEDL : modifie la bibliothèque commune et la grille de vétusté.
+  administrateur         Boolean                 @default(false)
   echecsOtp              Int                     @default(0)
   echecsOtpDepuis        DateTime?
   creeLe                 DateTime                @default(now())
@@ -85,6 +87,8 @@ model Agence {
   codesOtp               CodeOtp[]
   dossiers               Dossier[]
   consommationsIA        ConsommationIA[]
+  postes                 Poste[]
+  prixAgence             PrixAgence[]
 }
 
 model Session {
@@ -136,6 +140,8 @@ model CategorieVetuste {
   partResiduelle Float?
   /// Catégorie proposée à l'IA et utilisée pour les nouvelles analyses.
   actif          Boolean     @default(true)
+  /// Modifiée par une administratrice : la mise à jour du serveur ne la remplace plus par le fichier.
+  modifie        Boolean     @default(false)
   postes         Poste[]
   lignes         Ligne[]
 }
@@ -151,8 +157,32 @@ model Poste {
   aValider          Boolean          @default(true)
   categorieId       String
   categorie         CategorieVetuste @relation(fields: [categorieId], references: [id])
+  /// Poste propre à une agence (null : bibliothèque commune).
+  agenceId          String?
+  agence            Agence?          @relation(fields: [agenceId], references: [id], onDelete: Cascade)
+  /// Poste commun modifié ou ajouté par une administratrice : la mise à jour du serveur ne le touche plus.
+  modifie           Boolean          @default(false)
   majLe             DateTime         @updatedAt
   lignes            Ligne[]
+  prixAgence        PrixAgence[]
+
+  @@index([agenceId])
+}
+
+/// Prix d'une agence pour un poste de la bibliothèque commune (remplace le prix commun pour ses analyses).
+model PrixAgence {
+  id           String   @id @default(cuid())
+  agenceId     String
+  agence       Agence   @relation(fields: [agenceId], references: [id], onDelete: Cascade)
+  posteId      String
+  poste        Poste    @relation(fields: [posteId], references: [id], onDelete: Cascade)
+  /// Prix TTC en centimes (null : prix commun).
+  prixCentimes Int?
+  /// Sur devis (null : comme la bibliothèque commune).
+  surDevis     Boolean?
+  majLe        DateTime @updatedAt
+
+  @@unique([agenceId, posteId])
 }
 
 model Dossier {

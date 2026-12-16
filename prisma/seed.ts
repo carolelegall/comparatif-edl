@@ -13,9 +13,11 @@ const grille = (c: Cat) => ({
 async function main() {
   const ids = new Map<string, string>();
   for (const c of categories) {
+    // Une catégorie modifiée par une administratrice (page « Grille de vétusté ») n'est plus remplacée par le fichier.
+    const existante = await prisma.categorieVetuste.findUnique({ where: { code: c.code }, select: { modifie: true } });
     const { id } = await prisma.categorieVetuste.upsert({
       where: { code: c.code },
-      update: { ...grille(c), actif: true },
+      update: existante?.modifie ? { actif: true } : { ...grille(c), actif: true },
       create: { code: c.code, ...grille(c), actif: true },
     });
     ids.set(c.code, id);
@@ -28,7 +30,9 @@ async function main() {
     const { categorie: _categorie, ...champs } = p; void _categorie;
     // Les prix déjà contrôlés par l'administratrice (aValider = false en base) ne sont pas écrasés au re-seed ;
     // un poste encore « à valider » prend le prix du fichier (et son statut de validation).
-    const existant = await prisma.poste.findUnique({ where: { code: p.code }, select: { aValider: true } });
+    const existant = await prisma.poste.findUnique({ where: { code: p.code }, select: { aValider: true, modifie: true } });
+    // Poste modifié par une administratrice (page « Bibliothèque commune ») : plus jamais remplacé par le fichier.
+    if (existant?.modifie) continue;
     const prix = existant?.aValider ? { prixCentimes: p.prixCentimes, aValider: p.aValider } : {};
     await prisma.poste.upsert({
       where: { code: p.code },
@@ -37,7 +41,8 @@ async function main() {
     });
   }
   // Le fichier fait foi : un poste qui n'y figure plus est retiré (les lignes de dossier qui l'utilisaient gardent leur prix).
-  const retires = await prisma.poste.deleteMany({ where: { code: { notIn: postes.map((p) => p.code) } } });
+  // Seuls les postes communs venus du fichier sont concernés : ni ceux des agences, ni ceux ajoutés ou modifiés par une administratrice.
+  const retires = await prisma.poste.deleteMany({ where: { agenceId: null, modifie: false, code: { notIn: postes.map((p) => p.code) } } });
   console.log(`${categories.length} catégories, ${postes.length} postes${retires.count ? `, ${retires.count} retirés` : ""}.`);
 }
 
