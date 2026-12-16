@@ -1,6 +1,6 @@
 import type { Etat, Prisma } from "@prisma/client";
 import { prisma } from "@/src/db";
-import { ajouterElementMenage, basculerElement, calculerMenage, lireDetailMenage } from "@/src/domain/menage";
+import { ajouterElementMenage, basculerElement, calculerMenage, lireDetailMenage, modifierTempsElement } from "@/src/domain/menage";
 import {
   ajouterDetartrage, basculerDetartrage, lireDetailDetartrage, palierDetartrage, texteDetartrage, totalDetartrage, type DetailDetartrage,
 } from "@/src/domain/detartrage";
@@ -33,6 +33,8 @@ export type ModificationLigne = {
   menage?: { piece: number; element: number; retire: boolean };
   /** Ligne de ménage : ajouter un élément (pièce, texte, minutes) ; heures et travaux sont recalculés. */
   ajoutMenage?: { piece: string; texte: string; minutes: number };
+  /** Ligne de ménage : changer le temps d'un élément (minutes) ; heures et travaux sont recalculés. */
+  tempsMenage?: { piece: number; element: number; minutes: number };
   /** Ligne de détartrage : retirer (ou remettre) un élément ; forfait et travaux sont recalculés. */
   detartrage?: { element: number; retire: boolean };
   /** Ligne de détartrage : ajouter un élément entartré ; forfait et travaux sont recalculés. */
@@ -88,7 +90,7 @@ export async function modifierLigne(agenceId: string, ligneId: string, m: Modifi
     if (pct !== null) data.pctLocataire = pct;
   }
 
-  if (m.menage !== undefined || m.ajoutMenage !== undefined) {
+  if (m.menage !== undefined || m.ajoutMenage !== undefined || m.tempsMenage !== undefined) {
     const detail = lireDetailMenage(l.detailMenage);
     if (!detail) throw new ErreurRequete(400, "Cette ligne n'a pas de détail de ménage.");
     let nouveau = detail;
@@ -96,6 +98,11 @@ export async function modifierLigne(agenceId: string, ligneId: string, m: Modifi
       const bascule = basculerElement(detail, m.menage.piece, m.menage.element, m.menage.retire);
       if (!bascule) throw new ErreurRequete(400, "Élément de ménage introuvable.");
       nouveau = bascule;
+    }
+    if (m.tempsMenage !== undefined) {
+      const change = modifierTempsElement(nouveau, m.tempsMenage.piece, m.tempsMenage.element, m.tempsMenage.minutes);
+      if (!change) throw new ErreurRequete(400, "Élément de ménage introuvable.");
+      nouveau = change;
     }
     if (m.ajoutMenage !== undefined) {
       const plafond = plafondPiece(m.ajoutMenage.piece);

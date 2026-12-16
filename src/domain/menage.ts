@@ -86,6 +86,23 @@ export function basculerElement(detail: DetailMenage, piece: number, element: nu
   };
 }
 
+/** Texte de l'élément sans son temps : « four : graisse (40 min) » → « four : graisse ». */
+export function texteSansTemps(texte: string): string {
+  return texte.replace(TEMPS, "").replace(SEPARATEURS, "").replace(/\s{2,}/g, " ");
+}
+
+/** Change le temps d'un élément (en minutes) ; le texte reprend le nouveau temps. null si l'élément n'existe pas. */
+export function modifierTempsElement(detail: DetailMenage, piece: number, element: number, minutes: number): DetailMenage | null {
+  const e = detail.pieces[piece]?.elements[element];
+  if (!e) return null;
+  const texte = `${texteSansTemps(e.texte)} (${minutes} min)`;
+  return {
+    pieces: detail.pieces.map((p, i) =>
+      i !== piece ? p : { ...p, elements: p.elements.map((x, j) => (j === element ? { ...x, minutes, texte } : x)) },
+    ),
+  };
+}
+
 /**
  * Ajoute un élément au ménage (texte saisi par l'agence et temps en minutes), à la suite de sa pièce ; une nouvelle pièce
  * est créée avec son temps maximum (`plafondMinutes`, null si la pièce n'en a pas).

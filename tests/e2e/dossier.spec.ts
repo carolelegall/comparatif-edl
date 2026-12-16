@@ -675,6 +675,13 @@ test.describe("Écran du dossier", () => {
     await expect(menage.getByTestId("detail-menage")).toContainText("crochets adhésifs (10 min)");
     await expect(menage).toContainText(euros("30,00"));
 
+    // Le temps d'un élément se modifie dans le cadre : sols 20 → 15 min.
+    await menage.getByRole("button", { name: "Modifier le temps de « sols » (20 min)" }).click();
+    await menage.getByRole("textbox", { name: "Temps de « sols » en minutes" }).fill("15");
+    await page.keyboard.press("Enter");
+    await expect(menage.getByTestId("detail-menage")).toContainText("Ménage : 25 min au total");
+    await expect(menage).toContainText(euros("25,00"));
+
     const detartrage = ligne(page, "Détartrage de l'ensemble du logement");
     await detartrage.getByRole("button", { name: "Ajouter un élément" }).click();
     const formDet = page.getByRole("dialog", { name: "Ajouter un élément au détartrage" });

@@ -34,6 +34,11 @@ const modification = z
       texte: texteObligatoire(200),
       minutes: z.number({ error: "Temps invalide." }).int("Temps invalide : en minutes entières.").min(1, "Temps invalide : au moins 1 minute.").max(600, "Temps invalide : 600 minutes au plus."),
     }),
+    tempsMenage: z.strictObject({
+      piece: z.number().int().min(0),
+      element: z.number().int().min(0),
+      minutes: z.number({ error: "Temps invalide." }).int("Temps invalide : en minutes entières.").min(1, "Temps invalide : au moins 1 minute.").max(600, "Temps invalide : 600 minutes au plus."),
+    }),
     detartrage: z.strictObject({ element: z.number().int().min(0), retire: z.boolean() }),
     ajoutDetartrage: z.strictObject({
       piece: texteObligatoire(100),

@@ -1,5 +1,5 @@
 import { ajouterDetartrage, basculerDetartrage, lireDetailDetartrage, palierDetartrage, texteDetartrage, totalDetartrage } from "@/src/domain/detartrage";
-import { ajouterElementMenage, calculerMenage } from "@/src/domain/menage";
+import { ajouterElementMenage, calculerMenage, modifierTempsElement, texteSansTemps } from "@/src/domain/menage";
 
 const detail = { elements: [{ piece: "Cuisine", texte: "évier", nombre: 1, retire: false }, { piece: "WC", texte: "cuvette", nombre: 2, retire: false }] };
 
@@ -31,4 +31,14 @@ test("ménage : ajout d'un élément dans une pièce existante (sans tenir compt
   expect(calculerMenage(a).heures).toBeCloseTo(20 / 60, 4);
   const b = ajouterElementMenage(m, { piece: "Garage", texte: "sol", minutes: 15 }, null);
   expect(b.pieces[1]).toMatchObject({ piece: "Garage", plafondMinutes: null });
+});
+
+test("ménage : changer le temps d'un élément met à jour le texte et le total", () => {
+  const m = { pieces: [{ piece: "Cuisine", plafondMinutes: 90, elements: [{ texte: "four : graisse (40 min)", minutes: 40, retire: false }, { texte: "plafonnier", minutes: 10, retire: false }] }] };
+  expect(texteSansTemps("four : graisse (40 min)")).toBe("four : graisse");
+  const a = modifierTempsElement(m, 0, 0, 25)!;
+  expect(a.pieces[0].elements[0]).toEqual({ texte: "four : graisse (25 min)", minutes: 25, retire: false });
+  expect(modifierTempsElement(m, 0, 1, 5)!.pieces[0].elements[1].texte).toBe("plafonnier (5 min)");
+  expect(calculerMenage(a).heures).toBeCloseTo(35 / 60, 4);
+  expect(modifierTempsElement(m, 3, 0, 5)).toBeNull();
 });

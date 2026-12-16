@@ -2,7 +2,8 @@
 
 import { RotateCcw, X } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { ajouterElementMenage, basculerElement, calculerMenage, duree, type DetailMenage } from "@/src/domain/menage";
+import { useState } from "react";
+import { ajouterElementMenage, basculerElement, calculerMenage, duree, modifierTempsElement, texteSansTemps, type DetailMenage } from "@/src/domain/menage";
 import { plafondPiece } from "@/src/ia/nettoyage";
 import { AjoutElement } from "./ajout-element";
 import type { LigneVue } from "@/src/dossiers/vue";
@@ -25,6 +26,12 @@ export function DetailMenageLigne({
     if (!nouveau) return;
     const { heures, travaux } = calculerMenage(nouveau);
     modifier({ menage: { piece, element, retire } }, { detailMenage: nouveau, quantite: heures, travaux });
+  };
+  const changerTemps = (piece: number, element: number, minutes: number) => {
+    const nouveau = modifierTempsElement(detail, piece, element, minutes);
+    if (!nouveau) return;
+    const { heures, travaux } = calculerMenage(nouveau);
+    modifier({ tempsMenage: { piece, element, minutes } }, { detailMenage: nouveau, quantite: heures, travaux });
   };
   const ajouter = ({ piece, texte, quantite: minutes }: { piece: string; texte: string; quantite: number }) => {
     const plafond = plafondPiece(piece);
@@ -50,7 +57,10 @@ export function DetailMenageLigne({
             <ul className="mt-0.5 space-y-0.5">
               {p.elements.map((e, j) => (
                 <li key={j} data-testid="element-menage" className="flex items-start gap-1">
-                  <span className={cn("min-w-0 flex-1 leading-snug", e.retire && "text-muted-foreground line-through")}>{e.texte}</span>
+                  <span className={cn("min-w-0 flex-1 leading-snug", e.retire && "text-muted-foreground line-through")}>
+                    {texteSansTemps(e.texte)}{" "}
+                    <TempsEditable minutes={e.minutes} element={texteSansTemps(e.texte)} desactive={e.retire} onSave={(m) => changerTemps(i, j, m)} />
+                  </span>
                   <button
                     type="button"
                     onClick={() => basculer(i, j, !e.retire)}
@@ -68,5 +78,50 @@ export function DetailMenageLigne({
       })}
       <AjoutElement titre="Ajouter un élément au ménage" pieces={detail.pieces.map((p) => p.piece)} libelleQuantite="Temps (minutes)" quantiteParDefaut={10} maximum={600} ajouter={ajouter} />
     </div>
+  );
+}
+
+/** Temps d'un élément, modifiable d'un clic : « (20 min) » devient un petit champ ; Entrée valide, Échap annule. */
+function TempsEditable({ minutes, element, desactive, onSave }: { minutes: number; element: string; desactive: boolean; onSave: (m: number) => void }) {
+  const [saisie, setSaisie] = useState<string | null>(null);
+  if (saisie === null) {
+    return (
+      <button
+        type="button"
+        disabled={desactive}
+        onClick={() => setSaisie(String(minutes))}
+        aria-label={`Modifier le temps de « ${element} » (${minutes} min)`}
+        title="Modifier le temps"
+        className="whitespace-nowrap rounded text-primary underline decoration-dotted underline-offset-2 outline-none hover:decoration-solid focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:text-inherit disabled:no-underline"
+      >
+        ({minutes} min)
+      </button>
+    );
+  }
+  const n = Number(saisie.replace(",", "."));
+  const valide = Number.isInteger(n) && n >= 1 && n <= 600;
+  const valider = () => {
+    if (!valide) return;
+    if (n !== minutes) onSave(n);
+    setSaisie(null);
+  };
+  return (
+    <span className="inline-flex items-center gap-0.5 whitespace-nowrap">
+      <input
+        autoFocus
+        inputMode="numeric"
+        aria-label={`Temps de « ${element} » en minutes`}
+        aria-invalid={!valide}
+        value={saisie}
+        onChange={(ev) => setSaisie(ev.target.value)}
+        onBlur={valider}
+        onKeyDown={(ev) => {
+          if (ev.key === "Enter") { ev.preventDefault(); valider(); }
+          if (ev.key === "Escape") { ev.preventDefault(); setSaisie(null); }
+        }}
+        className="h-6 w-12 rounded border border-input bg-card px-1 text-right text-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/30 aria-invalid:border-destructive"
+      />
+      min
+    </span>
   );
 }
