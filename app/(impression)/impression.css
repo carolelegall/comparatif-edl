@@ -136,3 +136,10 @@ table.imputations tr, table.imputations tbody.ligne { break-inside: avoid; page-
 .securite .s-lieu { font-weight: 600; }
 .securite .s-charge { font-size: 7.5pt; }
 .document .signature { margin-top: 10mm; font-size: 9pt; line-height: 1.5; break-inside: avoid; }
+.titre-section { font-size: 11pt; color: var(--accent); margin: 6mm 0 2mm; padding-bottom: 1.2mm; border-bottom: 1.2pt solid var(--accent); }
+.repartition { margin-bottom: 2mm; }
+.r-lieu { width: 16%; } .r-element { width: 45%; } .r-montant { width: 13%; }
+.repartition .r-droite { text-align: right; white-space: nowrap; }
+.repartition .r-travaux { display: block; font-size: 7.5pt; color: var(--discret); margin-top: 0.5mm; }
+.repartition tfoot th, .repartition tfoot td { font-weight: 700; border-top: 0.8pt solid var(--texte); border-bottom: none; background: var(--accent-clair); }
+.repartition .fort-proprio { color: var(--accent); }

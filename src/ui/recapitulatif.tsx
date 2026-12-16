@@ -25,15 +25,15 @@ function Ligne({ nom, libelle, valeur, fort, moins }: { nom: string; libelle: st
 
 /** Récapitulatif : carte fixe à droite sur grand écran, en bas sinon. */
 export function Recapitulatif({ dossierId, recap: r, depotRenseigne, valide, enCours, onBasculer, avantPdf }: Props) {
-  const [pdfEnCours, setPdfEnCours] = useState(false);
-  async function pdf() {
-    setPdfEnCours(true);
+  const [pdfEnCours, setPdfEnCours] = useState<null | "imputations" | "securite">(null);
+  async function pdf(sorte: "imputations" | "securite" = "imputations") {
+    setPdfEnCours(sorte);
     try {
       await avantPdf();
-      const erreur = await telechargerPdf(dossierId);
+      const erreur = await telechargerPdf(dossierId, sorte);
       if (erreur) toast.error(erreur);
     } finally {
-      setPdfEnCours(false);
+      setPdfEnCours(null);
     }
   }
   const restitution = r.aRestituer > 0;
@@ -56,6 +56,13 @@ export function Recapitulatif({ dossierId, recap: r, depotRenseigne, valide, enC
         <p className="text-sm font-semibold">{restitution ? "Somme à restituer" : "Total dû par le locataire"}</p>
         <p className="mt-1 text-2xl font-bold tabular-nums tracking-tight">{formaterEuros(restitution ? r.aRestituer : r.totalDu)}</p>
       </div>
+      <div data-testid="recap-proprietaire" className="flex items-baseline justify-between gap-3 rounded-lg bg-card p-3 text-sm">
+        <span>
+          <span className="font-medium">Part à la charge du propriétaire</span>
+          <span className="block text-xs text-muted-foreground">vétusté et éléments non imputables au locataire</span>
+        </span>
+        <span className="font-semibold tabular-nums">{formaterEuros(r.vetusteDeduite)}</span>
+      </div>
       {r.lignesIncompletes > 0 && (
         <p data-testid="recap-incompletes" className="rounded-lg bg-amber-50 p-3 text-xs text-amber-900">
           {r.lignesIncompletes} ligne{r.lignesIncompletes > 1 ? "s" : ""} incomplète{r.lignesIncompletes > 1 ? "s" : ""} (montant manquant ou vétusté à compléter) :{" "}
@@ -77,9 +84,13 @@ export function Recapitulatif({ dossierId, recap: r, depotRenseigne, valide, enC
             <Printer aria-hidden /> Imprimer
           </a>
         </Button>
-        <Button variant="outline" size="sm" onClick={pdf} disabled={pdfEnCours}>
-          {pdfEnCours ? <Loader2 className="animate-spin" aria-hidden /> : <Download aria-hidden />}
-          {pdfEnCours ? "Préparation du PDF…" : "Télécharger le PDF"}
+        <Button variant="outline" size="sm" onClick={() => pdf()} disabled={pdfEnCours !== null}>
+          {pdfEnCours === "imputations" ? <Loader2 className="animate-spin" aria-hidden /> : <Download aria-hidden />}
+          {pdfEnCours === "imputations" ? "Préparation du PDF…" : "Télécharger le PDF"}
+        </Button>
+        <Button variant="outline" size="sm" onClick={() => pdf("securite")} disabled={pdfEnCours !== null}>
+          {pdfEnCours === "securite" ? <Loader2 className="animate-spin" aria-hidden /> : <Download aria-hidden />}
+          {pdfEnCours === "securite" ? "Préparation…" : "PDF propriétaire"}
         </Button>
       </div>
     </aside>

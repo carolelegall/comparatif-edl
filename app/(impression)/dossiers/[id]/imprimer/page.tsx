@@ -35,7 +35,7 @@ const charger = cache(async (id: string, jeton: string | string[] | undefined) =
 export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
   const { jeton, document } = await searchParams;
   const donnees = await charger((await params).id, jeton);
-  return { title: `${document === "securite" ? "Points de sécurité" : "Imputations"} – ${donnees?.etat.dossier.adresseLogement ?? "dossier"}` };
+  return { title: `${document === "securite" ? "Document propriétaire" : "Imputations"} – ${donnees?.etat.dossier.adresseLogement ?? "dossier"}` };
 }
 
 /** Page d'impression d'un dossier ; 404 pour un jeton invalide ou un dossier d'une autre agence, sans rien révéler de l'existence du dossier. */

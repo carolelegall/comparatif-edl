@@ -202,7 +202,7 @@ export const AIDE: RubriqueAide[] = [
       {
         q: "Comment prévenir le propriétaire ?",
         r: [
-          "Dans l'encadré, « PDF pour le propriétaire » prépare le document « Points de sécurité à traiter » : localisation, élément, constats, commentaire, et prise en charge (locataire ou propriétaire). Il ne contient aucun montant.",
+          "« PDF propriétaire » (dans le récapitulatif ou l'encadré de sécurité) prépare le document propriétaire : la répartition des travaux ligne par ligne (montant, part du locataire, part du propriétaire) et les points de sécurité à traiter (localisation, constats, commentaire, prise en charge).",
         ],
       },
     ],

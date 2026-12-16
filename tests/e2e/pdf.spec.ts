@@ -120,24 +120,26 @@ test.describe("Impression et PDF", () => {
     const pdf = await genererPdf(agence.id, d.id, undefined, "securite");
     if (process.env.EXEMPLE_PDF_SECURITE) writeFileSync(process.env.EXEMPLE_PDF_SECURITE, pdf);
     const texte = texteDuPdf(pdf);
+    expect(texte).toContain("Document propriétaire");
     expect(texte).toContain("Points de sécurité à traiter");
+    expect(texte).toContain("Répartition des travaux");
     expect(texte).toContain("SCI Les Tilleuls");
     for (const t of ["Chambre", "Détecteur de fumée", "Absent", "Aucun détecteur dans le", "Imputé au", "Balcon", "Garde-corps", "Déposé", "Scellement à reprendre", "Propriétaire"]) {
       expect(texte).toContain(t);
     }
     expect(texte).not.toContain("Somme à restituer");
-    expect(texte).not.toContain("montants proposés");
+    expect(texte).toContain("Propriétaire");
     expect(texte).not.toContain("Absent, absent");
-    expect(texte).toContain("points relevés et vérifiés par l'agence");
-    expect(infosPdf(pdf)).toMatch(/Title:\s+Points de sécurité – 12 rue des Lilas, 44000 Nantes/);
+
+    expect(infosPdf(pdf)).toMatch(/Title:\s+Document propriétaire – 12 rue des Lilas, 44000 Nantes/);
 
     const r = await page.request.get(`/api/dossiers/${d.id}/pdf?document=securite`);
-    expect(r.headers()["content-disposition"]).toMatch(/^attachment; filename="Securite-12-rue-des-Lilas-44000-Nantes-\d{4}-\d{2}-\d{2}\.pdf"/);
+    expect(r.headers()["content-disposition"]).toMatch(/^attachment; filename="Proprietaire-12-rue-des-Lilas-44000-Nantes-\d{4}-\d{2}-\d{2}\.pdf"/);
 
     await page.goto(`/dossiers/${d.id}`);
     const encadre = page.getByTestId("points-securite");
     const [telechargement] = await Promise.all([page.waitForEvent("download"), encadre.getByRole("button", { name: "PDF pour le propriétaire" }).click()]);
-    expect(telechargement.suggestedFilename()).toMatch(/^Securite-12-rue-des-Lilas/);
+    expect(telechargement.suggestedFilename()).toMatch(/^Proprietaire-12-rue-des-Lilas/);
     await expect(encadre.getByRole("link", { name: "Imprimer" })).toHaveAttribute("href", `/dossiers/${d.id}/imprimer?document=securite&imprimer=1`);
   });
 

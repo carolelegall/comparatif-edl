@@ -17,7 +17,7 @@ export const GET = avecSession(async (s, req: Request, ctx: { params: Promise<{ 
     return new Response(new Uint8Array(pdf), {
       headers: {
         "Content-Type": "application/pdf",
-        "Content-Disposition": contentDispositionPdf(nomFichierPdf(dossier.adresseLogement, new Date(), document === "securite" ? "Securite" : "Imputations")),
+        "Content-Disposition": contentDispositionPdf(nomFichierPdf(dossier.adresseLogement, new Date(), document === "securite" ? "Proprietaire" : "Imputations")),
         "Content-Length": String(pdf.length),
         "Cache-Control": "no-store",
       },

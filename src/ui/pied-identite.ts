@@ -1,7 +1,7 @@
 /** Texte de pied de page de l'impression (identique à celui de la feuille de style : le pied d'identité le reprend). */
 export const TEXTE_BAS_DE_PAGE = "Document établi sur la base des états des lieux fournis ; montants proposés, vérifiés et validés par l'agence.";
 /** Pied de page du document « Points de sécurité » (sans montants). */
-export const TEXTE_BAS_SECURITE = "Document établi sur la base de l'état des lieux de sortie ; points relevés et vérifiés par l'agence.";
+export const TEXTE_BAS_SECURITE = "Document établi sur la base des états des lieux fournis ; montants proposés, vérifiés et validés par l'agence.";
 
 /** Signes tolérés tels quels dans une chaîne CSS : lettres, chiffres, espace et quelques signes de ponctuation sans effet. */
 const SUR = /^[\p{L}\p{N} .,:'()/+&@#%€·–’-]$/u;

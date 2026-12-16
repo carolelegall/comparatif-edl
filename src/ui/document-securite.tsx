@@ -1,3 +1,5 @@
+import { formaterEuros } from "@/src/domain/nombres";
+import { calculerRecap, montantsLigne } from "@/src/domain/recap";
 import type { EtatDossierVue } from "@/src/dossiers/vue";
 import { formaterDate } from "./dates";
 import { PiedIdentite, type IdentiteImpression } from "./document-imputations";
@@ -38,7 +40,7 @@ export function DocumentSecurite({ agenceNom, logoSrc, identite, etat, editeLe }
             <p className="agence">{agenceNom}</p>
           </div>
           <div className="titre">
-            <h1>Points de sécurité à traiter</h1>
+            <h1>Document propriétaire</h1>
             <p>Établi le {editeLe}</p>
           </div>
         </div>
@@ -49,6 +51,9 @@ export function DocumentSecurite({ agenceNom, logoSrc, identite, etat, editeLe }
         </dl>
       </header>
 
+      <Repartition etat={etat} />
+
+      <h2 className="titre-section">Points de sécurité à traiter</h2>
       <p className="intro">
         {securite.length === 0
           ? "Aucun point de sécurité n'a été relevé lors de l'état des lieux de sortie."
@@ -82,5 +87,51 @@ export function DocumentSecurite({ agenceNom, logoSrc, identite, etat, editeLe }
       <style>{`@page { @bottom-left { content: ${chaineCss(TEXTE_BAS_SECURITE)}; } }`}</style>
       <PiedIdentite identite={identite} texteBas={TEXTE_BAS_SECURITE} />
     </article>
+  );
+}
+
+/**
+ * Répartition des travaux entre locataire et propriétaire, ligne par ligne : montant des travaux, part du locataire
+ * (après vétusté), part du propriétaire (vétusté et éléments non imputables). Lignes sans montant : « sur devis » ou « à compléter ».
+ */
+function Repartition({ etat }: { etat: EtatDossierVue }) {
+  const recap = calculerRecap({ lignes: etat.lignes, autresRetenuesCentimes: [], depotCentimes: null });
+  if (etat.lignes.length === 0) return null;
+  return (
+    <section aria-label="Répartition des travaux">
+      <h2 className="titre-section">Répartition des travaux</h2>
+      <table className="securite repartition">
+        <colgroup><col className="r-lieu" /><col className="r-element" /><col className="r-montant" /><col className="r-montant" /><col className="r-montant" /></colgroup>
+        <thead>
+          <tr><th scope="col">Pièce</th><th scope="col">Élément et travaux</th><th scope="col" className="r-droite">Travaux</th><th scope="col" className="r-droite">Locataire</th><th scope="col" className="r-droite">Propriétaire</th></tr>
+        </thead>
+        <tbody>
+          {etat.lignes.map((l) => {
+            const { brut, net } = montantsLigne(l);
+            const manquant = l.surDevis ? "sur devis" : "à compléter";
+            return (
+              <tr key={l.id} data-testid="ligne-repartition">
+                <td className="s-lieu">{l.piece}</td>
+                <td><strong>{l.element}</strong><span className="r-travaux">{l.travaux}</span></td>
+                <td className="r-droite">{brut === null ? manquant : formaterEuros(brut)}</td>
+                <td className="r-droite">{net === null ? "—" : formaterEuros(net)}</td>
+                <td className="r-droite">{brut === null || net === null ? "—" : formaterEuros(brut - net)}</td>
+              </tr>
+            );
+          })}
+        </tbody>
+        <tfoot>
+          <tr>
+            <th scope="row" colSpan={2}>Total</th>
+            <td className="r-droite">{formaterEuros(recap.totalBrut)}</td>
+            <td className="r-droite">{formaterEuros(recap.netImputations)}</td>
+            <td className="r-droite fort-proprio">{formaterEuros(recap.vetusteDeduite)}</td>
+          </tr>
+        </tfoot>
+      </table>
+      {(recap.lignesSurDevis > 0 || recap.lignesIncompletes > 0) && (
+        <p className="intro">Les lignes sur devis ou à compléter ne sont pas comptées dans ces totaux.</p>
+      )}
+    </section>
   );
 }
