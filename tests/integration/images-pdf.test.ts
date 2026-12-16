@@ -21,8 +21,13 @@ describe("extrairePhotosPdf", () => {
     const r = await extrairePhotosPdf(fixture("edl-entree.pdf"));
     expect(r.photos.map((p) => p.page)).toEqual([1, 2, 3]);
   });
-  it("edl-110-photos : 90 conservées avec avertissement, ordre par page", async () => {
+  it("edl-110-photos : toutes conservées (plafond de 300)", async () => {
     const r = await extrairePhotosPdf(fixture("edl-110-photos.pdf"));
+    expect(r.photos).toHaveLength(110);
+    expect(r.avertissement).toBeNull();
+  });
+  it("edl-110-photos avec un plafond de 90 : les plus grandes conservées avec avertissement, ordre par page", async () => {
+    const r = await extrairePhotosPdf(fixture("edl-110-photos.pdf"), 90);
     expect(r.photos).toHaveLength(90);
     expect(r.avertissement).toBe("110 photos trouvées, 90 conservées");
     const pages = r.photos.map((p) => p.page);

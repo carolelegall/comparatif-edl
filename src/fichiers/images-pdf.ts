@@ -9,7 +9,11 @@ import { TAILLE_MAX_OCTETS } from "./verifier";
 const execFileAsync = promisify(execFile);
 
 const COTE_MIN = 200;
-const MAX_PHOTOS = 90;
+/**
+ * Photos conservées par PDF, pour l'agence (visionneuse, choix des photos d'une ligne). L'IA en reçoit au plus 90
+ * (voir src/ia/taille.ts) : ce plafond ne change donc pas le coût d'une analyse.
+ */
+export const MAX_PHOTOS = 300;
 const COTE_MAX = 2048;
 // Large : un PDF de 40 pages riche en photos sur un petit serveur ; les photos JPEG sont copiées telles quelles (rapide).
 const DELAI_PDFIMAGES_MS = 300_000;
@@ -39,9 +43,10 @@ async function pdfimages(args: string[], cwd: string): Promise<string> {
 
 type Candidate = { page: number; num: number; fichier: string; surface: number };
 
-/** Extrait les photos d'un PDF (hors logos/signatures < 200 px), au plus 90, en JPEG q85 de 2048 px max. */
+/** Extrait les photos d'un PDF (hors logos/signatures < 200 px), au plus `max` (les plus grandes), en JPEG q85 de 2048 px max. */
 export async function extrairePhotosPdf(
   pdf: Buffer,
+  max: number = MAX_PHOTOS,
 ): Promise<{ photos: { page: number; data: Buffer }[]; avertissement: string | null }> {
   if (pdf.length > TAILLE_MAX_OCTETS) throw new Error("Le PDF dépasse la taille maximale de 50 Mo.");
   const dossier = await mkdtemp(path.join(tmpdir(), "edl-img-"));
@@ -77,14 +82,14 @@ export async function extrairePhotosPdf(
     const ordreOriginal = (a: Candidate, b: Candidate) => a.page - b.page || a.num - b.num;
     const gardees = [...candidats]
       .sort((a, b) => b.surface - a.surface || ordreOriginal(a, b))
-      .slice(0, MAX_PHOTOS)
+      .slice(0, max)
       .sort(ordreOriginal);
 
     const photos: { page: number; data: Buffer }[] = [];
     for (const c of gardees) photos.push({ page: c.page, data: await versJpeg(await readFile(path.join(dossier, c.fichier))) });
     return {
       photos,
-      avertissement: trouvees > MAX_PHOTOS ? `${trouvees} photos trouvées, ${MAX_PHOTOS} conservées` : null,
+      avertissement: trouvees > max ? `${trouvees} photos trouvées, ${max} conservées` : null,
     };
   } finally {
     await rm(dossier, { recursive: true, force: true });
