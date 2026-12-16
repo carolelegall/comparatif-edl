@@ -91,3 +91,4 @@ Connexion faible : enregistrer et pousser après chaque étape.
 
 - À faire (demande du 16/12) : suivi de la consommation d IA par agence (jetons et coût enregistrés par analyse, total mensuel par agence visible dans Abonnement ; base de la future facturation).
 - Avec ce suivi : quota d analyses par agence (selon l abonnement) ; au-delà, nouvelle analyse bloquée avec un message clair (dossiers existants toujours consultables).
+- 16/12 (suite) : durée en années/mois/jours ; pages du menu fond blanc + cadres sable ; tableau du dossier sans défilement à 1280 px (« … » toujours visible) ; interrupteur vérifié / non vérifié ; ménage et détartrage : « + Ajouter un élément » dans le cadre (détartrage détaillé, forfait recalculé, migration detailDetartrage) ; photos conservées jusqu à 300 par PDF (IA : 90 max) ; ménage : applique/plafonnier 5 min.
