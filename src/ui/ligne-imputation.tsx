@@ -110,9 +110,9 @@ export function LigneImputation({ ligne: l, photosDossier, actions }: { ligne: L
           />
         </div>
       </td>
-      <td className="px-1 py-2">{cellEtat("Entrée")}</td>
-      <td className="px-1 py-2">{cellEtat("Sortie")}</td>
-      <td className="px-1 py-2">
+      <td className="px-0.5 py-2">{cellEtat("Entrée")}</td>
+      <td className="px-0.5 py-2">{cellEtat("Sortie")}</td>
+      <td className="px-0.5 py-2">
         {l.detailMenage ? (
           <DetailMenageLigne ligne={l} detail={l.detailMenage} modifier={modifier} />
         ) : (
@@ -122,26 +122,26 @@ export function LigneImputation({ ligne: l, photosDossier, actions }: { ligne: L
           />
         )}
       </td>
-      <td className="px-1 py-2">
+      <td className="px-0.5 py-2">
         <CelluleEditable
           etiquette="Domaine" className="text-xs text-muted-foreground" affichage={l.domaine} texteAccessible={l.domaine}
           saisieInitiale={l.domaine} valider={texte(200, "Domaine")} onSave={(v) => modifier({ domaine: v }, { domaine: v })}
         />
       </td>
-      <td className="px-1 py-2">
+      <td className="px-0.5 py-2">
         <CelluleEditable
           etiquette="Quantité" align="droite" affichage={<span className="tabular-nums">{l.quantite.toLocaleString("fr-FR")}</span>}
           texteAccessible={String(l.quantite)} saisieInitiale={nombreVersSaisie(l.quantite)} valider={quantite}
           onSave={(v) => modifier({ quantite: v }, { quantite: v, ...(l.surDevis ? {} : { origine: "MODIFIE" as const }) })}
         />
       </td>
-      <td className="px-1 py-2">
+      <td className="px-0.5 py-2">
         <CelluleEditable
           etiquette="Unité" affichage={l.unite} texteAccessible={l.unite}
           saisieInitiale={l.unite} valider={texte(20, "Unité")} onSave={(v) => modifier({ unite: v }, { unite: v })}
         />
       </td>
-      <td className="px-1 py-2">
+      <td className="px-0.5 py-2">
         {l.surDevis ? (
           <CelluleEditable
             etiquette="Montant du devis TTC" align="droite"
@@ -174,7 +174,7 @@ export function LigneImputation({ ligne: l, photosDossier, actions }: { ligne: L
           </div>
         )}
       </td>
-      <td className="px-1 py-2">
+      <td className="px-0.5 py-2">
         <CelluleEditable
           etiquette="Vétusté" align="droite"
           affichage={abattement === null ? <span className="text-xs font-medium text-amber-700">à compléter</span> : <span className="tabular-nums">{formaterPct(abattement)}</span>}
@@ -184,7 +184,7 @@ export function LigneImputation({ ligne: l, photosDossier, actions }: { ligne: L
           onSave={(v) => enregistrerPart(complementPct(v))}
         />
       </td>
-      <td className="px-1 py-2">
+      <td className="px-0.5 py-2">
         <CelluleEditable
           etiquette="Part locataire" align="droite"
           affichage={l.pctLocataire === null ? <span className="text-xs font-medium text-amber-700">à compléter</span> : <span className="font-medium tabular-nums">{formaterPct(l.pctLocataire)}</span>}
@@ -194,7 +194,7 @@ export function LigneImputation({ ligne: l, photosDossier, actions }: { ligne: L
           onSave={enregistrerPart}
         />
       </td>
-      <td className="px-1 py-2 text-right">
+      <td className="px-0.5 py-2 text-right">
         {brut === null ? (
           <p className={cn("px-1.5 py-1 text-xs font-medium", l.surDevis ? "text-muted-foreground" : "text-amber-700")}>{l.surDevis ? "sur devis" : "montant manquant"}</p>
         ) : (
@@ -212,7 +212,8 @@ export function LigneImputation({ ligne: l, photosDossier, actions }: { ligne: L
           </a>
         )}
       </td>
-      <td className="py-2 pl-1 pr-2">
+      {/* Toujours visible, même quand le tableau défile en largeur. */}
+      <td className="sticky right-0 bg-inherit py-2 pl-1 pr-2">
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button variant="ghost" size="icon" className="size-8 text-muted-foreground" aria-label="Actions de la ligne">

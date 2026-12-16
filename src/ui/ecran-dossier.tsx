@@ -161,7 +161,7 @@ export function EcranDossier({ initial }: { initial: EtatDossierVue }) {
         </div>
       </div>
 
-      <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_18rem]">
+      <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_14rem]">
         <div className="min-w-0 space-y-6">
           <EnteteDossier dossier={dossier} modifier={modifierEntete} />
           {dossier.avertissements.length > 0 && (

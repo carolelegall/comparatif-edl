@@ -38,7 +38,7 @@ export function ZoneDepot({ titre, fichiers, onChange, erreurExterne, desactive 
 
   const message = erreur || erreurExterne;
   return (
-    <section className="space-y-3">
+    <section className="space-y-3 rounded-xl border bg-secondary p-5">
       <h2 className="text-base font-semibold">{titre}</h2>
       <div
         onDragOver={(e) => {

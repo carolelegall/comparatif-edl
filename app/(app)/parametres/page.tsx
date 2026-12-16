@@ -13,5 +13,9 @@ export default async function PageParametres() {
   const identite = await lireIdentite(session.agenceId);
   if (!identite) notFound();
   const { logoCle, nom, ...champs } = identite;
-  return <FormulaireParametres nom={nom} initial={champs} logo={logoCle ? logoCle.split("/").pop()! : null} />;
+  return (
+    <div data-fond-blanc>
+      <FormulaireParametres nom={nom} initial={champs} logo={logoCle ? logoCle.split("/").pop()! : null} />
+    </div>
+  );
 }

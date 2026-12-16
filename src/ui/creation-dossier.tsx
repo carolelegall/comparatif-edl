@@ -41,7 +41,7 @@ export function CreationDossier() {
   }
 
   return (
-    <form onSubmit={soumettre} className="space-y-8">
+    <form data-fond-blanc onSubmit={soumettre} className="space-y-8">
       <div className="space-y-3">
         <Link href="/" className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
           <ArrowLeft className="size-4" aria-hidden /> Dossiers
@@ -54,12 +54,12 @@ export function CreationDossier() {
         </div>
       </div>
 
-      <div className="grid gap-8 md:grid-cols-2">
+      <div className="grid gap-6 md:grid-cols-2">
         <ZoneDepot titre="État des lieux d'entrée" fichiers={entree} onChange={setEntree} desactive={envoi} />
         <ZoneDepot titre="État des lieux de sortie" fichiers={sortie} onChange={setSortie} desactive={envoi} />
       </div>
 
-      <div className="max-w-xs space-y-1.5">
+      <div className="space-y-1.5 rounded-xl border bg-secondary p-5 md:max-w-sm">
         <label htmlFor="depot" className="text-sm font-medium">
           Dépôt de garantie (€) <span className="font-normal text-muted-foreground">facultatif</span>
         </label>

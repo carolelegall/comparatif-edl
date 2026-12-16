@@ -76,3 +76,15 @@ test.describe("Accueil", () => {
     await page.screenshot({ path: process.env.CAPTURE_ACCUEIL, fullPage: true });
   });
 });
+
+// Captures des autres pages du menu : CAPTURE_PAGES=/dossier/ npm run test:e2e -- tests/e2e/accueil.spec.ts -g "captures des pages"
+test("captures des pages du menu (revue visuelle)", async ({ page, agence }) => {
+  test.skip(!process.env.CAPTURE_PAGES, "variable CAPTURE_PAGES absente");
+  await agence.semer({ adresseLogement: "12 rue des Lilas, 44000 Nantes", locataireNom: "M. Durand", proprietaireNom: "SCI Les Tilleuls", statut: "VALIDE", dateSortie: new Date("2026-12-02T12:00:00Z") });
+  await page.setViewportSize({ width: 1440, height: 900 });
+  for (const [nom, url] of [["parametres", "/parametres"], ["compte", "/compte"], ["archives", "/archives"], ["aide", "/aide"], ["nouveau", "/dossiers/nouveau"]]) {
+    await page.goto(url);
+    await page.waitForLoadState("networkidle");
+    await page.screenshot({ path: `${process.env.CAPTURE_PAGES}${nom}.png`, fullPage: true });
+  }
+});

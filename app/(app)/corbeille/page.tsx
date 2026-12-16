@@ -14,7 +14,9 @@ export default async function PageCorbeille() {
   const dossiers = await listerDossiers(session.agenceId, { rangement: "CORBEILLE" });
   return (
     <PageSimple titre="Corbeille" intro="Les dossiers supprimés restent ici 30 jours : vous pouvez les restaurer. Ensuite, ils sont effacés définitivement.">
-      <ListeDossiers dossiers={dossiers} filtre={false} rangement="CORBEILLE" />
+      <section className="rounded-xl border bg-secondary p-5">
+        <ListeDossiers dossiers={dossiers} filtre={false} rangement="CORBEILLE" />
+      </section>
     </PageSimple>
   );
 }

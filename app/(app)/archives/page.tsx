@@ -14,7 +14,9 @@ export default async function PageArchives() {
   const dossiers = await listerDossiers(session.agenceId, { rangement: "ARCHIVES" });
   return (
     <PageSimple titre="Archives" intro="Les dossiers rangés hors de la liste principale. Ils restent consultables et peuvent être désarchivés.">
-      <ListeDossiers dossiers={dossiers} filtre={false} rangement="ARCHIVES" />
+      <section className="rounded-xl border bg-secondary p-5">
+        <ListeDossiers dossiers={dossiers} filtre={false} rangement="ARCHIVES" />
+      </section>
     </PageSimple>
   );
 }

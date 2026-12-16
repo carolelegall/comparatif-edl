@@ -3,7 +3,7 @@ import { Clock } from "lucide-react";
 /** Gabarit des pages du menu : titre, phrase d'introduction, contenu. */
 export function PageSimple({ titre, intro, children }: { titre: string; intro?: string; children: React.ReactNode }) {
   return (
-    <div className="space-y-6">
+    <div data-fond-blanc className="space-y-6">
       <div className="space-y-1">
         <h1 className="text-2xl font-semibold tracking-tight">{titre}</h1>
         {intro && <p className="text-sm text-muted-foreground">{intro}</p>}
@@ -15,7 +15,7 @@ export function PageSimple({ titre, intro, children }: { titre: string; intro?: 
 
 export function Bloc({ titre, children }: { titre: string; children: React.ReactNode }) {
   return (
-    <section className="space-y-3 rounded-xl border bg-card p-5 shadow-xs">
+    <section className="space-y-3 rounded-xl border bg-secondary p-5">
       <h2 className="font-semibold">{titre}</h2>
       <div className="space-y-2 text-sm">{children}</div>
     </section>

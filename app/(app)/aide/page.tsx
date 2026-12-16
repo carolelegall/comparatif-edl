@@ -17,7 +17,7 @@ export default function PageAide() {
     <PageSimple titre="Centre d'aide" intro="Les réponses aux questions les plus fréquentes.">
       <div className="space-y-3">
         {QUESTIONS.map(({ q, r }) => (
-          <details key={q} className="group rounded-xl border bg-card px-5 py-4 shadow-xs">
+          <details key={q} className="group rounded-xl border bg-secondary px-5 py-4">
             <summary className="cursor-pointer list-none font-medium marker:hidden">{q}</summary>
             <p className="mt-2 text-sm text-muted-foreground">{r}</p>
           </details>

@@ -631,7 +631,7 @@ test.describe("Écran du dossier", () => {
     const d = await agence.semerDetaille();
     await prisma.ligne.update({ where: { id: d.lignes.Robinet }, data: { surDevis: true, montantDevisCentimes: 45000, origine: "SUR_DEVIS" } });
     await prisma.autreRetenue.create({ data: { dossierId: d.id, libelle: "Provision de 20 % en attente de régularisation des charges", montantCentimes: 12000 } });
-    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.setViewportSize({ width: Number(process.env.CAPTURE_LARGEUR ?? 1440), height: 900 });
     await page.goto(`/dossiers/${d.id}`);
     await expect(page.getByTestId("ligne")).toHaveCount(4);
     await page.waitForLoadState("networkidle");
