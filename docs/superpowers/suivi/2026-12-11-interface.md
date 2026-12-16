@@ -84,3 +84,5 @@ Connexion faible : enregistrer et pousser après chaque étape.
 - 16 décembre : mis en ligne : page de connexion aux couleurs de chiffrEDL, mot de passe oublié, changement de mot de passe, invitation à la création d'un compte.
 
 - 15/12 : mise à jour déployée et vérifiée par l'utilisatrice (connexion, mot de passe oublié, changement de mot de passe) : tout fonctionne.
+
+- 16/12 : réponse automatique de sales@anthropic.com (boîte plus surveillée). Nouvelle voie : support.claude.com, connectée avec le compte de la console API, bouton de message, en collant la demande ZDR (docs/demarches/2026-12-15-demande-zdr-anthropic.md). Le formulaire contact-sales refuse les adresses Gmail : à réessayer plus tard avec une adresse au nom de domaine.
