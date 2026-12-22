@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 };
 
 const CONTACT = "contact@comparatif-edl.fr";
-const ESSAI = `mailto:${CONTACT}?subject=${encodeURIComponent("Essai gratuit chiffrEDL")}`;
+const INSCRIPTION = "/inscription";
 
 const ETAPES = [
   {
@@ -26,7 +26,7 @@ const ETAPES = [
   {
     icone: SlidersHorizontal,
     titre: "Vous vérifiez et ajustez",
-    texte: "Les prix viennent de votre bibliothèque et la vétusté est calculée selon votre grille. Vous gardez la main : chaque ligne se modifie, s'ajoute ou se supprime.",
+    texte: "Les prix viennent de votre bibliothèque et la vétusté est calculée automatiquement. Vous gardez la main : chaque ligne se modifie, s'ajoute ou se supprime.",
   },
   {
     icone: FileDown,
@@ -36,10 +36,10 @@ const ETAPES = [
 ];
 
 const ATOUTS = [
-  "Fini la relecture ligne à ligne des deux états des lieux",
-  "Vos propres prix, pièce par pièce, poste par poste",
-  "Vétusté appliquée automatiquement, selon votre grille",
-  "Des chiffrages justifiés, photos à l'appui",
+  "Un vrai gain de temps : le chiffrage en quelques minutes, sans relire les deux états des lieux ligne à ligne",
+  "Moins d'oublis et d'erreurs : chaque élément de chaque pièce est comparé, les calculs se font tout seuls",
+  "Un chiffrage plus difficile à contester : photos d'entrée et de sortie à l'appui, vétusté appliquée selon une grille",
+  "Vos prix : une bibliothèque fournie dès l'inscription, à adapter à vos propres tarifs",
 ];
 
 const classeBoutonPrincipal =
@@ -70,9 +70,9 @@ export default function Presentation() {
               avec vos prix et applique la vétusté. Vous vérifiez, vous téléchargez le PDF.
             </p>
             <div className="mt-7 flex flex-wrap items-center gap-3">
-              <a href={ESSAI} className="inline-flex items-center justify-center rounded-md bg-accent px-5 py-2.5 text-sm font-semibold text-primary shadow-sm transition-colors hover:bg-accent/90">
-                Demander mon essai gratuit
-              </a>
+              <Link href={INSCRIPTION} className="inline-flex items-center justify-center rounded-md bg-accent px-5 py-2.5 text-sm font-semibold text-primary shadow-sm transition-colors hover:bg-accent/90">
+                Créer mon compte gratuit
+              </Link>
               <span className="text-sm text-sidebar-foreground/75">5 analyses offertes, sans carte bancaire.</span>
             </div>
           </div>
@@ -97,10 +97,10 @@ export default function Presentation() {
         <section className="bg-card py-14" aria-labelledby="atouts">
           <div className="mx-auto grid max-w-5xl gap-8 px-4 sm:px-6 md:grid-cols-2 md:items-center">
             <div>
-              <h2 id="atouts" className="text-2xl font-semibold tracking-tight">Pensé pour les gestionnaires locatifs</h2>
+              <h2 id="atouts" className="text-2xl font-semibold tracking-tight">Pour tous ceux qui font des états des lieux</h2>
               <p className="mt-3 text-muted-foreground">
-                chiffrEDL ne remplace pas votre logiciel d&apos;état des lieux : il s&apos;occupe de la partie la plus longue, le chiffrage
-                des réparations locatives au départ du locataire.
+                Agences, gestionnaires, propriétaires bailleurs, experts : chiffrEDL ne remplace pas votre logiciel d&apos;état des lieux,
+                il s&apos;occupe de la partie la plus longue, le chiffrage des réparations locatives au départ du locataire.
               </p>
             </div>
             <ul className="space-y-3">
@@ -117,15 +117,15 @@ export default function Presentation() {
         <section className="mx-auto max-w-5xl px-4 py-14 text-center sm:px-6">
           <h2 className="text-2xl font-semibold tracking-tight">Essayez sur vos propres dossiers</h2>
           <p className="mx-auto mt-3 max-w-xl text-muted-foreground">
-            Écrivez-nous : nous ouvrons votre compte avec 5 analyses offertes, sans engagement.
+            Créez votre compte en une minute : 5 analyses offertes, sans carte bancaire et sans engagement. Ensuite, choisissez l&apos;abonnement qui vous convient.
           </p>
           <div className="mt-6 flex flex-wrap justify-center gap-3">
-            <a href={ESSAI} className={classeBoutonPrincipal}>Demander mon essai gratuit</a>
+            <Link href={INSCRIPTION} className={classeBoutonPrincipal}>Créer mon compte gratuit</Link>
             <Link href="/connexion" className="inline-flex items-center justify-center rounded-md border bg-card px-5 py-2.5 text-sm font-medium hover:bg-accent">
               J&apos;ai déjà un compte
             </Link>
           </div>
-          <p className="mt-4 text-sm text-muted-foreground">{CONTACT}</p>
+          <p className="mt-4 text-sm text-muted-foreground">Une question ? <a href={`mailto:${CONTACT}`} className="underline">{CONTACT}</a></p>
         </section>
       </main>
 

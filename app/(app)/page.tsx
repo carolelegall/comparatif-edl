@@ -8,6 +8,8 @@ import { DateHeure } from "@/src/ui/date-heure";
 import { IllustrationSaison } from "@/src/ui/illustration-saison";
 import { FiltreStatut } from "@/src/ui/filtre-statut";
 import { Recherche } from "@/src/ui/recherche";
+import { etatEssai } from "@/src/agence/essai";
+import { BandeauEssai } from "@/src/ui/bandeau-essai";
 
 const STATUTS: readonly Statut[] = ["A_TRAITER", "EN_COURS", "VALIDE"];
 
@@ -23,9 +25,10 @@ export default async function Accueil({
   const statut = STATUTS.find((s) => s === brut);
   const q = (Array.isArray(sp.q) ? sp.q[0] : sp.q)?.trim() || undefined;
 
-  const [valeurs, dossiers] = await Promise.all([
+  const [valeurs, dossiers, essai] = await Promise.all([
     compteurs(session.agenceId),
     listerDossiers(session.agenceId, { recherche: q, statut }),
+    etatEssai(session.agenceId),
   ]);
   const aucunDossier = valeurs.aTraiter + valeurs.enCours + valeurs.valides === 0;
 
@@ -40,6 +43,7 @@ export default async function Accueil({
         <div className="hidden lg:block"><IllustrationSaison saison={saisonA(new Date())} /></div>
         <BoutonCreer className="lg:justify-self-end" />
       </div>
+      <BandeauEssai etat={essai} />
       <Compteurs valeurs={valeurs} statutActif={statut} q={q} />
       <section aria-labelledby="titre-dossiers" className="space-y-4 rounded-xl border bg-secondary p-5">
         <div>

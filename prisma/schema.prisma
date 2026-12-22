@@ -65,6 +65,10 @@ model Agence {
   suspendue              Boolean                 @default(false)
   /// Administratrice de chiffrEDL : modifie la bibliothèque commune et la grille de vétusté.
   administrateur         Boolean                 @default(false)
+  /// Essai gratuit : nombre limité d'analyses réussies (voir src/agence/essai.ts). Faux pour un compte abonné.
+  essai                  Boolean                 @default(true)
+  /// Analyses terminées avec succès (une analyse en échec ne compte pas).
+  analysesReussies       Int                     @default(0)
   echecsOtp              Int                     @default(0)
   echecsOtpDepuis        DateTime?
   creeLe                 DateTime                @default(now())

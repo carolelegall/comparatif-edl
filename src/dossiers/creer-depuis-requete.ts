@@ -6,6 +6,7 @@ import { parserMontantCentimes } from "@/src/domain/nombres";
 import { nettoyerNomFichier } from "@/src/fichiers/nom";
 import { cleFichier, stockage } from "@/src/stockage/stockage";
 import { demarrerAnalyse } from "@/src/taches/demarrer";
+import { analysePermise, MSG_ESSAI_TERMINE } from "@/src/agence/essai";
 import { ErreurDepot, MSG_CORPS_TROP_GROS, recevoirDepot, TAILLE_MAX_CORPS_OCTETS } from "./recevoir-depot";
 
 const EXTENSIONS = { "application/pdf": "pdf", "image/jpeg": "jpg", "image/png": "png" } as const;
@@ -22,6 +23,8 @@ export async function creerDossierDepuisRequete(agenceId: string, req: Request):
   if (Number.isFinite(annonce) && annonce > TAILLE_MAX_CORPS_OCTETS) return refus(MSG_CORPS_TROP_GROS, 413);
   const type = req.headers.get("content-type") ?? "";
   if (!req.body || !/^multipart\/form-data/i.test(type)) return refus("Envoi illisible.", 400);
+
+  if (!(await analysePermise(agenceId))) return refus(MSG_ESSAI_TERMINE, 402);
 
   const cles: string[] = [];
   let dossierId: string | undefined;

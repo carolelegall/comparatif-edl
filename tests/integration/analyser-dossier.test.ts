@@ -62,6 +62,7 @@ describe("analyserDossier", () => {
     expect(d.statut).toBe("A_TRAITER");
     expect(d.erreurAnalyse).toBeNull();
     expect(d.analyseTermineeLe).toBeInstanceOf(Date);
+    expect((await prisma.agence.findUniqueOrThrow({ where: { id: d.agenceId } })).analysesReussies).toBe(1); // compte pour l'essai
     expect(d.nouvelleAdresse).toBe("8 rue des Mimosas, 44000 Nantes");
     expect(d.adresseLogement).toBe("12 rue des Lilas, 44000 Nantes");
     expect(d.locataireNom).toBe("M. Jean Durand");

@@ -6,7 +6,7 @@ test("visiteur non connecté : la page de présentation, puis la connexion", asy
   await expect(page.getByRole("heading", { level: 1 })).toContainText("chiffrage de vos états des lieux");
   await expect(page.getByRole("heading", { name: "Comment ça marche" })).toBeVisible();
   await expect(page.locator("ol > li")).toHaveCount(4);
-  await expect(page.getByRole("link", { name: "Demander mon essai gratuit" }).first()).toHaveAttribute("href", /^mailto:contact@comparatif-edl\.fr/);
+  await expect(page.getByRole("link", { name: "Créer mon compte gratuit" }).first()).toHaveAttribute("href", "/inscription");
   if (process.env.CAPTURE_PRESENTATION) {
     await page.screenshot({ path: `${process.env.CAPTURE_PRESENTATION}/presentation-ordi.png`, fullPage: true });
     await page.setViewportSize({ width: 390, height: 844 });

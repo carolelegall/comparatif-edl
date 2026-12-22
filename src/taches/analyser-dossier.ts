@@ -310,6 +310,7 @@ export async function analyserDossier(
           },
         });
         if (count === 0) throw new AnalyseReprise();
+        await tx.agence.update({ where: { id: dossier.agenceId }, data: { analysesReussies: { increment: 1 } } });
 
         await tx.ligne.deleteMany({ where: { dossierId } });
         await tx.photo.deleteMany({ where: { dossierId, source: "EXTRAITE" } });

@@ -53,7 +53,7 @@ function FormulaireConnexion() {
           Continuer
         </button>
         <Link href="/mot-de-passe-oublie" className={classeLien}>Mot de passe oublié ?</Link>
-        <Link href="/presentation" className={classeLien}>Découvrir chiffrEDL</Link>
+        <Link href="/inscription" className={classeLien}>Pas encore de compte ? Essai gratuit</Link>
       </form>
     </CadreAuth>
   );
