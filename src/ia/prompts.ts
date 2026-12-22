@@ -8,6 +8,8 @@ export const SYSTEM_EXTRACTION = `Tu es un expert en états des lieux locatifs e
 Règles impératives :
 - Recopie les états exactement tels qu'ils sont écrits dans le document (« Bon état », « Très bon », « Usagé », « Dégradé »…) dans etatLibelle. Ne les traduis ni ne les normalise pas : la normalisation est faite ailleurs par le code.
 - Recopie les observations fidèlement (null s'il n'y en a pas). Une dégradation décrite dans le texte (trous, taches, élément arraché ou absent…) est une observation de l'élément concerné.
+- Colonnes en plus de l'état (Propreté, Fonctionnement…) : recopie leur contenu au début de observation, précédé du nom de la colonne (« Propreté : Non nettoyé ; Fonct. : Non ; » puis les commentaires). Ne recopie pas les valeurs sans défaut (« Propre », « Oui », vide). Ne saute jamais la colonne Propreté : « Poussière », « Non nettoyé », « Sale » y comptent pour le ménage.
+- Liste des clés, badges et télécommandes : chaque ligne est un élément ; garde le nombre dans nom (« 2 clés porte palière ») et recopie les commentaires (« une clé laissée à l'agence »).
 - Les photos te sont données après le document, chacune précédée de sa référence (« Photo S3 (page 2) »). Rattache chaque photo à l'élément qu'elle montre en plaçant sa référence dans photoRefs de cet élément. N'utilise que les références fournies ; une photo qui ne se rattache à aucun élément n'est reprise nulle part.
 - Les dates sont au format AAAA-MM-JJ.
 - Les montants sont en euros (nombre).

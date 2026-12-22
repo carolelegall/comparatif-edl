@@ -12,7 +12,7 @@ const norme = (s: string) => s.normalize("NFD").replace(/\p{Diacritic}/gu, "").t
 /** Pièces non habitables : comptées à part (garage, cave, extérieurs, balcon, clés, compteurs…). */
 const NON_HABITABLE = /garage|box|parking|cave|cellier|grenier|exterieur|jardin|terrasse|balcon|cour\b|annexe|boite aux lettres|cle|compteur|releve/;
 /** Défaut de nettoyage noté sur un élément. */
-const SALE = /non nettoy|mal nettoy|\bsale\b|encrass|crasseu|poussiereu|graisseu/;
+const SALE = /non nettoy|mal nettoy|a nettoyer|nettoyage a (prevoir|faire)|\bsales?\b|salet|saliss|encrass|crass|poussier|graiss|\bgras(se)?\b|non degivr/;
 
 export const pieceHabitable = (nom: string) => !NON_HABITABLE.test(norme(nom));
 

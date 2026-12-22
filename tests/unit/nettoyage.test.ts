@@ -25,6 +25,10 @@ describe("niveau de nettoyage", () => {
     expect(tauxDefautNettoyage(edl({ Cuisine: [S, S, null], Chambre: [S, null], WC: [S, null] })).niveau).toBe("COMPLET");
     expect(tauxDefautNettoyage(edl({ Cuisine: [S, S, S, S], Chambre: [null, null], WC: [null] })).niveau).toBe("APPROFONDI");
   });
+  it("reconnaît les mots courants de la colonne Propreté", () => {
+    const r = tauxDefautNettoyage(edl({ Chambre: ["Propreté : Poussière", "poussiéreux extérieur", "Propreté : Non nettoyé", "salissures", "hotte grasse", "Non dégivré", "Rayure(s)", null] }));
+    expect(r.sales).toBe(6);
+  });
   it("temps maximum par pièce", () => {
     expect(plafondPiece("Cuisine")).toBe(1.5);
     expect(plafondPiece("Cuisine + séjour")).toBeCloseTo(125 / 60);
