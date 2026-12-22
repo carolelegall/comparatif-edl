@@ -141,6 +141,11 @@ ${DOMAINE} {
 		header_up X-Real-IP {remote_host}
 	}
 }
+
+# L'adresse avec « www » a aussi son certificat, et renvoie vers l'adresse principale.
+www.${DOMAINE} {
+	redir https://${DOMAINE}{uri} permanent
+}
 EOF
 systemctl enable caddy
 systemctl restart caddy

@@ -25,6 +25,14 @@ for i in $(seq 1 60); do
 done
 docker compose exec -T app node_modules/.bin/tsx prisma/seed.ts
 
+# Serveurs installés avant le 22/12/2026 : l'adresse « www » n'avait pas de certificat HTTPS.
+DOMAINE="$(grep -E '^DOMAINE=' .env | cut -d= -f2- || true)"
+if [ -n "$DOMAINE" ] && [ -f /etc/caddy/Caddyfile ] && ! grep -q "^www\.${DOMAINE} {" /etc/caddy/Caddyfile; then
+  echo "==> HTTPS : ajout de www.${DOMAINE} (renvoi vers ${DOMAINE})"
+  printf '\n# L'"'"'adresse avec « www » a aussi son certificat, et renvoie vers l'"'"'adresse principale.\nwww.%s {\n\tredir https://%s{uri} permanent\n}\n' "$DOMAINE" "$DOMAINE" >> /etc/caddy/Caddyfile
+  caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile && systemctl reload caddy
+fi
+
 echo "==> Nettoyage des anciennes images"
 docker image prune -f >/dev/null
 
