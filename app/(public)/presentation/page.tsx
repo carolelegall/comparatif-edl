@@ -1,0 +1,135 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { CheckCircle2, FileDown, FileUp, ScanSearch, SlidersHorizontal } from "lucide-react";
+import { LiensLegaux } from "@/src/ui/liens-legaux";
+
+export const metadata: Metadata = {
+  title: "chiffrEDL — le chiffrage de vos états des lieux de sortie",
+  description:
+    "Déposez l'état des lieux d'entrée et celui de sortie : chiffrEDL compare chaque pièce, chiffre les réparations avec vos prix et applique la vétusté.",
+};
+
+const CONTACT = "contact@comparatif-edl.fr";
+const ESSAI = `mailto:${CONTACT}?subject=${encodeURIComponent("Essai gratuit chiffrEDL")}`;
+
+const ETAPES = [
+  {
+    icone: FileUp,
+    titre: "Déposez les deux états des lieux",
+    texte: "L'état des lieux d'entrée et celui de sortie, en PDF, quel que soit le logiciel qui les a produits. Les photos sont reprises automatiquement.",
+  },
+  {
+    icone: ScanSearch,
+    titre: "L'IA compare pièce par pièce",
+    texte: "Dégradations, ménage, détartrage, clés manquantes, points de sécurité : chaque écart est relevé, avec les photos d'entrée et de sortie côte à côte.",
+  },
+  {
+    icone: SlidersHorizontal,
+    titre: "Vous vérifiez et ajustez",
+    texte: "Les prix viennent de votre bibliothèque et la vétusté est calculée selon votre grille. Vous gardez la main : chaque ligne se modifie, s'ajoute ou se supprime.",
+  },
+  {
+    icone: FileDown,
+    titre: "Téléchargez le PDF",
+    texte: "Un chiffrage estimatif clair pour le locataire, et un document à part pour le propriétaire avec sa part des travaux.",
+  },
+];
+
+const ATOUTS = [
+  "Fini la relecture ligne à ligne des deux états des lieux",
+  "Vos propres prix, pièce par pièce, poste par poste",
+  "Vétusté appliquée automatiquement, selon votre grille",
+  "Des chiffrages justifiés, photos à l'appui",
+];
+
+const classeBoutonPrincipal =
+  "inline-flex items-center justify-center rounded-md bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground shadow-sm transition-colors hover:bg-primary/90";
+
+/** Page de présentation publique : ce que voient les visiteurs non connectés en arrivant sur le site. */
+export default function Presentation() {
+  return (
+    <div className="min-h-screen bg-background">
+      <header className="bg-sidebar">
+        <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-4 py-4 sm:px-6">
+          {/* eslint-disable-next-line @next/next/no-img-element -- petite image statique */}
+          <img src="/marque/logo-chiffredl.jpg" alt="chiffrEDL" width={160} height={48} className="h-auto w-36 sm:w-40" />
+          <Link href="/connexion" className="rounded-md border border-sidebar-foreground/30 px-3 py-1.5 text-sm text-sidebar-foreground hover:bg-sidebar-foreground/10">
+            Se connecter
+          </Link>
+        </div>
+      </header>
+
+      <main>
+        <section className="bg-sidebar pb-14 pt-8 text-sidebar-foreground">
+          <div className="mx-auto max-w-5xl px-4 sm:px-6">
+            <h1 className="max-w-3xl text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">
+              Le chiffrage de vos états des lieux de sortie, en quelques minutes.
+            </h1>
+            <p className="mt-4 max-w-2xl text-base text-sidebar-foreground/85 sm:text-lg">
+              Déposez l&apos;état des lieux d&apos;entrée et celui de sortie : chiffrEDL compare chaque pièce, chiffre les réparations
+              avec vos prix et applique la vétusté. Vous vérifiez, vous téléchargez le PDF.
+            </p>
+            <div className="mt-7 flex flex-wrap items-center gap-3">
+              <a href={ESSAI} className="inline-flex items-center justify-center rounded-md bg-accent px-5 py-2.5 text-sm font-semibold text-primary shadow-sm transition-colors hover:bg-accent/90">
+                Demander mon essai gratuit
+              </a>
+              <span className="text-sm text-sidebar-foreground/75">5 analyses offertes, sans carte bancaire.</span>
+            </div>
+          </div>
+        </section>
+
+        <section className="mx-auto max-w-5xl px-4 py-14 sm:px-6" aria-labelledby="comment">
+          <h2 id="comment" className="text-2xl font-semibold tracking-tight">Comment ça marche</h2>
+          <ol className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {ETAPES.map(({ icone: Icone, titre, texte }, i) => (
+              <li key={titre} className="rounded-xl border bg-card p-5 shadow-sm">
+                <div className="flex items-center gap-3">
+                  <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-accent text-sm font-semibold text-accent-foreground">{i + 1}</span>
+                  <Icone aria-hidden className="size-6 text-primary" />
+                </div>
+                <h3 className="mt-4 font-semibold">{titre}</h3>
+                <p className="mt-2 text-sm text-muted-foreground">{texte}</p>
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        <section className="bg-card py-14" aria-labelledby="atouts">
+          <div className="mx-auto grid max-w-5xl gap-8 px-4 sm:px-6 md:grid-cols-2 md:items-center">
+            <div>
+              <h2 id="atouts" className="text-2xl font-semibold tracking-tight">Pensé pour les gestionnaires locatifs</h2>
+              <p className="mt-3 text-muted-foreground">
+                chiffrEDL ne remplace pas votre logiciel d&apos;état des lieux : il s&apos;occupe de la partie la plus longue, le chiffrage
+                des réparations locatives au départ du locataire.
+              </p>
+            </div>
+            <ul className="space-y-3">
+              {ATOUTS.map((a) => (
+                <li key={a} className="flex gap-3 rounded-lg bg-background px-4 py-3 text-sm">
+                  <CheckCircle2 aria-hidden className="mt-0.5 size-5 shrink-0 text-accent-foreground" />
+                  {a}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+
+        <section className="mx-auto max-w-5xl px-4 py-14 text-center sm:px-6">
+          <h2 className="text-2xl font-semibold tracking-tight">Essayez sur vos propres dossiers</h2>
+          <p className="mx-auto mt-3 max-w-xl text-muted-foreground">
+            Écrivez-nous : nous ouvrons votre compte avec 5 analyses offertes, sans engagement.
+          </p>
+          <div className="mt-6 flex flex-wrap justify-center gap-3">
+            <a href={ESSAI} className={classeBoutonPrincipal}>Demander mon essai gratuit</a>
+            <Link href="/connexion" className="inline-flex items-center justify-center rounded-md border bg-card px-5 py-2.5 text-sm font-medium hover:bg-accent">
+              J&apos;ai déjà un compte
+            </Link>
+          </div>
+          <p className="mt-4 text-sm text-muted-foreground">{CONTACT}</p>
+        </section>
+      </main>
+
+      <footer className="border-t py-6"><LiensLegaux /></footer>
+    </div>
+  );
+}

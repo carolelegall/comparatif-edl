@@ -28,6 +28,8 @@ export function politiqueCsp(nonce: string, production: boolean): string {
 }
 
 export function middleware(req: NextRequest) {
+  // Visiteur sans session qui arrive sur le site : la page de présentation plutôt que la connexion.
+  if (req.nextUrl.pathname === "/" && !req.cookies.has("session")) return NextResponse.redirect(new URL("/presentation", req.url));
   const nonce = Buffer.from(crypto.randomUUID()).toString("base64");
   const csp = politiqueCsp(nonce, process.env.NODE_ENV === "production");
   const entetes = new Headers(req.headers);
