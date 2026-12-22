@@ -3,7 +3,7 @@
 import { AlertTriangle, ArrowLeft, Check, Loader2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { calculerRecap } from "@/src/domain/recap";
@@ -31,8 +31,28 @@ const trier2 = (l: Suivi<LigneVue>[]) => [...l].sort((a, b) => a.confirme.ordreP
  * Écran d'un dossier : l'état vient du serveur, chaque modification est envoyée à l'API puis remplacée par la
  * réponse du serveur (source de vérité). Le récapitulatif et les sous-totaux sont recalculés ici, à chaque rendu.
  */
-export function EcranDossier({ initial }: { initial: EtatDossierVue }) {
+export function EcranDossier({ initial, empreinte }: { initial: EtatDossierVue; empreinte: string }) {
   const router = useRouter();
+  // À chaque ouverture (y compris par le bouton « retour », qui réaffiche une copie ancienne de la page) : relire le
+  // serveur, pour ne jamais montrer un dossier dépassé (lignes ajoutées ou modifiées ensuite).
+  useEffect(() => {
+    const verifier = async () => {
+      const avant = sequence.current;
+      try {
+        const rep = await fetch(`/api/dossiers/${initial.dossier.id}/empreinte`, { cache: "no-store" });
+        if (!rep.ok) return; // session perdue, réseau : la prochaine modification le signalera
+        const { empreinte: actuelle } = (await rep.json()) as { empreinte: string };
+        // Copie dépassée, et aucune modification faite entre-temps sur cet écran : recharger l'état à jour.
+        if (actuelle !== empreinte && sequence.current === avant) router.refresh();
+      } catch {
+        /* hors ligne : rien à faire */
+      }
+    };
+    void verifier();
+    const auRetour = (e: PageTransitionEvent) => { if (e.persisted) void verifier(); };
+    window.addEventListener("pageshow", auRetour);
+    return () => window.removeEventListener("pageshow", auRetour);
+  }, [router, initial.dossier.id, empreinte]);
   const [suiviDossier, setSuiviDossier] = useState(() => creerSuivi<DossierVue>(initial.dossier));
   const [suivis, setSuivis] = useState(() => initial.lignes.map((l) => creerSuivi<LigneVue>(l)));
   const dossier = afficher(suiviDossier);
@@ -69,6 +89,7 @@ export function EcranDossier({ initial }: { initial: EtatDossierVue }) {
   };
 
   const executer: Executer = async (action, silencieux = false) => {
+    sequence.current++; // toute action compte : la vérification à l'ouverture ne recharge pas par-dessus
     envol.current++;
     setEnCours((n) => n + 1);
     try {

@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { sessionCourante } from "@/src/auth/session";
 import { majDossier } from "@/src/dossiers/depot";
-import { lireEtatDossier } from "@/src/dossiers/vue-serveur";
+import { empreinteEtat, lireEtatDossier } from "@/src/dossiers/vue-serveur";
 import { prisma } from "@/src/db";
 import { etatAnalyseEffectif, statutApresOuverture } from "@/src/domain/statuts";
 import { EcranDossier } from "@/src/ui/ecran-dossier";
@@ -24,5 +24,8 @@ export default async function PageDossier({ params }: { params: Promise<{ id: st
 
   const etat = await lireEtatDossier(session.agenceId, id);
   if (!etat) notFound();
-  return <EcranDossier initial={etat} />;
+  // La clé change dès que les données changent : un écran affiché depuis une copie ancienne (bouton « retour » du
+  // navigateur) est remplacé par l'état à jour quand l'écran relit le serveur à son ouverture.
+  const cle = empreinteEtat(etat);
+  return <EcranDossier key={cle} initial={etat} empreinte={cle} />;
 }

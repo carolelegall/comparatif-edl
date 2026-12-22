@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { lireDetailMenage } from "@/src/domain/menage";
 import { pointsSecurite } from "./points-securite";
 import { detailDepuisTexte, lireDetailDetartrage } from "@/src/domain/detartrage";
@@ -73,3 +74,8 @@ export async function lireEtatDossier(agenceId: string, id: string): Promise<Eta
 }
 
 export { inclureLigne };
+
+/** Empreinte de tout ce que l'écran du dossier affiche : elle change dès qu'une donnée change. */
+export function empreinteEtat(etat: EtatDossierVue): string {
+  return createHash("sha1").update(JSON.stringify(etat)).digest("hex");
+}
