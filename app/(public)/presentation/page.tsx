@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CheckCircle2, FileDown, FileUp, ScanSearch, SlidersHorizontal } from "lucide-react";
+import { CheckCircle2, FileDown, FileUp, ScanSearch, ShieldCheck, SlidersHorizontal } from "lucide-react";
 import { redirect } from "next/navigation";
 import { LiensLegaux } from "@/src/ui/liens-legaux";
 import { accesPublic } from "@/src/auth/acces-public";
@@ -130,7 +130,11 @@ export default async function Presentation() {
               J&apos;ai déjà un compte
             </Link>
           </div>
-          <p className="mt-4 text-sm text-muted-foreground">Une question ? <a href={`mailto:${CONTACT}`} className="underline">{CONTACT}</a></p>
+          <p className="mx-auto mt-6 flex max-w-xl items-center justify-center gap-2 text-sm text-muted-foreground">
+            <ShieldCheck aria-hidden className="size-4 shrink-0 text-accent-foreground" />
+            Vos dossiers sont stockés en France, chez OVH, avec une connexion sécurisée et un code à chaque connexion.
+          </p>
+          <p className="mt-2 text-sm text-muted-foreground">Une question ? <a href={`mailto:${CONTACT}`} className="underline">{CONTACT}</a></p>
         </section>
       </main>
 
