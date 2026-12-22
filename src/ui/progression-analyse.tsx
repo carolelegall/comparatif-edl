@@ -83,11 +83,11 @@ export function ProgressionAnalyse({ dossierId }: { dossierId: string }) {
     router.refresh();
   }
 
-  async function relancer() {
+  async function relancer(inverser = false) {
     setErreurRelance("");
     setEnvoiRelance(true);
     try {
-      const rep = await fetch(`/api/dossiers/${dossierId}/relancer`, { method: "POST" });
+      const rep = await fetch(`/api/dossiers/${dossierId}/${inverser ? "inverser" : "relancer"}`, { method: "POST" });
       if (rep.status === 409) {
         // L'analyse a repris entre-temps (nouvelle tentative automatique) : on reprend le suivi.
         setEtat({ etat: "EN_ATTENTE", etape: null, erreur: null });
@@ -166,10 +166,19 @@ export function ProgressionAnalyse({ dossierId }: { dossierId: string }) {
 
       {echec && (
         <div className="mt-6 space-y-2">
-          <Button onClick={relancer} disabled={envoiRelance}>
-            {envoiRelance ? <Loader2 className="animate-spin" aria-hidden /> : null}
-            Relancer
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            {/* Entrée et sortie déposées à l'envers : les remettre dans le bon sens d'un clic. */}
+            {etat.erreur?.startsWith("L'état des lieux d'entrée et celui de sortie semblent inversés") && (
+              <Button onClick={() => relancer(true)} disabled={envoiRelance}>
+                {envoiRelance ? <Loader2 className="animate-spin" aria-hidden /> : null}
+                Inverser l&apos;entrée et la sortie, puis relancer
+              </Button>
+            )}
+            <Button variant={etat.erreur?.startsWith("L'état des lieux d'entrée et celui de sortie semblent inversés") ? "outline" : "default"} onClick={() => relancer()} disabled={envoiRelance}>
+              {envoiRelance ? <Loader2 className="animate-spin" aria-hidden /> : null}
+              Relancer
+            </Button>
+          </div>
           {erreurRelance && <p role="alert" className="text-sm text-destructive">{erreurRelance}</p>}
         </div>
       )}

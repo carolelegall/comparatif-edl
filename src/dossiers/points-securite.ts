@@ -1,3 +1,4 @@
+import { piecePropre } from "@/src/domain/pieces";
 import type { Comparaison } from "@/src/ia/schemas";
 import type { PointSecuriteVue } from "./vue";
 
@@ -41,7 +42,7 @@ export function pointsSecurite(resultatIA: unknown, suiviSecurite: unknown, lign
   const ia: PointSecuriteVue[] = constatsSecurite(resultatIA).map((k, index) => {
     const s = suivi[String(index)] ?? {};
     return {
-      cle: String(index), manuel: false, categorie: null, piece: k.piece, element: k.element,
+      cle: String(index), manuel: false, categorie: null, piece: piecePropre(k.piece), element: k.element,
       constat: k.observationSortie || k.etatSortieLibelle || k.travaux,
       commentaire: s.commentaire ?? "", alterations: textes(s.alterations), ligneId: ligne(s),
     };

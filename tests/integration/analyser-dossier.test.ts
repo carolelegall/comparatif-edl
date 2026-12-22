@@ -106,6 +106,23 @@ describe("analyserDossier", () => {
     expect((await consommationToutes(new Date(Date.now() - 86_400_000))).some((x) => x.mois[0].appels === 3)).toBe(true);
   });
 
+  it("entrée et sortie déposées à l'envers : arrêt avant la comparaison, message clair, sans nouvelle tentative", async () => {
+    const { dossier } = await dossierPret();
+    const fixtures = path.join(path.dirname(new URL(import.meta.url).pathname), "../fixtures/ia");
+    const lire = (f: string) => JSON.parse(readFileSync(path.join(fixtures, f), "utf8"));
+    let comparaisons = 0;
+    const ia = new FauxClientIA({
+      extraireEdl: async (e) => lire(e.role === "ENTREE" ? "edl-sortie.json" : "edl-entree.json"),
+      comparer: async () => { comparaisons++; return lire("comparaison.json"); },
+    });
+    const r = await analyserDossier(dossier.id, ia);
+    expect(r.reessayer).toBe(false);
+    expect(comparaisons).toBe(0);
+    const d = await prisma.dossier.findUniqueOrThrow({ where: { id: dossier.id } });
+    expect(d.analyse).toBe("ECHEC");
+    expect(d.erreurAnalyse).toMatch(/^L'état des lieux d'entrée et celui de sortie semblent inversés : le document déposé en entrée est daté du 01\/12\/2024/);
+  });
+
   it("étapes de progression enregistrées avant chaque phase puis effacées (succès et échec)", async () => {
     const { dossier } = await dossierPret();
     const etape = async () => (await prisma.dossier.findUniqueOrThrow({ where: { id: dossier.id } })).analyseEtape;
@@ -311,12 +328,14 @@ describe("analyserDossier", () => {
     expect(derniere.d.analyse).toBe("ECHEC");
   });
 
-  it("documents inversés : avertissement, durée non calculée", async () => {
+  it("date d'entrée dans les lieux après la sortie (documents datés dans le bon ordre) : avertissement, durée non calculée", async () => {
     const { dossier } = await dossierPret();
     const ia = new FauxClientIA({
       extraireEdl: async (e) => {
         const base = JSON.parse(readFileSync(path.join(import.meta.dirname, `../fixtures/ia/edl-${e.role === "SORTIE" ? "sortie" : "entree"}.json`), "utf8")) as EdlExtrait;
-        return { ...base, dateEtatDesLieux: e.role === "SORTIE" ? "2020-01-01" : "2024-12-01" };
+        return e.role === "SORTIE"
+          ? { ...base, dateEtatDesLieux: "2020-01-01" }
+          : { ...base, dateEtatDesLieux: null, dateEntreeDansLesLieux: "2024-12-01" };
       },
     });
     await analyserDossier(dossier.id, ia);

@@ -17,6 +17,8 @@ import { cleFichier, stockage } from "@/src/stockage/stockage";
 const MSG_ILLISIBLE = "Le document n'a pas pu être lu. Vérifiez qu'il s'agit bien d'un état des lieux lisible.";
 const MSG_INDISPONIBLE = "Le service d'analyse est momentanément indisponible. Réessayez.";
 const MSG_INVERSE = "Les dates semblent inversées : vérifiez que les documents sont dans les bonnes zones";
+/** Début du message d'échec quand l'entrée et la sortie ont été déposées à l'envers (l'écran propose alors de les inverser). */
+export const MSG_DOCUMENTS_INVERSES = "L'état des lieux d'entrée et celui de sortie semblent inversés";
 
 /** Erreur dont le message est déjà destiné à l'utilisateur. */
 class ErreurAnalyse extends Error {}
@@ -229,6 +231,15 @@ export async function analyserDossier(
         lire("ENTREE").then(async (r) => (await etape("LECTURE_SORTIE"), r)),
         lire("SORTIE"),
       ]);
+    }
+
+    // Documents déposés à l'envers (l'« entrée » est datée après la « sortie ») : arrêt avant la comparaison, la partie la plus
+    // coûteuse, avec un message clair ; l'écran propose d'inverser les documents et de relancer.
+    const dateDoc = (r: LectureRole) => lireDate(r.edl.dateEtatDesLieux).date;
+    const de = dateDoc(entree);
+    const ds = dateDoc(sortie);
+    if (de && ds && de.getTime() > ds.getTime()) {
+      throw new ErreurAnalyse(`${MSG_DOCUMENTS_INVERSES} : le document déposé en entrée est daté du ${de.toLocaleDateString("fr-FR", { timeZone: "UTC" })}, celui déposé en sortie du ${ds.toLocaleDateString("fr-FR", { timeZone: "UTC" })}. Inversez-les puis relancez l'analyse.`);
     }
 
     const avertissements = [...entree.avertissements, ...sortie.avertissements];

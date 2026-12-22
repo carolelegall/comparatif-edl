@@ -4,6 +4,7 @@ import { pctLocataire } from "@/src/domain/vetuste";
 import type { Comparaison } from "@/src/ia/schemas";
 import { calculerMenage, decouperTravaux, type DetailMenage, type PieceMenage } from "@/src/domain/menage";
 import { plafondPiece } from "@/src/ia/nettoyage";
+import { piecePropre } from "@/src/domain/pieces";
 import { PALIERS_DETARTRAGE, texteDetartrage, type DetailDetartrage } from "@/src/domain/detartrage";
 import type { NouvelleLigne } from "./depot";
 
@@ -56,6 +57,8 @@ export function construireLignes(
   };
 
   const ordresPieces = new Map<string, number>();
+  // Rubriques qui ne sont pas des pièces (« Relevés de compteurs »…) : rangées sous « Logement ».
+  c = { ...c, constats: c.constats.map((k) => ({ ...k, piece: piecePropre(k.piece) })) };
   for (const k of c.constats) if (!ordresPieces.has(k.piece)) ordresPieces.set(k.piece, ordresPieces.size);
 
   const compteurs = new Map<string, number>();

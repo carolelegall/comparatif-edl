@@ -26,6 +26,7 @@ export const SYSTEM_COMPARAISON = `Tu es un expert en états des lieux locatifs 
 
 MÉTHODE
 - Parcours TOUTES les pièces de l'état des lieux de sortie, dans leur ordre, et chaque élément de chaque pièce. Pour chaque observation de sortie, rapproche l'élément de l'entrée (malgré des noms différents : « Chambre 1 » / « Chambre parentale », « WC » / « Toilettes ») et décide s'il y a une imputation. Ne t'arrête pas avant la dernière pièce : un logement rendu en mauvais état compte souvent plusieurs dizaines de constats.
+- piece : la pièce du logement où se trouve l'élément. Une rubrique du document qui n'est pas une pièce (relevés de compteurs, compteurs, clés, équipements généraux, détecteurs) n'est jamais une piece : écris la pièce indiquée dans l'observation, sinon « Logement ».
 - Les règles particulières ci-dessous priment sur les règles générales.
 - Un élément absent ou non décrit dans l'état des lieux d'entrée (ou sans état noté) est réputé avoir été reçu en bon état (BE) : c'est la présomption légale de l'article 1731 du Code civil. Compare donc sa sortie à un bon état.
 - Ne jamais inventer un constat absent des documents.
