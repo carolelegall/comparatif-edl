@@ -50,9 +50,9 @@ export default function Presentation() {
   return (
     <div className="min-h-screen bg-background">
       <header className="bg-sidebar">
-        <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-4 py-4 sm:px-6">
+        <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-4 py-5 sm:px-6 sm:py-6">
           {/* eslint-disable-next-line @next/next/no-img-element -- petite image statique */}
-          <img src="/marque/logo-chiffredl.jpg" alt="chiffrEDL" width={160} height={48} className="h-auto w-36 sm:w-40" />
+          <img src="/marque/logo-chiffredl.jpg" alt="chiffrEDL" width={320} height={96} className="h-auto w-52 sm:w-72" />
           <Link href="/connexion" className="rounded-md border border-sidebar-foreground/30 px-3 py-1.5 text-sm text-sidebar-foreground hover:bg-sidebar-foreground/10">
             Se connecter
           </Link>
@@ -97,7 +97,7 @@ export default function Presentation() {
         <section className="bg-card py-14" aria-labelledby="atouts">
           <div className="mx-auto grid max-w-5xl gap-8 px-4 sm:px-6 md:grid-cols-2 md:items-center">
             <div>
-              <h2 id="atouts" className="text-2xl font-semibold tracking-tight">Pour tous ceux qui font des états des lieux</h2>
+              <h2 id="atouts" className="text-2xl font-semibold tracking-tight">Que vous gériez un logement ou des centaines</h2>
               <p className="mt-3 text-muted-foreground">
                 Agences, gestionnaires, propriétaires bailleurs, experts : chiffrEDL ne remplace pas votre logiciel d&apos;état des lieux,
                 il s&apos;occupe de la partie la plus longue, le chiffrage des réparations locatives au départ du locataire.
