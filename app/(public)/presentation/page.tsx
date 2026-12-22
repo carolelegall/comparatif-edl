@@ -20,7 +20,7 @@ const ETAPES = [
   {
     icone: FileUp,
     titre: "Déposez les deux états des lieux",
-    texte: "L'état des lieux d'entrée et celui de sortie, en PDF, quel que soit le logiciel qui les a produits. Les photos sont reprises automatiquement.",
+    texte: "L'état des lieux d'entrée et celui de sortie, en PDF, quel que soit le logiciel qui les a produits, même s'ils viennent de deux logiciels différents. Les photos sont reprises automatiquement.",
   },
   {
     icone: ScanSearch,
@@ -105,7 +105,7 @@ export default async function Presentation() {
               <h2 id="atouts" className="text-2xl font-semibold tracking-tight">Que vous gériez un logement ou des centaines</h2>
               <p className="mt-3 text-muted-foreground">
                 Agences, gestionnaires, propriétaires bailleurs, experts : chiffrEDL ne remplace pas votre logiciel d&apos;état des lieux,
-                il s&apos;occupe de la partie la plus longue, le chiffrage des réparations locatives au départ du locataire.
+                il s&apos;occupe de la partie la plus longue, le chiffrage des réparations locatives au départ du locataire. Il fonctionne avec les états des lieux de tous les logiciels, et même avec un état des lieux d&apos;entrée et un de sortie faits avec deux outils différents.
               </p>
             </div>
             <ul className="space-y-3">
