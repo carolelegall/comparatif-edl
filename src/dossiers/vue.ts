@@ -45,6 +45,8 @@ export type DossierVue = {
   adresseLogement: string | null;
   locataireNom: string | null;
   proprietaireNom: string | null;
+  /** Nom donné par l'agence (null : l'adresse fait office de nom). */
+  nom: string | null;
   nouvelleAdresse: string | null;
   /** « AAAA-MM-JJ » */
   dateEntree: string | null;

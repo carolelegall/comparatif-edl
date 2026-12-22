@@ -10,14 +10,14 @@ export const dynamic = "force-dynamic";
 export const GET = avecSession(async (s, req: Request, ctx: { params: Promise<{ id: string }> }) => {
   const { id } = await ctx.params;
   try {
-    const dossier = await prisma.dossier.findFirst({ where: { id, agenceId: s.agenceId }, select: { adresseLogement: true } });
+    const dossier = await prisma.dossier.findFirst({ where: { id, agenceId: s.agenceId }, select: { adresseLogement: true, nom: true } });
     if (!dossier) throw new NonTrouve("Dossier introuvable");
     const document = new URL(req.url).searchParams.get("document") === "securite" ? "securite" : "imputations";
     const pdf = await genererPdf(s.agenceId, id, req.signal, document);
     return new Response(new Uint8Array(pdf), {
       headers: {
         "Content-Type": "application/pdf",
-        "Content-Disposition": contentDispositionPdf(nomFichierPdf(dossier.adresseLogement, new Date(), document === "securite" ? "Proprietaire" : "Imputations")),
+        "Content-Disposition": contentDispositionPdf(nomFichierPdf(dossier.nom ?? dossier.adresseLogement, new Date(), document === "securite" ? "Proprietaire" : "Chiffrage")),
         "Content-Length": String(pdf.length),
         "Cache-Control": "no-store",
       },

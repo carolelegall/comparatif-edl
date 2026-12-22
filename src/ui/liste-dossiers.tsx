@@ -73,12 +73,13 @@ export function ListeDossiers({ dossiers, filtre, rangement = "ACTIFS" }: { doss
               <TableRow key={d.id} className="relative">
                 <TableCell className="font-medium">
                   {rangement === "CORBEILLE" ? (
-                    d.adresseLogement ?? "Adresse non renseignée"
+                    d.nom ?? d.adresseLogement ?? "Adresse non renseignée"
                   ) : (
                     <Link href={`/dossiers/${d.id}`} className="outline-none after:absolute after:inset-0 focus-visible:underline">
-                      {d.adresseLogement ?? "Adresse non renseignée"}
+                      {d.nom ?? d.adresseLogement ?? "Adresse non renseignée"}
                     </Link>
                   )}
+                  {d.nom && d.adresseLogement && <span className="block text-xs font-normal text-muted-foreground">{d.adresseLogement}</span>}
                 </TableCell>
                 <TableCell className="text-muted-foreground">{d.proprietaireNom ?? "—"}</TableCell>
                 <TableCell className="text-muted-foreground">{d.locataireNom ?? "—"}</TableCell>

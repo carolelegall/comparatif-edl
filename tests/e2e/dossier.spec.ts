@@ -400,6 +400,19 @@ test.describe("Écran du dossier", () => {
     expect((await prisma.dossier.findUniqueOrThrow({ where: { id: d.id } })).dateSortie).not.toBeNull();
   });
 
+  test("nom du dossier : titre de l'écran, de l'onglet et nom du PDF téléchargé", async ({ page, agence }) => {
+    const d = await agence.semerDetaille();
+    await page.goto(`/dossiers/${d.id}`);
+    await page.getByRole("button", { name: /^Nom du dossier/ }).click();
+    await page.getByRole("textbox", { name: /^Nom du dossier/ }).fill("Dupont — sortie décembre");
+    await page.keyboard.press("Enter");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Dupont — sortie décembre");
+    await page.reload();
+    await expect(page).toHaveTitle(/Dupont — sortie décembre/);
+    const [t] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Télécharger le PDF" }).click()]);
+    expect(t.suggestedFilename()).toMatch(/^Chiffrage-Dupont-sortie-decembre-\d{4}-\d{2}-\d{2}\.pdf$/);
+  });
+
   test("ajouter une ligne et une pièce, supprimer une ligne, replier une pièce", async ({ page, agence }) => {
     const d = await agence.semerDetaille();
     await page.goto(`/dossiers/${d.id}`);

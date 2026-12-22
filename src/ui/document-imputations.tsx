@@ -168,7 +168,7 @@ export function DocumentImputations({ agenceNom, logoSrc, identite, etat, images
             <p className="agence">{agenceNom}</p>
           </div>
           <div className="titre">
-            <h1>Imputations locatives</h1>
+            <h1>Chiffrage estimatif</h1>
             <p>Établi le {editeLe}</p>
           </div>
         </div>

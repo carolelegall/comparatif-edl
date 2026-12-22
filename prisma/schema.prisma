@@ -199,6 +199,8 @@ model Dossier {
   analyse           Analyse           @default(EN_ATTENTE)
   erreurAnalyse     String?
   avertissements    Json              @default("[]")
+  /// Nom donné par l'agence (titre du dossier et nom des PDF) ; à défaut, l'adresse du logement.
+  nom               String?
   adresseLogement   String?
   locataireNom      String?
   proprietaireNom   String?

@@ -181,6 +181,7 @@ export type ModificationEntete = {
   adresseLogement?: string | null;
   locataireNom?: string | null;
   proprietaireNom?: string | null;
+  nom?: string | null;
   nouvelleAdresse?: string | null;
   dateEntree?: Date | null;
   dateSortie?: Date | null;
@@ -188,7 +189,7 @@ export type ModificationEntete = {
 };
 
 const CHAMP_A_VERIFIER: Record<keyof ModificationEntete, string> = {
-  adresseLogement: "adresseLogement", locataireNom: "locataireNom", proprietaireNom: "proprietaireNom", nouvelleAdresse: "nouvelleAdresse",
+  nom: "nom", adresseLogement: "adresseLogement", locataireNom: "locataireNom", proprietaireNom: "proprietaireNom", nouvelleAdresse: "nouvelleAdresse",
   dateEntree: "dateEntree", dateSortie: "dateSortie", depot: "depotCentimes",
 };
 
@@ -208,6 +209,7 @@ export async function modifierEntete(
     if (m.adresseLogement !== undefined) data.adresseLogement = m.adresseLogement;
     if (m.locataireNom !== undefined) data.locataireNom = m.locataireNom;
     if (m.proprietaireNom !== undefined) data.proprietaireNom = m.proprietaireNom;
+    if (m.nom !== undefined) data.nom = m.nom;
     if (m.nouvelleAdresse !== undefined) data.nouvelleAdresse = m.nouvelleAdresse;
     if (m.dateEntree !== undefined) data.dateEntree = m.dateEntree;
     if (m.dateSortie !== undefined) data.dateSortie = m.dateSortie;

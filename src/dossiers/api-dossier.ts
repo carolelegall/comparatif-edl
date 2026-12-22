@@ -22,6 +22,7 @@ const entete = z
     adresseLogement: texteOptionnel(300),
     locataireNom: texteOptionnel(200),
     proprietaireNom: texteOptionnel(200),
+    nom: texteOptionnel(120),
     nouvelleAdresse: texteOptionnel(300),
     dateEntree: date.nullable(),
     dateSortie: date.nullable(),

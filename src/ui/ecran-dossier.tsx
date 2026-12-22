@@ -171,7 +171,7 @@ export function EcranDossier({ initial, empreinte }: { initial: EtatDossierVue; 
           <ArrowLeft className="size-4" aria-hidden /> Dossiers
         </Link>
         <div className="flex flex-wrap items-center gap-3">
-          <h1 className="text-2xl font-semibold tracking-tight">{dossier.adresseLogement ?? "Adresse non renseignée"}</h1>
+          <h1 className="text-2xl font-semibold tracking-tight">{dossier.nom ?? dossier.adresseLogement ?? "Adresse non renseignée"}</h1>
           <Badge data-testid="statut" variant={statut.variante}>{statut.libelle}</Badge>
           <p aria-live="polite" className="ml-auto flex items-center gap-1.5 text-xs text-muted-foreground">
             {enCours > 0 ? (

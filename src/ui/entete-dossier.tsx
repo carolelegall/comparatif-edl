@@ -46,7 +46,7 @@ export function EnteteDossier({ dossier: d, modifier }: Props) {
   const { annees, erreur } = dureeOccupationAnnees(dateDe(d.dateEntree), dateDe(d.dateSortie));
   const vide = <span className="text-muted-foreground">à compléter</span>;
 
-  const texte = (nom: "adresseLogement" | "locataireNom" | "proprietaireNom" | "nouvelleAdresse", libelle: string, large = false) => (
+  const texte = (nom: "nom" | "adresseLogement" | "locataireNom" | "proprietaireNom" | "nouvelleAdresse", libelle: string, large = false) => (
     <Champ nom={nom} libelle={libelle} aVerifier={verif(nom)} large={large}>
       <CelluleEditable
         etiquette={libelle} className="font-medium" affichage={d[nom] ?? vide} texteAccessible={d[nom] ?? "à compléter"}
@@ -68,6 +68,7 @@ export function EnteteDossier({ dossier: d, modifier }: Props) {
   return (
     <section aria-label="Informations du dossier" className="rounded-xl border bg-secondary p-5">
       <div className="grid gap-x-6 gap-y-4 sm:grid-cols-2 lg:grid-cols-4">
+        {texte("nom", "Nom du dossier (titre et nom du PDF)", true)}
         {texte("adresseLogement", "Adresse du logement", true)}
         {texte("proprietaireNom", "Propriétaire")}
         {texte("locataireNom", "Locataire")}

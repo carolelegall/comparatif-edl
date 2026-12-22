@@ -55,7 +55,7 @@ test.describe("Impression et PDF", () => {
     // A4 portrait, titre du document = adresse du logement.
     const infos = infosPdf(pdf);
     expect(infos).toMatch(/Page size:\s+59[45]\.\d+ x 84[12]\.\d+ pts \(A4\)/);
-    expect(infos).toMatch(/Title:\s+Imputations – 12 rue des Lilas, 44000 Nantes/);
+    expect(infos).toMatch(/Title:\s+Chiffrage estimatif – 12 rue des Lilas, 44000 Nantes/);
     expect(nombreImages(pdf)).toBe(2); // les deux photos de la ligne « Murs »
     expect(texte).toContain("Entrée : BE");
     expect(texte).toContain("Sortie : ME");
@@ -206,7 +206,7 @@ test.describe("Impression et PDF", () => {
   test("page d'impression avec session : pas d'en-tête d'application, 404 pour une autre agence", async ({ agence, page }) => {
     const d = await agence.semerDetaille();
     await page.goto(`/dossiers/${d.id}/imprimer`);
-    await expect(page.getByRole("heading", { name: "Imputations locatives" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Chiffrage estimatif" })).toBeVisible();
     await expect(page.getByRole("link", { name: "Dossiers" })).toHaveCount(0);
     await expect(page.getByRole("button", { name: /Déconnexion|Se déconnecter/ })).toHaveCount(0);
 
@@ -226,7 +226,7 @@ test.describe("Impression et PDF", () => {
     expect(r.headers()["content-type"]).toBe("application/pdf");
     expect(r.headers()["cache-control"]).toBe("no-store");
     const disp = r.headers()["content-disposition"];
-    expect(disp).toMatch(/^attachment; filename="Imputations-12-rue-des-Lilas-44000-Nantes-\d{4}-\d{2}-\d{2}\.pdf"; filename\*=UTF-8''/);
+    expect(disp).toMatch(/^attachment; filename="Chiffrage-12-rue-des-Lilas-44000-Nantes-\d{4}-\d{2}-\d{2}\.pdf"; filename\*=UTF-8''/);
     expect((await r.body()).subarray(0, 4).toString()).toBe("%PDF");
 
     const anonyme = await playwright.request.newContext({ baseURL: baseURL! });
@@ -239,7 +239,7 @@ test.describe("Impression et PDF", () => {
     const d = await agence.semerDetaille();
     await page.goto(`/dossiers/${d.id}`);
     const [telechargement] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Télécharger le PDF" }).click()]);
-    expect(telechargement.suggestedFilename()).toMatch(/^Imputations-12-rue-des-Lilas-44000-Nantes-\d{4}-\d{2}-\d{2}\.pdf$/);
+    expect(telechargement.suggestedFilename()).toMatch(/^Chiffrage-12-rue-des-Lilas-44000-Nantes-\d{4}-\d{2}-\d{2}\.pdf$/);
 
     const lien = page.getByRole("link", { name: "Imprimer" });
     await expect(lien).toHaveAttribute("href", `/dossiers/${d.id}/imprimer?imprimer=1`);
@@ -263,7 +263,7 @@ test.describe("Impression et PDF", () => {
         liberer();
       })(),
     ]);
-    expect(telechargement.suggestedFilename()).toMatch(/^Imputations-12-rue-des-Lilas-44000-Nantes-\d{4}-\d{2}-\d{2}\.pdf$/);
+    expect(telechargement.suggestedFilename()).toMatch(/^Chiffrage-12-rue-des-Lilas-44000-Nantes-\d{4}-\d{2}-\d{2}\.pdf$/);
     await expect(page.getByRole("button", { name: "Télécharger le PDF" })).toBeEnabled();
   });
 

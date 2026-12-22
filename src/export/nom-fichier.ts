@@ -1,7 +1,7 @@
 const fmtJour = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris", year: "numeric", month: "2-digit", day: "2-digit" });
 
-/** `Imputations-<adresse>-<date>.pdf` : adresse en ASCII (accents retirés, le reste en tirets, 60 caractères), date du jour à Paris. */
-export function nomFichierPdf(adresse: string | null, maintenant: Date = new Date(), prefixe = "Imputations"): string {
+/** `Chiffrage-<nom du dossier ou adresse>-<date>.pdf` : texte en ASCII (accents retirés, le reste en tirets, 60 caractères), date du jour à Paris. */
+export function nomFichierPdf(adresse: string | null, maintenant: Date = new Date(), prefixe = "Chiffrage"): string {
   const slug = (adresse ?? "")
     .normalize("NFD")
     .replace(/\p{Diacritic}/gu, "")

@@ -35,6 +35,7 @@ export type DonneesDossier = {
   adresseLogement?: string | null;
   locataireNom?: string | null;
   proprietaireNom?: string | null;
+  nom?: string | null;
   nouvelleAdresse?: string | null;
   dateEntree?: Date | null;
   dateSortie?: Date | null;
@@ -45,7 +46,7 @@ export type DonneesDossier = {
   analyseDemandeeLe?: Date | null;
 };
 const CHAMPS_DOSSIER = [
-  "statut", "analyse", "erreurAnalyse", "avertissements", "adresseLogement", "locataireNom", "proprietaireNom",
+  "statut", "analyse", "erreurAnalyse", "avertissements", "adresseLogement", "locataireNom", "proprietaireNom", "nom",
   "nouvelleAdresse", "dateEntree", "dateSortie", "depotCentimes", "champsAVerifier", "resultatIA",
   "analyseTermineeLe", "analyseDemandeeLe",
 ] as const;
@@ -117,6 +118,7 @@ export function listerDossiers(
               { adresseLogement: { contains: q, mode: "insensitive" } },
               { locataireNom: { contains: q, mode: "insensitive" } },
               { proprietaireNom: { contains: q, mode: "insensitive" } },
+              { nom: { contains: q, mode: "insensitive" } },
             ],
           }
         : {}),
