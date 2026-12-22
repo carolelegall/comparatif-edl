@@ -17,7 +17,7 @@ import type { Executer } from "./photos-ligne";
 import { PointsSecurite } from "./points-securite";
 import { Recapitulatif } from "./recapitulatif";
 import { SupprimerDossier } from "./supprimer-dossier";
-import { TableauImputations } from "./tableau-imputations";
+import { TableauImputations, type PosteChoix } from "./tableau-imputations";
 
 const STATUTS = {
   A_TRAITER: { libelle: "Créé", variante: "outline" },
@@ -31,7 +31,7 @@ const trier2 = (l: Suivi<LigneVue>[]) => [...l].sort((a, b) => a.confirme.ordreP
  * Écran d'un dossier : l'état vient du serveur, chaque modification est envoyée à l'API puis remplacée par la
  * réponse du serveur (source de vérité). Le récapitulatif et les sous-totaux sont recalculés ici, à chaque rendu.
  */
-export function EcranDossier({ initial, empreinte }: { initial: EtatDossierVue; empreinte: string }) {
+export function EcranDossier({ initial, empreinte, postes = [] }: { initial: EtatDossierVue; empreinte: string; postes?: PosteChoix[] }) {
   const router = useRouter();
   // À chaque ouverture (y compris par le bouton « retour », qui réaffiche une copie ancienne de la page) : relire le
   // serveur, pour ne jamais montrer un dossier dépassé (lignes ajoutées ou modifiées ensuite).
@@ -127,8 +127,8 @@ export function EcranDossier({ initial, empreinte }: { initial: EtatDossierVue; 
     },
   };
 
-  async function ajouterLigne(piece: string) {
-    const r = await executer(() => appelerApi<{ ligne: LigneVue }>(`/api/dossiers/${dossier.id}/lignes`, { method: "POST", json: { piece } }));
+  async function ajouterLigne(piece: string, options: { posteId?: string; element?: string } = {}) {
+    const r = await executer(() => appelerApi<{ ligne: LigneVue }>(`/api/dossiers/${dossier.id}/lignes`, { method: "POST", json: { piece, ...options } }));
     if (r.ok) setSuivis((ss) => trier2([...ss, creerSuivi(r.valeur.ligne)]));
     return r.ok;
   }
@@ -199,7 +199,7 @@ export function EcranDossier({ initial, empreinte }: { initial: EtatDossierVue; 
             pieces={[...new Set(lignes.map((l) => l.piece))]} avantPdf={attendreEnregistrements}
             onLigneAjoutee={(l) => setSuivis((ss) => trier2([...ss, creerSuivi(l)]))}
           />
-          <TableauImputations lignes={lignes} photosDossier={photosDossier} actions={actions} ajouterLigne={ajouterLigne} />
+          <TableauImputations lignes={lignes} photosDossier={photosDossier} actions={actions} ajouterLigne={ajouterLigne} postes={postes} />
           <AutresRetenues retenues={retenues} ajouter={ajouterRetenue} supprimer={supprimerRetenue} />
           <SupprimerDossier supprimer={supprimerDossier} />
         </div>

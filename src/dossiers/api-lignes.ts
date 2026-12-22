@@ -52,12 +52,16 @@ const modification = z
 export const patcherLigne = (agenceId: string, ligneId: string, req: Request) =>
   repondre(async () => ({ ligne: await modifierLigne(agenceId, ligneId, await lireJson(req, modification)) }));
 
-const nouvelleLigne = z.strictObject({ piece: texteObligatoire(100) });
+const nouvelleLigne = z.strictObject({
+  piece: texteObligatoire(100),
+  posteId: z.string().min(1).max(64).optional(),
+  element: z.string().trim().max(200).optional(),
+});
 
 export const ajouterLigneApi = (agenceId: string, dossierId: string, req: Request) =>
   repondre(async () => {
-    const { piece } = await lireJson(req, nouvelleLigne);
-    return { ligne: await ajouterLigneVierge(agenceId, dossierId, piece) };
+    const { piece, ...options } = await lireJson(req, nouvelleLigne);
+    return { ligne: await ajouterLigneVierge(agenceId, dossierId, piece, options) };
   });
 
 export const supprimerLigneApi = (agenceId: string, ligneId: string) =>

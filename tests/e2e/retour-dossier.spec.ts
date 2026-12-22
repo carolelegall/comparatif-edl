@@ -4,7 +4,7 @@ test("lignes ajoutées : visibles en revenant dans le dossier (lien puis retour 
   const d = await agence.semerDetaille();
   await page.goto(`/dossiers/${d.id}`);
   await page.getByRole("button", { name: "+ Ajouter une pièce" }).click();
-  await page.getByLabel("Nom de la pièce").fill("Entrée");
+  await page.getByLabel("Pièce", { exact: true }).selectOption("Entrée");
   await page.getByRole("button", { name: "Créer la pièce" }).click();
   await expect(page.getByTestId("ligne")).toHaveCount(5);
   await page.getByRole("link", { name: "Dossiers" }).first().click();

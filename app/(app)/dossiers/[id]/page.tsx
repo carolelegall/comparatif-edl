@@ -4,6 +4,7 @@ import { sessionCourante } from "@/src/auth/session";
 import { majDossier } from "@/src/dossiers/depot";
 import { empreinteEtat, lireEtatDossier } from "@/src/dossiers/vue-serveur";
 import { prisma } from "@/src/db";
+import { postesAgence } from "@/src/bibliotheque/postes";
 import { etatAnalyseEffectif, statutApresOuverture } from "@/src/domain/statuts";
 import { EcranDossier } from "@/src/ui/ecran-dossier";
 import { ProgressionAnalyse } from "@/src/ui/progression-analyse";
@@ -36,5 +37,9 @@ export default async function PageDossier({ params }: { params: Promise<{ id: st
   // La clé change dès que les données changent : un écran affiché depuis une copie ancienne (bouton « retour » du
   // navigateur) est remplacé par l'état à jour quand l'écran relit le serveur à son ouverture.
   const cle = empreinteEtat(etat);
-  return <EcranDossier key={cle} initial={etat} empreinte={cle} />;
+  // Postes de la bibliothèque de l'agence, pour ajouter une ligne à partir d'un poste.
+  const postes = (await postesAgence(session.agenceId))
+    .map((p) => ({ id: p.id, libelle: p.libelle, domaine: p.domaine }))
+    .sort((a, b) => a.libelle.localeCompare(b.libelle, "fr"));
+  return <EcranDossier key={cle} initial={etat} empreinte={cle} postes={postes} />;
 }

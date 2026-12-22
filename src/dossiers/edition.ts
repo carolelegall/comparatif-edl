@@ -154,8 +154,16 @@ async function recalculerDetartrage(
   return data;
 }
 
-/** Ajoute une ligne vierge à la fin d'une pièce (la pièce est créée si elle n'existe pas). */
-export async function ajouterLigneVierge(agenceId: string, dossierId: string, piece: string): Promise<LigneVue> {
+/**
+ * Ajoute une ligne à la fin d'une pièce (la pièce est créée si elle n'existe pas). Avec un poste de la bibliothèque de
+ * l'agence, les travaux, le domaine, l'unité, le prix et la vétusté en sont repris ; sinon, ligne vierge.
+ */
+export async function ajouterLigneVierge(
+  agenceId: string,
+  dossierId: string,
+  piece: string,
+  options: { posteId?: string; element?: string } = {},
+): Promise<LigneVue> {
   const dossier = await prisma.dossier.findFirst({
     where: { id: dossierId, agenceId },
     select: { dateEntree: true, dateSortie: true, lignes: { select: { piece: true, ordrePiece: true, ordre: true } } },
@@ -164,13 +172,20 @@ export async function ajouterLigneVierge(agenceId: string, dossierId: string, pi
   const dansPiece = dossier.lignes.filter((x) => x.piece === piece);
   const ordrePiece = dansPiece[0]?.ordrePiece ?? Math.max(-1, ...dossier.lignes.map((x) => x.ordrePiece)) + 1;
   const ordre = Math.max(-1, ...dansPiece.map((x) => x.ordre)) + 1;
-  const categorie = await prisma.categorieVetuste.findUnique({ where: { code: "DEFAUT" } });
+  const poste = options.posteId ? await posteAgenceParId(agenceId, options.posteId) : null;
+  if (options.posteId && !poste) throw new NonTrouve("Poste introuvable");
+  const categorie = poste
+    ? await prisma.categorieVetuste.findUniqueOrThrow({ where: { id: poste.categorieId } })
+    : await prisma.categorieVetuste.findUnique({ where: { code: "DEFAUT" } });
   if (!categorie) throw new Error("Catégorie de vétusté par défaut introuvable");
   const { annees } = dureeOccupationAnnees(dossier.dateEntree, dossier.dateSortie);
   const creee = await ajouterLigne(agenceId, dossierId, {
-    piece, ordrePiece, ordre, element: "Nouvel élément", etatEntree: "BE", etatSortie: "ME",
-    travaux: "À préciser", domaine: "Divers", categorieId: categorie.id, quantite: 1, unite: "u", origine: "MODIFIE",
-    pctLocataire: pctLocataire(categorie, "BE", annees),
+    piece, ordrePiece, ordre, element: options.element?.trim() || "Nouvel élément", etatEntree: "BE", etatSortie: "ME",
+    travaux: poste?.libelle ?? "À préciser", domaine: poste?.domaine ?? "Divers", categorieId: categorie.id, quantite: 1,
+    unite: poste?.unite ?? "u", pctLocataire: pctLocataire(categorie, "BE", annees),
+    ...(poste
+      ? { posteId: poste.id, surDevis: poste.surDevisParDefaut, prixUnitaireCentimes: poste.surDevisParDefaut ? null : poste.prixCentimes, origine: poste.surDevisParDefaut ? "SUR_DEVIS" : "BIBLIOTHEQUE" }
+      : { origine: "MODIFIE" as const }),
   });
   const vue = await lireLigneVue(agenceId, creee.id);
   if (!vue) throw new NonTrouve("Ligne introuvable");

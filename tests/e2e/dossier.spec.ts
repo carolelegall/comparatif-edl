@@ -417,10 +417,18 @@ test.describe("Écran du dossier", () => {
     const d = await agence.semerDetaille();
     await page.goto(`/dossiers/${d.id}`);
 
+    // Ligne à partir d'un poste de la bibliothèque : travaux repris du poste.
     await groupe(page, "Salon").getByRole("button", { name: "+ Ajouter une ligne" }).click();
+    const libelle = await page.locator("#postes-bibliotheque option").first().getAttribute("value");
+    expect(libelle).toBeTruthy();
+    await page.getByRole("textbox", { name: "Élément (facultatif)" }).fill("Plinthes");
+    await page.getByLabel("Poste de la bibliothèque").fill(libelle!);
+    await page.getByRole("button", { name: "Ajouter la ligne" }).click();
     await expect(page.getByTestId("ligne")).toHaveCount(5);
+    await expect(ligne(page, "Plinthes")).toContainText(libelle!);
+    // Pièce choisie dans le menu déroulant.
     await page.getByRole("button", { name: "+ Ajouter une pièce" }).click();
-    await page.getByLabel("Nom de la pièce").fill("Chambre 1");
+    await page.getByLabel("Pièce", { exact: true }).selectOption("Chambre 1");
     await page.getByRole("button", { name: "Créer la pièce" }).click();
     await expect(groupe(page, "Chambre 1")).toBeVisible();
     await expect(page.getByTestId("ligne")).toHaveCount(6);
@@ -432,9 +440,10 @@ test.describe("Écran du dossier", () => {
     await expect(ligne(page, "Robinet")).toHaveCount(0);
     await expect(groupe(page, "Cuisine").getByTestId("sous-total")).toHaveText(euros("50,00"));
 
+    const sousTotal = await groupe(page, "Salon").getByTestId("sous-total").textContent();
     await groupe(page, "Salon").getByRole("button", { name: /^Replier/ }).click();
     await expect(ligne(page, "Murs")).toHaveCount(0);
-    await expect(groupe(page, "Salon").getByTestId("sous-total")).toHaveText(euros("27,00"));
+    await expect(groupe(page, "Salon").getByTestId("sous-total")).toHaveText(sousTotal!);
     await groupe(page, "Salon").getByRole("button", { name: /^Déplier/ }).click();
     await expect(ligne(page, "Murs")).toBeVisible();
   });
