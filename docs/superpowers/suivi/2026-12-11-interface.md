@@ -108,3 +108,4 @@ Connexion faible : enregistrer et pousser après chaque étape.
 - Inscription et présentation FERMÉES (INSCRIPTION_OUVERTE absent du .env serveur) : à ouvrir quand les prix seront fixés (après ~1 mois de test). Paiement en ligne à faire.
 - E-mails : MX passés chez ImprovMX (gratuit) ; ImprovMX a reçu et transféré 2 messages. Tests faits depuis Gmail (Gmail les range dans « Envoyés ») : refaire un test depuis Outlook.
 - À faire avant ouverture : authentifier le domaine dans Brevo (SPF/DKIM) pour que codes et invitations n'arrivent pas en spam.
+- Commercialisation (plus tard) : référencement Google (page de présentation indexable, sitemap/robots, Google Search Console, fiche Google), prix des formules après ~20 analyses de test variées, paiement en ligne.
