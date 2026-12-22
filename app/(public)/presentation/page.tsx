@@ -1,13 +1,17 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CheckCircle2, FileDown, FileUp, ScanSearch, SlidersHorizontal } from "lucide-react";
+import { redirect } from "next/navigation";
 import { LiensLegaux } from "@/src/ui/liens-legaux";
+import { accesPublic } from "@/src/auth/acces-public";
 
 export const metadata: Metadata = {
   title: "chiffrEDL — le chiffrage de vos états des lieux de sortie",
   description:
     "Déposez l'état des lieux d'entrée et celui de sortie : chiffrEDL compare chaque pièce, chiffre les réparations avec vos prix et applique la vétusté.",
 };
+
+export const dynamic = "force-dynamic";
 
 const CONTACT = "contact@comparatif-edl.fr";
 const INSCRIPTION = "/inscription";
@@ -46,7 +50,8 @@ const classeBoutonPrincipal =
   "inline-flex items-center justify-center rounded-md bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground shadow-sm transition-colors hover:bg-primary/90";
 
 /** Page de présentation publique : ce que voient les visiteurs non connectés en arrivant sur le site. */
-export default function Presentation() {
+export default async function Presentation() {
+  if (!(await accesPublic())) redirect("/connexion");
   return (
     <div className="min-h-screen bg-background">
       <header className="bg-sidebar">

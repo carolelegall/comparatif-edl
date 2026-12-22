@@ -40,6 +40,7 @@ export default defineConfig({
     env: {
       DATABASE_URL,
       IA_FAUSSE: "1",
+      INSCRIPTION_OUVERTE: "1",
       APP_SECRET,
       // Connexion réelle : le code part par SMTP vers le serveur de capture démarré dans globalSetup.ts.
       SMTP_HOST: "127.0.0.1",

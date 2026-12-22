@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { NextRequest } from "next/server";
 import { beforeEach, describe, expect, test } from "vitest";
 import { prisma } from "@/src/db";
 import { inscrire } from "@/src/auth/inscription";
@@ -59,5 +60,25 @@ describe("essai gratuit", () => {
     const a = await agence(false, 500);
     expect(await etatEssai(a.id)).toEqual({ essai: false });
     expect(await analysePermise(a.id)).toBe(true);
+  });
+});
+
+describe("interrupteur de l'inscription", () => {
+  const demande = () =>
+    new NextRequest("http://x/api/auth/inscription", {
+      method: "POST", headers: { "content-type": "application/json" },
+      body: JSON.stringify({ nom: "Test", email: `${randomUUID()}@test.fr`, cgu: true }),
+    });
+  test("fermée par défaut, ouverte avec INSCRIPTION_OUVERTE=1", async () => {
+    const { POST } = await import("@/app/api/auth/inscription/route");
+    const avant = process.env.INSCRIPTION_OUVERTE;
+    try {
+      delete process.env.INSCRIPTION_OUVERTE;
+      expect((await POST(demande())).status).toBe(404);
+      process.env.INSCRIPTION_OUVERTE = "1";
+      expect((await POST(demande())).status).toBe(200);
+    } finally {
+      if (avant === undefined) delete process.env.INSCRIPTION_OUVERTE; else process.env.INSCRIPTION_OUVERTE = avant;
+    }
   });
 });

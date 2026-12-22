@@ -49,3 +49,9 @@ export function verifierConfiguration(): void {
   const p = problemesConfiguration();
   if (p.length > 0) throw new Error(`Configuration incomplète ou invalide (fichier .env) :\n - ${p.join("\n - ")}`);
 }
+
+/**
+ * Inscription en ligne et page de présentation ouvertes au public (INSCRIPTION_OUVERTE=1 dans .env).
+ * Fermées par défaut : les visiteurs arrivent sur la connexion ; les administratrices peuvent les prévisualiser.
+ */
+export const inscriptionOuverte = () => env("INSCRIPTION_OUVERTE") === "1";

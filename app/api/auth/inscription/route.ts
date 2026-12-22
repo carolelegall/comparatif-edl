@@ -1,8 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { estJson, ipClient } from "@/src/auth/http";
 import { inscrire } from "@/src/auth/inscription";
+import { inscriptionOuverte } from "@/src/config/env";
 
 export async function POST(req: NextRequest) {
+  if (!inscriptionOuverte()) return NextResponse.json({ erreur: "L'inscription en ligne n'est pas encore ouverte." }, { status: 404 });
   if (!estJson(req)) return NextResponse.json({ erreur: "Requête invalide." }, { status: 415 });
   const corps = await req.json().catch(() => null);
   if (!corps || typeof corps.nom !== "string" || typeof corps.email !== "string" || corps.cgu !== true) {
