@@ -93,6 +93,7 @@ model Agence {
   consommationsIA        ConsommationIA[]
   postes                 Poste[]
   prixAgence             PrixAgence[]
+  vetusteAgence          VetusteAgence[]
 }
 
 model Session {
@@ -148,6 +149,26 @@ model CategorieVetuste {
   modifie        Boolean     @default(false)
   postes         Poste[]
   lignes         Ligne[]
+  vetusteAgence  VetusteAgence[]
+}
+
+/// Grille de vétusté propre à une agence pour une catégorie commune (absente : l'agence suit la grille commune).
+model VetusteAgence {
+  id                 String           @id @default(cuid())
+  agenceId           String
+  agence             Agence           @relation(fields: [agenceId], references: [id], onDelete: Cascade)
+  categorieId        String
+  categorie          CategorieVetuste @relation(fields: [categorieId], references: [id], onDelete: Cascade)
+  dureeVieAns        Int?
+  franchiseAns       Float?
+  tauxAnnuel         Float?
+  partResiduelle     Float?
+  /// Nouvelles valeurs communes proposées par une administratrice, en attente de l'accord de l'agence.
+  propositionValeurs Json?
+  propositionLe      DateTime?
+  majLe              DateTime         @updatedAt
+
+  @@unique([agenceId, categorieId])
 }
 
 model Poste {

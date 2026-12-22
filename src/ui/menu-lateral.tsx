@@ -55,8 +55,8 @@ export function CarteAgence({ agenceNom }: { agenceNom: string }) {
 }
 
 export function MenuLateral({
-  agenceNom, corbeille, propositions = 0, administrateur = false,
-}: { agenceNom: string; corbeille: number; propositions?: number; administrateur?: boolean }) {
+  agenceNom, corbeille, propositions = 0, propositionsVetuste = 0, administrateur = false,
+}: { agenceNom: string; corbeille: number; propositions?: number; propositionsVetuste?: number; administrateur?: boolean }) {
   const chemin = usePathname();
   const actif = (href: string) => (href === "/" ? chemin === "/" || chemin.startsWith("/dossiers") : chemin.startsWith(href));
   const groupes: { titre: string; entrees: Entree[] }[] = [
@@ -75,6 +75,7 @@ export function MenuLateral({
         { href: "/compte", libelle: "Mon compte", icone: UserCog },
         // Pastille : nouveaux prix communs proposés, à accepter ou non par l'agence.
         { href: "/bibliotheque", libelle: "Bibliothèque de prix", icone: BookOpen, badge: propositions },
+        { href: "/vetuste", libelle: "Grille de vétusté", icone: Percent, badge: propositionsVetuste },
         { href: "/abonnement", libelle: "Abonnement", icone: CreditCard },
       ],
     },
@@ -83,7 +84,7 @@ export function MenuLateral({
           titre: "Administration",
           entrees: [
             { href: "/administration/bibliotheque", libelle: "Bibliothèque commune", icone: Library },
-            { href: "/administration/vetuste", libelle: "Grille de vétusté", icone: Percent },
+            { href: "/administration/vetuste", libelle: "Grille de vétusté commune", icone: Percent },
           ],
         }]
       : []),

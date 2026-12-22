@@ -3,6 +3,7 @@ import { prisma } from "@/src/db";
 import { ErreurRequete } from "@/src/dossiers/api";
 import { NonTrouve } from "@/src/dossiers/depot";
 import { POSTES_PROTEGES } from "./postes-proteges";
+import { proposerNouvellesValeurs } from "./vetuste-agence";
 
 /** Un poste tel que l'écran « Bibliothèque » l'affiche, pour une agence. */
 export type PosteVue = {
@@ -215,7 +216,10 @@ export async function modifierCategorie(
   if (c.type === "SANS_VETUSTE" && (m.dureeVieAns !== undefined || m.franchiseAns !== undefined || m.tauxAnnuel !== undefined || m.partResiduelle !== undefined)) {
     throw new ErreurRequete(400, "Cette catégorie n'a pas de vétusté.");
   }
-  await prisma.categorieVetuste.update({ where: { id }, data: { ...m, modifie: true } });
+  await prisma.$transaction(async (tx) => {
+    const apres = await tx.categorieVetuste.update({ where: { id }, data: { ...m, modifie: true } });
+    await proposerNouvellesValeurs(tx, agenceId, c, apres);
+  });
 }
 
 /**

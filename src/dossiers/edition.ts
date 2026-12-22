@@ -1,4 +1,5 @@
 import type { Etat, Prisma } from "@prisma/client";
+import { categoriesVetusteAgence, categorieVetusteAgence } from "@/src/bibliotheque/vetuste-agence";
 import { prisma } from "@/src/db";
 import { posteAgenceParCode, posteAgenceParId } from "@/src/bibliotheque/postes";
 import { ajouterElementMenage, basculerElement, calculerMenage, lireDetailMenage, modifierTempsElement } from "@/src/domain/menage";
@@ -89,7 +90,7 @@ export async function modifierLigne(agenceId: string, ligneId: string, m: Modifi
     data.pctModifie = true;
   } else if (m.etatEntree !== undefined && !l.pctModifie) {
     const { annees } = dureeOccupationAnnees(l.dossier.dateEntree, l.dossier.dateSortie);
-    const pct = pctLocataire(l.categorie, m.etatEntree, annees);
+    const pct = pctLocataire(await categorieVetusteAgence(agenceId, l.categorie), m.etatEntree, annees);
     if (pct !== null) data.pctLocataire = pct;
   }
 
@@ -182,7 +183,7 @@ export async function ajouterLigneVierge(
   const creee = await ajouterLigne(agenceId, dossierId, {
     piece, ordrePiece, ordre, element: options.element?.trim() || "Nouvel élément", etatEntree: "BE", etatSortie: "ME",
     travaux: poste?.libelle ?? "À préciser", domaine: poste?.domaine ?? "Divers", categorieId: categorie.id, quantite: 1,
-    unite: poste?.unite ?? "u", pctLocataire: pctLocataire(categorie, "BE", annees),
+    unite: poste?.unite ?? "u", pctLocataire: pctLocataire(await categorieVetusteAgence(agenceId, categorie), "BE", annees),
     ...(poste
       ? { posteId: poste.id, surDevis: poste.surDevisParDefaut, prixUnitaireCentimes: poste.surDevisParDefaut ? null : poste.prixCentimes, origine: poste.surDevisParDefaut ? "SUR_DEVIS" : "BIBLIOTHEQUE" }
       : { origine: "MODIFIE" as const }),
@@ -242,8 +243,9 @@ export async function modifierEntete(
       );
       if (!erreur) {
         const lignes = await tx.ligne.findMany({ where: { dossierId: id, pctModifie: false }, include: { categorie: true } });
+        const grille = new Map((await categoriesVetusteAgence(agenceId, {})).map((c) => [c.id, c]));
         for (const l of lignes) {
-          const pct = pctLocataire(l.categorie, l.etatEntree, annees);
+          const pct = pctLocataire(grille.get(l.categorieId) ?? l.categorie, l.etatEntree, annees);
           if (pct !== null && pct !== l.pctLocataire) {
             await tx.ligne.update({ where: { id: l.id }, data: { pctLocataire: pct } });
             ids.push(l.id);

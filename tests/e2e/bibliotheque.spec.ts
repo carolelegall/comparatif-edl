@@ -38,8 +38,21 @@ test.describe("Bibliothèque de prix", () => {
     await nouveau.getByRole("button", { name: /^Supprimer le poste/ }).click();
     await expect(nouveau).toHaveCount(0);
 
-    await expect(page.getByRole("link", { name: "Grille de vétusté" })).toHaveCount(0);
+    await expect(page.getByRole("link", { name: "Grille de vétusté commune" })).toHaveCount(0);
     expect((await page.goto("/administration/vetuste"))?.status()).toBe(404);
+
+    // Grille de vétusté de l'agence : sa propre valeur, puis retour à la valeur commune.
+    await page.goto("/vetuste");
+    const cat = page.getByTestId("categorie").first();
+    const avant = await cat.getByRole("button", { name: /^Modifier Usure par an/ }).textContent();
+    await cat.getByRole("button", { name: /^Modifier Usure par an/ }).click();
+    await cat.getByRole("textbox", { name: /^Usure par an/ }).fill("33");
+    await page.keyboard.press("Enter");
+    await expect(cat).toContainText("vos valeurs");
+    await expect(cat).toContainText("33 %");
+    await cat.getByRole("button", { name: "Rétablir" }).click();
+    await expect(cat).not.toContainText("vos valeurs");
+    await expect(cat.getByRole("button", { name: /^Modifier Usure par an/ })).toHaveText(avant!);
   });
 
   test("nouveau prix proposé : pastille dans le menu, accepter depuis la bibliothèque", async ({ page, agence }) => {
@@ -90,9 +103,10 @@ test.describe("Bibliothèque de prix", () => {
       } finally {
         await prisma.poste.update({ where: { id: tonte.id }, data: { libelle: tonte.libelle, modifie: false } });
       }
-      await expect(page.getByRole("link", { name: "Grille de vétusté" })).toBeVisible();
+      await expect(page.getByRole("link", { name: "Grille de vétusté commune" })).toBeVisible();
     } finally {
       await prisma.categorieVetuste.update({ where: { id: peinture.id }, data: { tauxAnnuel: peinture.tauxAnnuel, modifie: false } });
+      await prisma.vetusteAgence.deleteMany({ where: { categorieId: peinture.id } });
     }
   });
 });

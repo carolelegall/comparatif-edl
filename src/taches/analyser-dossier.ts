@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { categoriesVetusteAgence } from "@/src/bibliotheque/vetuste-agence";
 import { Prisma, type EtapeAnalyse } from "@prisma/client";
 import { prisma } from "@/src/db";
 import { construireLignes } from "@/src/dossiers/construire-lignes";
@@ -268,7 +269,7 @@ export async function analyserDossier(
     const duree = dureeOccupationAnnees(dateEntree, dateSortie);
     if (duree.erreur === "SORTIE_AVANT_ENTREE") avertissements.push(MSG_INVERSE);
 
-    const [postes, categories] = await Promise.all([postesAgence(dossier.agenceId), prisma.categorieVetuste.findMany({ where: { actif: true } })]);
+    const [postes, categories] = await Promise.all([postesAgence(dossier.agenceId), categoriesVetusteAgence(dossier.agenceId)]);
     await etape("COMPARAISON");
     signal.throwIfAborted();
     const comparaison = await ia.comparer({

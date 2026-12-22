@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { categoriesVetusteAgence } from "@/src/bibliotheque/vetuste-agence";
 import type { Prisma } from "@prisma/client";
 import { z } from "zod";
 import { prisma } from "@/src/db";
@@ -89,7 +90,7 @@ export async function ajouterPointAuTableau(agenceId: string, dossierId: string,
       }
     : { ...constatsSecurite(d.resultatIA)[Number(cle)], type: "DEGRADATION" };
 
-  const [postes, categories] = await Promise.all([postesAgence(agenceId), prisma.categorieVetuste.findMany({ where: { actif: true } })]);
+  const [postes, categories] = await Promise.all([postesAgence(agenceId), categoriesVetusteAgence(agenceId)]);
   const { annees } = dureeOccupationAnnees(d.dateEntree, d.dateSortie);
   const { lignes } = construireLignes({ constats: [constat] }, { postes, categories, dureeAnnees: annees });
   const construite = lignes.find((l) => l.piece !== PIECE_FRAIS_INTERVENTION);

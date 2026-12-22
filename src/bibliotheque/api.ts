@@ -1,4 +1,7 @@
 import { z } from "zod";
+import {
+  accepterPropositionVetuste, lireGrilleAgence, modifierVetusteAgence, refuserPropositionVetuste, retablirVetusteAgence,
+} from "./vetuste-agence";
 import { lireJson, montant, nombre, repondre, texteObligatoire } from "@/src/dossiers/api";
 import {
   accepterProposition, refuserProposition,
@@ -33,6 +36,15 @@ const requete = z.discriminatedUnion("action", [
   z.strictObject({ action: z.literal("modifierPosteCommun"), posteId: id, ...z.object(champsPoste).partial().shape }),
   z.strictObject({ action: z.literal("creerPosteCommun"), ...champsPoste }),
   z.strictObject({ action: z.literal("supprimerPosteCommun"), posteId: id }),
+  // Grille de vétusté de l'agence.
+  z.strictObject({
+    action: z.literal("vetuste"), categorieId: id,
+    dureeVieAns: annees("Durée de vie").optional(), franchiseAns: annees("Franchise").optional(),
+    tauxAnnuel: pct("Taux annuel").optional(), partResiduelle: pct("Part résiduelle").optional(),
+  }),
+  z.strictObject({ action: z.literal("retablirVetuste"), categorieId: id }),
+  z.strictObject({ action: z.literal("accepterPropositionVetuste"), categorieId: id.optional() }),
+  z.strictObject({ action: z.literal("refuserPropositionVetuste"), categorieId: id.optional() }),
   z.strictObject({
     action: z.literal("modifierCategorie"), categorieId: id, libelle: texteObligatoire(200).optional(),
     dureeVieAns: annees("Durée de vie").optional(), franchiseAns: annees("Franchise").optional(),
@@ -62,6 +74,15 @@ export const bibliothequeApi = (agenceId: string, req: Request) =>
       case "modifierPosteCommun": await modifierPosteCommun(agenceId, r.posteId, sansIndefinis(versPoste(r))); break;
       case "creerPosteCommun": await creerPosteCommun(agenceId, complet(r)); break;
       case "supprimerPosteCommun": await supprimerPosteCommun(agenceId, r.posteId); break;
+      case "vetuste": {
+        const { action: _a, categorieId, ...m } = r;
+        void _a;
+        await modifierVetusteAgence(agenceId, categorieId, sansIndefinis(m));
+        return { grille: await lireGrilleAgence(agenceId) };
+      }
+      case "retablirVetuste": await retablirVetusteAgence(agenceId, r.categorieId); return { grille: await lireGrilleAgence(agenceId) };
+      case "accepterPropositionVetuste": await accepterPropositionVetuste(agenceId, r.categorieId ?? null); return { grille: await lireGrilleAgence(agenceId) };
+      case "refuserPropositionVetuste": await refuserPropositionVetuste(agenceId, r.categorieId ?? null); return { grille: await lireGrilleAgence(agenceId) };
       case "modifierCategorie": {
         const { action: _a, categorieId, ...m } = r;
         void _a;
