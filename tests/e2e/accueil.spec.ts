@@ -103,7 +103,7 @@ test("centre d'aide : rubriques, recherche sans accents, contact", async ({ page
   await expect(page.getByRole("link", { name: "contact@comparatif-edl.fr" })).toHaveAttribute("href", "mailto:contact@comparatif-edl.fr");
 });
 
-test("abonnement : consommation d'IA du mois (analyses, coût, coût par analyse)", async ({ page, agence }) => {
+test("abonnement : analyses du mois ; coût de l'IA réservé aux administratrices", async ({ page, agence }) => {
   const d = await agence.semer({ adresseLogement: "1 rue Test", locataireNom: "M. Test", statut: "A_TRAITER" });
   const analyseLe = new Date();
   const base = { agenceId: agence.id, dossierId: d.id, analyseLe, modele: "claude-opus-5-5", jetonsEntree: 0, jetonsSortie: 0, dureeMs: 1 };
@@ -112,10 +112,15 @@ test("abonnement : consommation d'IA du mois (analyses, coût, coût par analyse
     { ...base, etape: "EXTRACTION", coutMicroUsd: 400_000 },
     { ...base, etape: "COMPARAISON", coutMicroUsd: 200_000 },
   ] });
+  // Client : le nombre d'analyses, jamais le prix de l'IA.
   await page.goto("/abonnement");
   const ligne = page.getByTestId("mois-consommation");
   await expect(ligne).toHaveCount(1);
   await expect(ligne).toContainText("1"); // une analyse
+  await expect(ligne).not.toContainText("€");
+  // Administratrice : le coût aussi.
+  await prisma.agence.update({ where: { id: agence.id }, data: { administrateur: true } });
+  await page.reload();
   await expect(ligne).toContainText("0,92 €"); // 1 $ au taux par défaut
   if (process.env.CAPTURE_PAGES) await page.screenshot({ path: `${process.env.CAPTURE_PAGES}abonnement.png`, fullPage: true });
 });

@@ -39,13 +39,20 @@ export default async function PageAbonnement() {
           </>
         )}
       </Bloc>
-      <Bloc titre="Votre consommation d'IA">
-        <p className="text-muted-foreground">
-          Nombre d&apos;analyses et coût estimé de l&apos;intelligence artificielle, mois par mois (au tarif public, converti en euros à titre indicatif).
-          Les analyses interrompues ou relancées sont comptées dans le coût.
-        </p>
-        <TableauConsommation mois={mois} taux={tauxUsdEur()} />
-      </Bloc>
+      {session.administrateur ? (
+        <Bloc titre="Votre consommation d'IA">
+          <p className="text-muted-foreground">
+            Nombre d&apos;analyses et coût estimé de l&apos;intelligence artificielle, mois par mois (au tarif public, converti en euros à titre indicatif).
+            Les analyses interrompues ou relancées sont comptées dans le coût. Visible seulement par les administrateurs.
+          </p>
+          <TableauConsommation mois={mois} taux={tauxUsdEur()} avecCout />
+        </Bloc>
+      ) : (
+        <Bloc titre="Vos analyses">
+          <p className="text-muted-foreground">Nombre d&apos;analyses lancées, mois par mois.</p>
+          <TableauConsommation mois={mois} taux={tauxUsdEur()} />
+        </Bloc>
+      )}
       <div className="grid gap-4 md:grid-cols-3">
         {FORMULES.map((f) => (
           <Bloc key={f} titre={f}>

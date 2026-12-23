@@ -7,8 +7,11 @@ const libelleMois = (m: string) => {
   return t.charAt(0).toUpperCase() + t.slice(1);
 };
 
-/** Consommation d'IA mois par mois : analyses, coût estimé en euros, coût moyen par analyse. */
-export function TableauConsommation({ mois, taux }: { mois: MoisConsommation[]; taux: number }) {
+/**
+ * Consommation d'IA mois par mois : analyses, et pour les administratrices seulement, coût estimé en euros et coût
+ * moyen par analyse (les clients voient leur nombre d'analyses, pas le prix de l'IA).
+ */
+export function TableauConsommation({ mois, taux, avecCout = false }: { mois: MoisConsommation[]; taux: number; avecCout?: boolean }) {
   if (mois.length === 0) return <p className="text-muted-foreground">Aucune analyse pour l&apos;instant.</p>;
   return (
     <div className="overflow-x-auto rounded-lg border bg-card">
@@ -17,8 +20,8 @@ export function TableauConsommation({ mois, taux }: { mois: MoisConsommation[]; 
           <tr className="border-b text-left text-xs uppercase tracking-wide text-muted-foreground">
             <th scope="col" className="px-3 py-2 font-medium">Mois</th>
             <th scope="col" className="px-3 py-2 text-right font-medium">Analyses</th>
-            <th scope="col" className="px-3 py-2 text-right font-medium">Coût de l&apos;IA</th>
-            <th scope="col" className="px-3 py-2 text-right font-medium">Par analyse</th>
+            {avecCout && <th scope="col" className="px-3 py-2 text-right font-medium">Coût de l&apos;IA</th>}
+            {avecCout && <th scope="col" className="px-3 py-2 text-right font-medium">Par analyse</th>}
           </tr>
         </thead>
         <tbody>
@@ -26,8 +29,8 @@ export function TableauConsommation({ mois, taux }: { mois: MoisConsommation[]; 
             <tr key={m.mois} className="border-b last:border-0" data-testid="mois-consommation">
               <td className="px-3 py-2 font-medium">{libelleMois(m.mois)}</td>
               <td className="px-3 py-2 text-right tabular-nums">{m.analyses}</td>
-              <td className="px-3 py-2 text-right tabular-nums">{fmtEur.format(m.coutUsd * taux)}</td>
-              <td className="px-3 py-2 text-right tabular-nums">{m.analyses > 0 ? fmtEur.format((m.coutUsd * taux) / m.analyses) : "—"}</td>
+              {avecCout && <td className="px-3 py-2 text-right tabular-nums">{fmtEur.format(m.coutUsd * taux)}</td>}
+              {avecCout && <td className="px-3 py-2 text-right tabular-nums">{m.analyses > 0 ? fmtEur.format((m.coutUsd * taux) / m.analyses) : "—"}</td>}
             </tr>
           ))}
         </tbody>
