@@ -1,0 +1,164 @@
+[
+  {
+    "code": "PEINTURE",
+    "libelle": "Peintures, papiers peints, enduits, crépi",
+    "type": "LINEAIRE",
+    "dureeVieAns": 7,
+    "franchiseAns": 1,
+    "tauxAnnuel": 15,
+    "partResiduelle": 10
+  },
+  {
+    "code": "MOQUETTE",
+    "libelle": "Moquette et aiguilletté",
+    "type": "LINEAIRE",
+    "dureeVieAns": 7,
+    "franchiseAns": 1,
+    "tauxAnnuel": 15,
+    "partResiduelle": 10
+  },
+  {
+    "code": "PARQUET",
+    "libelle": "Parquet (lames, stratifié, ponçage, vitrification)",
+    "type": "LINEAIRE",
+    "dureeVieAns": 20,
+    "franchiseAns": 5,
+    "tauxAnnuel": 5,
+    "partResiduelle": 25
+  },
+  {
+    "code": "CARRELAGE",
+    "libelle": "Carrelage de sol",
+    "type": "LINEAIRE",
+    "dureeVieAns": 20,
+    "franchiseAns": 5,
+    "tauxAnnuel": 5,
+    "partResiduelle": 25
+  },
+  {
+    "code": "FAIENCE",
+    "libelle": "Faïence murale",
+    "type": "LINEAIRE",
+    "dureeVieAns": 20,
+    "franchiseAns": 10,
+    "tauxAnnuel": 8,
+    "partResiduelle": 20
+  },
+  {
+    "code": "DALLES_PLASTIQUES",
+    "libelle": "Dalles plastiques et sols souples",
+    "type": "LINEAIRE",
+    "dureeVieAns": 15,
+    "franchiseAns": 5,
+    "tauxAnnuel": 8,
+    "partResiduelle": 20
+  },
+  {
+    "code": "PLOMBERIE",
+    "libelle": "Plomberie, canalisations (siphon, mécanisme de chasse…)",
+    "type": "LINEAIRE",
+    "dureeVieAns": 15,
+    "franchiseAns": 5,
+    "tauxAnnuel": 8,
+    "partResiduelle": 20
+  },
+  {
+    "code": "CHAUFFAGE",
+    "libelle": "Chauffage (radiateurs, robinets thermostatiques)",
+    "type": "LINEAIRE",
+    "dureeVieAns": 25,
+    "franchiseAns": 5,
+    "tauxAnnuel": 4,
+    "partResiduelle": 20
+  },
+  {
+    "code": "APPAREILS_CHAUFFAGE",
+    "libelle": "Appareils électriques ou gaz de chauffage (chauffe-eau, chaudière)",
+    "type": "LINEAIRE",
+    "dureeVieAns": 15,
+    "franchiseAns": 5,
+    "tauxAnnuel": 8,
+    "partResiduelle": 20
+  },
+  {
+    "code": "ELECTRICITE",
+    "libelle": "Réseau électrique (prises, interrupteurs, luminaires, sonnette…)",
+    "type": "LINEAIRE",
+    "dureeVieAns": 20,
+    "franchiseAns": 5,
+    "tauxAnnuel": 5,
+    "partResiduelle": 25
+  },
+  {
+    "code": "QUINCAILLERIE",
+    "libelle": "Quincaillerie (serrures, poignées, paumelles, verrous, bouches VMC…)",
+    "type": "LINEAIRE",
+    "dureeVieAns": 10,
+    "franchiseAns": 2,
+    "tauxAnnuel": 10,
+    "partResiduelle": 20
+  },
+  {
+    "code": "ROBINETTERIE",
+    "libelle": "Robinetterie (robinets, mitigeurs, douchette, pommeau)",
+    "type": "LINEAIRE",
+    "dureeVieAns": 10,
+    "franchiseAns": 2,
+    "tauxAnnuel": 10,
+    "partResiduelle": 20
+  },
+  {
+    "code": "SANITAIRES",
+    "libelle": "Appareils sanitaires (WC, lavabo, baignoire, abattant…)",
+    "type": "LINEAIRE",
+    "dureeVieAns": 20,
+    "franchiseAns": 5,
+    "tauxAnnuel": 5,
+    "partResiduelle": 25
+  },
+  {
+    "code": "ELECTROMENAGER",
+    "libelle": "Appareils ménagers (plaque, hotte, électroménager)",
+    "type": "LINEAIRE",
+    "dureeVieAns": 8,
+    "franchiseAns": 5,
+    "tauxAnnuel": 2,
+    "partResiduelle": 25
+  },
+  {
+    "code": "MENUISERIES",
+    "libelle": "Portes intérieures, placards, plinthes, fenêtres et vitrages (hors grille : valeurs du parquet)",
+    "type": "LINEAIRE",
+    "dureeVieAns": 20,
+    "franchiseAns": 5,
+    "tauxAnnuel": 5,
+    "partResiduelle": 25
+  },
+  {
+    "code": "VOLETS_DIVERS",
+    "libelle": "Volets, interphone, boîte aux lettres (hors grille : valeurs de la quincaillerie)",
+    "type": "LINEAIRE",
+    "dureeVieAns": 10,
+    "franchiseAns": 2,
+    "tauxAnnuel": 10,
+    "partResiduelle": 20
+  },
+  {
+    "code": "DEFAUT",
+    "libelle": "Élément non classé (valeurs de la quincaillerie)",
+    "type": "LINEAIRE",
+    "dureeVieAns": 10,
+    "franchiseAns": 2,
+    "tauxAnnuel": 10,
+    "partResiduelle": 20
+  },
+  {
+    "code": "SANS",
+    "libelle": "Sans vétusté (clés, badges, télécommandes, nettoyage, éléments manquants, joints silicone, flexible de douche, trous dans la faïence)",
+    "type": "SANS_VETUSTE",
+    "dureeVieAns": null,
+    "franchiseAns": null,
+    "tauxAnnuel": null,
+    "partResiduelle": null
+  }
+]

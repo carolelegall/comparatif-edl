@@ -1,0 +1,5 @@
+-- AlterTable
+ALTER TABLE "Dossier" ADD COLUMN "analyseDebutLe" TIMESTAMP(3);
+
+-- AlterTable
+ALTER TABLE "Document" ADD COLUMN "creeLe" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP;
