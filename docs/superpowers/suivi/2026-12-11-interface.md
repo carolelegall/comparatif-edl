@@ -106,6 +106,6 @@ Connexion faible : enregistrer et pousser après chaque étape.
 ## 22/12/2026 (suite)
 - Fait et en ligne (db7533c) : ajout de ligne depuis la bibliothèque, menu des pièces, nom du dossier/PDF, « Chiffrage estimatif », alerte entrée/sortie inversées, colonne Propreté lue (ménage), clés laissées à l'agence, page de présentation, inscription en ligne + essai 5 analyses, grille de vétusté par compte (propositions comme la bibliothèque), HTTPS pour www.
 - Inscription et présentation FERMÉES (INSCRIPTION_OUVERTE absent du .env serveur) : à ouvrir quand les prix seront fixés (après ~1 mois de test). Paiement en ligne à faire.
-- E-mails : MX passés chez ImprovMX (gratuit) ; ImprovMX a reçu et transféré 2 messages. Tests faits depuis Gmail (Gmail les range dans « Envoyés ») : refaire un test depuis Outlook.
+- E-mails : MX chez ImprovMX (gratuit) ; redirection contact@ → Gmail VÉRIFIÉE le 23/12 (test depuis une autre adresse).
 - À faire avant ouverture : authentifier le domaine dans Brevo (SPF/DKIM) pour que codes et invitations n'arrivent pas en spam.
 - Commercialisation (plus tard) : référencement Google (page de présentation indexable, sitemap/robots, Google Search Console, fiche Google), prix des formules après ~20 analyses de test variées, paiement en ligne.
