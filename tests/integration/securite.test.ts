@@ -90,4 +90,17 @@ describe("points de sécurité", () => {
     expect(l).toMatchObject({ piece: "Balcon", element: "Garde-corps", aVerifier: true });
     expect(l.travaux).toBe("Mise en sécurité : Garde-corps (Déposé — scellement descellé)");
   });
+
+  it("entretien (chaudière gaz, PAC, climatisation, ramonage) : poste d'entretien, sans vétusté", async () => {
+    const { agence, dossier } = await monde();
+    const sans = await prisma.categorieVetuste.upsert({ where: { code: "SANS" }, update: {}, create: { code: "SANS", libelle: "Sans vétusté", type: "SANS_VETUSTE" } });
+    await prisma.poste.upsert({
+      where: { code: "ENTRETIEN_ANNUEL_DE_CHAUDIERE_GAZ" }, update: { prixCentimes: 12000, surDevisParDefaut: false, categorieId: sans.id, actif: true },
+      create: { code: "ENTRETIEN_ANNUEL_DE_CHAUDIERE_GAZ", libelle: "Entretien annuel de chaudière gaz (attestation)", domaine: "Chauffage", unite: "u", prixCentimes: 12000, surDevisParDefaut: false, categorieId: sans.id },
+    });
+    const m = (await (await appel(agence.id, dossier.id, { action: "creer", categorie: "Chaudière gaz", piece: "Cuisine" })).json()).point;
+    await appel(agence.id, dossier.id, { action: "modifier", cle: m.cle, alterations: ["Entretien non justifié"] });
+    const l = (await (await appel(agence.id, dossier.id, { action: "ajouterAuTableau", cle: m.cle })).json()).ligne;
+    expect(l).toMatchObject({ piece: "Cuisine", element: "Chaudière gaz", travaux: "Entretien : Chaudière gaz (Entretien non justifié)", prixUnitaireCentimes: 12000, pctLocataire: 100 });
+  });
 });

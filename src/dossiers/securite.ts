@@ -70,6 +70,24 @@ export async function supprimerPoint(agenceId: string, dossierId: string, cle: s
   await enregistrerSuivi(dossierId, nouveau);
 }
 
+/** Catégories avec un poste direct de la bibliothèque, et l'élément affiché dans le tableau. */
+const POSTE_PAR_CATEGORIE: Record<string, string> = {
+  DAAF: "DETECTEUR_FUMEE",
+  "Chaudière gaz": "ENTRETIEN_ANNUEL_DE_CHAUDIERE_GAZ",
+  PAC: "ENTRETIEN_DE_POMPE_A_CHALEUR",
+  Climatisation: "ENTRETIEN_DE_CLIMATISATION",
+  Ramonage: "RAMONAGE_DE_CONDUIT_DE_FUMEE",
+};
+const ELEMENT_PAR_CATEGORIE: Record<string, string> = {
+  DAAF: "Détecteur de fumée (DAAF)",
+  "Chaudière gaz": "Chaudière gaz",
+  PAC: "Pompe à chaleur",
+  Climatisation: "Climatisation",
+  Ramonage: "Conduit de cheminée",
+};
+/** Entretien annuel à la charge du locataire : pas de vétusté. */
+const ENTRETIEN: Record<string, true> = { "Chaudière gaz": true, PAC: true, Climatisation: true, Ramonage: true };
+
 /**
  * Ajoute un point au tableau des imputations : ligne chiffrée comme une dégradation (poste de la bibliothèque proposé
  * par l'IA, ou détecteur de fumée pour un point DAAF), « à vérifier », à la fin de sa pièce. Le point reste affiché.
@@ -82,10 +100,11 @@ export async function ajouterPointAuTableau(agenceId: string, dossierId: string,
   const precisions = [p.alterations.join(", "), p.commentaire].filter(Boolean).join(" — ");
   const constat: Constat = p.manuel
     ? {
-        piece: p.piece, element: p.categorie === "DAAF" ? "Détecteur de fumée (DAAF)" : p.element, type: "DEGRADATION",
+        piece: p.piece, element: (p.categorie && ELEMENT_PAR_CATEGORIE[p.categorie]) ?? p.element, type: "DEGRADATION",
         etatEntreeLibelle: "Non constaté", observationEntree: null, etatSortieLibelle: "Mauvais état", observationSortie: precisions || null,
-        travaux: `Mise en sécurité : ${p.element}${precisions ? ` (${precisions})` : ""}`, domaine: p.categorie ?? "Divers",
-        categorieCode: "DEFAUT", posteCode: p.categorie === "DAAF" ? "DETECTEUR_FUMEE" : null, quantite: 1, unite: "u",
+        travaux: `${p.categorie && ENTRETIEN[p.categorie] ? "Entretien" : "Mise en sécurité"} : ${(p.categorie && ELEMENT_PAR_CATEGORIE[p.categorie]) ?? p.element}${precisions ? ` (${precisions})` : ""}`,
+        domaine: p.categorie ?? "Divers",
+        categorieCode: p.categorie && ENTRETIEN[p.categorie] ? "SANS" : "DEFAUT", posteCode: (p.categorie && POSTE_PAR_CATEGORIE[p.categorie]) ?? null, quantite: 1, unite: "u",
         prixEstimeEuros: null, photoRefs: [], incertain: true,
       }
     : { ...constatsSecurite(d.resultatIA)[Number(cle)], type: "DEGRADATION" };

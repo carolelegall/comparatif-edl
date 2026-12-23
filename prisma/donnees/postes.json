@@ -1578,5 +1578,35 @@
     "surDevisParDefaut": true,
     "categorie": "SANS",
     "aValider": false
+  },
+  {
+    "code": "ENTRETIEN_ANNUEL_DE_CHAUDIERE_GAZ",
+    "libelle": "Entretien annuel de chaudière gaz (attestation)",
+    "domaine": "Chauffage",
+    "unite": "u",
+    "prixCentimes": 12000,
+    "surDevisParDefaut": true,
+    "categorie": "SANS",
+    "aValider": false
+  },
+  {
+    "code": "ENTRETIEN_DE_POMPE_A_CHALEUR",
+    "libelle": "Entretien de pompe à chaleur (attestation)",
+    "domaine": "Chauffage",
+    "unite": "u",
+    "prixCentimes": 18000,
+    "surDevisParDefaut": true,
+    "categorie": "SANS",
+    "aValider": false
+  },
+  {
+    "code": "ENTRETIEN_DE_CLIMATISATION",
+    "libelle": "Entretien de climatisation (attestation)",
+    "domaine": "Chauffage",
+    "unite": "u",
+    "prixCentimes": 12000,
+    "surDevisParDefaut": true,
+    "categorie": "SANS",
+    "aValider": false
   }
 ]

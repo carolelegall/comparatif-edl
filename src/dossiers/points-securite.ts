@@ -15,11 +15,12 @@ export type SuiviPoint = {
 export type Suivi = Record<string, SuiviPoint>;
 
 /** Constats rapides proposés à l'agence (plusieurs possibles : un détecteur absent, un autre qui ne fonctionne pas…). */
-export const ALTERATIONS_SECURITE = ["Absent", "Déposé", "Ne fonctionne pas", "Date NC"] as const;
+export const ALTERATIONS_SECURITE = ["Absent", "Déposé", "Ne fonctionne pas", "Date NC", "Entretien non justifié"] as const;
 
 /** Catégories des points de sécurité (liste de l'administratrice). */
 export const CATEGORIES_SECURITE = [
   "DAAF", "Électricité", "Gaz", "Plomberie", "Ventilation", "Garde-corps", "Escaliers", "Fenêtres", "Murs", "Sol", "Plafonds", "Communs",
+  "Chaudière gaz", "PAC", "Climatisation", "Ramonage",
 ] as const;
 
 /** Constats de sécurité repérés par l'IA (détecteur de fumée, prise arrachée…), dans l'ordre de l'analyse. */
