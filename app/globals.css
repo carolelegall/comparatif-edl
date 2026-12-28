@@ -1,0 +1,74 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * Couleurs du logo chiffrEDL (11/12/2026) : bleu nuit et or, sur fond sable clair ; cartes blanches.
+ * Boutons principaux bleu nuit ; menu de gauche bleu nuit (même fond que le logo) ; touches dorées.
+ */
+:root {
+  --background: oklch(0.972 0.012 82);
+  --foreground: oklch(0.22 0.04 262);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.22 0.04 262);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.22 0.04 262);
+  --primary: oklch(0.26 0.075 263);
+  --primary-foreground: oklch(0.97 0.012 85);
+  --secondary: oklch(0.945 0.018 82);
+  --secondary-foreground: oklch(0.3 0.05 262);
+  --muted: oklch(0.952 0.014 82);
+  --muted-foreground: oklch(0.48 0.03 262);
+  --accent: oklch(0.94 0.04 85);
+  --accent-foreground: oklch(0.45 0.08 75);
+  --destructive: oklch(0.55 0.19 27);
+  --border: oklch(0.905 0.016 82);
+  --input: oklch(0.87 0.02 82);
+  --ring: oklch(0.74 0.1 80);
+  --radius: 0.625rem;
+  /* Menu de gauche : fond du logo, texte crème, or. */
+  --sidebar: #02142f;
+  --sidebar-foreground: oklch(0.93 0.02 85);
+  --sidebar-muted: oklch(0.72 0.03 260);
+  --sidebar-active: oklch(0.32 0.07 262);
+  --or: oklch(0.77 0.1 80);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-muted: var(--sidebar-muted);
+  --color-sidebar-active: var(--sidebar-active);
+  --color-or: var(--or);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background font-sans text-foreground antialiased;
+  }
+}

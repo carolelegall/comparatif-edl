@@ -1,0 +1,2 @@
+ALTER TABLE "Dossier" ADD COLUMN "archiveLe" TIMESTAMP(3);
+ALTER TABLE "Dossier" ADD COLUMN "supprimeLe" TIMESTAMP(3);
