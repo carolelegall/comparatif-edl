@@ -1,6 +1,6 @@
 "use client";
 
-import { AlertTriangle, FileText, MoreHorizontal } from "lucide-react";
+import { AlertTriangle, FileText, GripVertical, MoreHorizontal } from "lucide-react";
 import { useRef, useState } from "react";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -26,10 +26,12 @@ export type ActionsLigne = {
   onLigne: (l: LigneVue) => void;
   executer: Executer;
   /** Déplacer d'un rang dans sa pièce, ou vers une autre pièce. */
-  deplacer: (id: string, cible: { sens: "haut" | "bas" } | { piece: string }) => void;
+  deplacer: (id: string, cible: { sens: "haut" | "bas" } | { piece: string } | { versLigne: string }) => void;
   /** Pièces du dossier, pour « Déplacer vers une autre pièce ». */
   pieces: string[];
 };
+
+const TYPE_GLISSER = "application/x-chiffredl-ligne";
 
 /** Lignes regroupées en bloc (ménage, détartrage, déplacement) : elles ne changent pas de pièce. */
 const BLOCS = new Set(["Ménage", "Détartrage", "Prise en charge et déplacement", "Ensemble du logement"]);
@@ -63,6 +65,7 @@ const optionsEtat = ETATS.map((e) => ({ valeur: e, libelle: `${e} — ${LIBELLES
 export function LigneImputation({ ligne: l, photosDossier, actions }: { ligne: LigneVue; photosDossier: PhotoVue[]; actions: ActionsLigne }) {
   const fichierDevis = useRef<HTMLInputElement>(null);
   const [deplacement, setDeplacement] = useState(false);
+  const [survol, setSurvol] = useState(false);
   const { brut, net } = montantsLigne(l);
   const pastille = PASTILLES[l.surDevis ? "SUR_DEVIS" : l.origine === "SUR_DEVIS" ? "MODIFIE" : l.origine];
   const raisons = l.aVerifier ? raisonsAVerifier(l) : [];
@@ -99,10 +102,31 @@ export function LigneImputation({ ligne: l, photosDossier, actions }: { ligne: L
   return (
     <tr
       data-testid="ligne"
-      className={cn("border-b align-top transition-colors last:border-0", l.aVerifier ? "bg-amber-50 hover:bg-amber-50/80" : "bg-card hover:bg-muted/40")}
+      className={cn(
+        "border-b align-top transition-colors last:border-0", l.aVerifier ? "bg-amber-50 hover:bg-amber-50/80" : "bg-card hover:bg-muted/40",
+        survol && "shadow-[inset_0_2px_0_var(--primary)]",
+      )}
+      // Glisser-déposer : on lâche une ligne sur une autre pour la mettre à sa place (les blocs de fin ne bougent pas).
+      onDragOver={(e) => { if (!BLOCS.has(l.piece) && e.dataTransfer.types.includes(TYPE_GLISSER)) { e.preventDefault(); setSurvol(true); } }}
+      onDragLeave={() => setSurvol(false)}
+      onDrop={(e) => {
+        setSurvol(false);
+        const id = e.dataTransfer.getData(TYPE_GLISSER);
+        if (id && id !== l.id && !BLOCS.has(l.piece)) { e.preventDefault(); actions.deplacer(id, { versLigne: l.id }); }
+      }}
     >
       <td className={cn("py-2 pl-3 pr-1", l.aVerifier && "shadow-[inset_3px_0_0_var(--color-amber-400)]")}>
         <div className="flex items-start gap-1">
+          {!BLOCS.has(l.piece) && (
+            <span
+              draggable
+              onDragStart={(e) => { e.dataTransfer.setData(TYPE_GLISSER, l.id); e.dataTransfer.effectAllowed = "move"; }}
+              title="Glisser pour déplacer la ligne" aria-label={`Glisser pour déplacer : ${l.element}`}
+              className="mt-1 shrink-0 cursor-grab text-muted-foreground/60 hover:text-foreground active:cursor-grabbing"
+            >
+              <GripVertical className="size-4" aria-hidden />
+            </span>
+          )}
           {l.aVerifier && (
             <span
               role="note"

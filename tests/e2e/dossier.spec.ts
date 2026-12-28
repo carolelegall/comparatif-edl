@@ -448,6 +448,10 @@ test.describe("Écran du dossier", () => {
     await expect(ligne(page, "Plinthes")).toHaveCount(1);
     expect(await prisma.ligne.findFirstOrThrow({ where: { dossierId: d.id, element: "Plinthes" } })).toMatchObject({ piece: "Chambre 1" });
 
+    // Glisser-déposer : le Parquet (1re ligne du Salon) glisse sur la 2e ligne et passe après elle.
+    await page.getByLabel("Glisser pour déplacer : Parquet").dragTo(salon.nth(1));
+    await expect(salon.nth(1)).toContainText("Parquet");
+
     await ligne(page, "Robinet").getByRole("button", { name: "Actions de la ligne" }).click();
     await page.getByRole("menuitem", { name: "Supprimer" }).click();
     await expect(ligne(page, "Robinet")).toHaveCount(0);

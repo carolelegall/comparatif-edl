@@ -51,6 +51,17 @@ describe("place des lignes", () => {
     expect((await deplacerLigneApi(agence.id, murs, json({ piece: "Ménage" }))).status).toBe(400);
   });
 
+  it("glisser-déposer : à la place de la ligne visée, dans sa pièce ou une autre", async () => {
+    const { agence, dossier } = await monde();
+    const robinet = await id(dossier.id, "Robinet");
+    await deplacerLigneApi(agence.id, robinet, json({ versLigne: await id(dossier.id, "Parquet") }));
+    expect((await ordre(dossier.id)).slice(0, 3)).toEqual(["Salon:Murs", "Salon:Robinet", "Salon:Parquet"]);
+    // Dans la même pièce, vers le bas : juste après la ligne visée.
+    await deplacerLigneApi(agence.id, await id(dossier.id, "Murs"), json({ versLigne: await id(dossier.id, "Parquet") }));
+    expect((await ordre(dossier.id)).slice(0, 3)).toEqual(["Salon:Robinet", "Salon:Parquet", "Salon:Murs"]);
+    expect((await deplacerLigneApi(agence.id, robinet, json({ versLigne: await id(dossier.id, "Forfait") }))).status).toBe(400);
+  });
+
   it("isolation : la ligne d'une autre agence est introuvable", async () => {
     const { dossier } = await monde();
     const autre = await creerAgenceTest();

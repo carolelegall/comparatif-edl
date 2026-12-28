@@ -173,7 +173,7 @@ async function placerNouvellePiece(
   return rang;
 }
 
-export type CibleDeplacement = { sens: "haut" | "bas" } | { piece: string };
+export type CibleDeplacement = { sens: "haut" | "bas" } | { piece: string } | { versLigne: string };
 
 /**
  * Déplace une ligne : d'un rang dans sa pièce (échange avec sa voisine), ou dans une autre pièce (à la fin de celle-ci ;
@@ -192,6 +192,20 @@ export async function deplacerLigne(agenceId: string, ligneId: string, cible: Ci
       await tx.ligne.update({ where: { id: l.id }, data: { ordre: v.ordre } });
       await tx.ligne.update({ where: { id: v.id }, data: { ordre: l.ordre } });
       return [l.id, v.id];
+    }
+    if ("versLigne" in cible) {
+      // Glisser-déposer : la ligne prend la place de la ligne visée (juste après si elle descend dans sa pièce, avant sinon).
+      const t = lignes.find((x) => x.id === cible.versLigne);
+      if (!t) throw new NonTrouve("Ligne introuvable");
+      if (t.id === l.id) return [];
+      if (BLOCS_DE_FIN.has(l.piece) || BLOCS_DE_FIN.has(t.piece)) throw new ErreurRequete(400, "Cette ligne reste dans son bloc.");
+      const autres = lignes.filter((x) => x.piece === t.piece && x.id !== l.id).sort((a, b) => a.ordre - b.ordre);
+      const i = autres.findIndex((x) => x.id === t.id) + (t.piece === l.piece && l.ordre < t.ordre ? 1 : 0);
+      const ordonnees = [...autres.slice(0, i), { id: l.id }, ...autres.slice(i)];
+      for (const [ordre, x] of ordonnees.entries()) {
+        await tx.ligne.update({ where: { id: x.id }, data: x.id === l.id ? { piece: t.piece, ordrePiece: t.ordrePiece, ordre } : { ordre } });
+      }
+      return ordonnees.map((x) => x.id);
     }
     const piece = cible.piece.trim();
     if (!piece) throw new ErreurRequete(400, "Indiquez la pièce.");

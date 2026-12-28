@@ -67,6 +67,7 @@ export const ajouterLigneApi = (agenceId: string, dossierId: string, req: Reques
 const deplacement = z.union([
   z.strictObject({ sens: z.enum(["haut", "bas"]) }),
   z.strictObject({ piece: texteObligatoire(100) }),
+  z.strictObject({ versLigne: z.string().min(1).max(64) }),
 ]);
 
 export const deplacerLigneApi = (agenceId: string, ligneId: string, req: Request) =>
