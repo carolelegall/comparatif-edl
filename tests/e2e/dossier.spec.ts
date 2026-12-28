@@ -435,6 +435,19 @@ test.describe("Écran du dossier", () => {
     await page.reload();
     await expect(page.getByTestId("ligne")).toHaveCount(6);
 
+    // Déplacer : descendre d'un rang, puis vers une autre pièce.
+    const salon = page.getByTestId("ligne"); // le Salon est la première pièce
+    await expect(salon.first()).toContainText("Murs");
+    await ligne(page, "Murs").getByRole("button", { name: "Actions de la ligne" }).click();
+    await page.getByRole("menuitem", { name: "Descendre" }).click();
+    await expect(salon.first()).toContainText("Parquet");
+    await ligne(page, "Plinthes").getByRole("button", { name: "Actions de la ligne" }).click();
+    await page.getByRole("menuitem", { name: "Déplacer vers une autre pièce…" }).click();
+    await page.getByLabel("Vers la pièce").selectOption("Chambre 1");
+    await page.getByRole("button", { name: "Déplacer", exact: true }).click();
+    await expect(ligne(page, "Plinthes")).toHaveCount(1);
+    expect(await prisma.ligne.findFirstOrThrow({ where: { dossierId: d.id, element: "Plinthes" } })).toMatchObject({ piece: "Chambre 1" });
+
     await ligne(page, "Robinet").getByRole("button", { name: "Actions de la ligne" }).click();
     await page.getByRole("menuitem", { name: "Supprimer" }).click();
     await expect(ligne(page, "Robinet")).toHaveCount(0);

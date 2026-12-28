@@ -7,6 +7,7 @@ import {
   ajouterDetartrage, basculerDetartrage, detailDepuisTexte, lireDetailDetartrage, palierDetartrage, texteDetartrage, totalDetartrage, type DetailDetartrage,
 } from "@/src/domain/detartrage";
 import { plafondPiece } from "@/src/ia/nettoyage";
+import { PIECE_FRAIS_INTERVENTION } from "./construire-lignes";
 import { dureeOccupationAnnees } from "@/src/domain/duree";
 import { pctLocataire } from "@/src/domain/vetuste";
 import { ErreurRequete } from "./api";
@@ -155,6 +156,59 @@ async function recalculerDetartrage(
   return data;
 }
 
+/** Blocs regroupés en fin de tableau : une nouvelle pièce se range avant eux, avec les autres pièces. */
+const BLOCS_DE_FIN = new Set([PIECE_FRAIS_INTERVENTION, "Ménage", "Détartrage", "Ensemble du logement"]);
+
+/**
+ * Rang d'une pièce qui n'existe pas encore dans le dossier : après les autres pièces, avant les blocs de fin
+ * (ménage, détartrage, prise en charge et déplacement), qui sont décalés d'un rang.
+ */
+async function placerNouvellePiece(
+  db: Prisma.TransactionClient | typeof prisma, dossierId: string, piece: string, lignes: { piece: string; ordrePiece: number }[],
+): Promise<number> {
+  const max = (l: { ordrePiece: number }[]) => Math.max(-1, ...l.map((x) => x.ordrePiece));
+  if (BLOCS_DE_FIN.has(piece)) return max(lignes) + 1;
+  const rang = max(lignes.filter((x) => !BLOCS_DE_FIN.has(x.piece))) + 1;
+  await db.ligne.updateMany({ where: { dossierId, ordrePiece: { gte: rang } }, data: { ordrePiece: { increment: 1 } } });
+  return rang;
+}
+
+export type CibleDeplacement = { sens: "haut" | "bas" } | { piece: string };
+
+/**
+ * Déplace une ligne : d'un rang dans sa pièce (échange avec sa voisine), ou dans une autre pièce (à la fin de celle-ci ;
+ * une pièce nouvelle est créée avec les autres pièces). Renvoie les lignes dont la place a changé.
+ * Les lignes regroupées (ménage, détartrage, prise en charge et déplacement) restent dans leur bloc.
+ */
+export async function deplacerLigne(agenceId: string, ligneId: string, cible: CibleDeplacement): Promise<LigneVue[]> {
+  const l = await prisma.ligne.findFirst({ where: { id: ligneId, dossier: { agenceId } }, select: { id: true, dossierId: true, piece: true, ordre: true } });
+  if (!l) throw new NonTrouve("Ligne introuvable");
+  const changees = await prisma.$transaction(async (tx) => {
+    const lignes = await tx.ligne.findMany({ where: { dossierId: l.dossierId }, select: { id: true, piece: true, ordrePiece: true, ordre: true } });
+    if ("sens" in cible) {
+      const voisines = lignes.filter((x) => x.piece === l.piece && (cible.sens === "haut" ? x.ordre < l.ordre : x.ordre > l.ordre));
+      if (voisines.length === 0) return [];
+      const v = voisines.reduce((a, b) => ((cible.sens === "haut" ? b.ordre > a.ordre : b.ordre < a.ordre) ? b : a));
+      await tx.ligne.update({ where: { id: l.id }, data: { ordre: v.ordre } });
+      await tx.ligne.update({ where: { id: v.id }, data: { ordre: l.ordre } });
+      return [l.id, v.id];
+    }
+    const piece = cible.piece.trim();
+    if (!piece) throw new ErreurRequete(400, "Indiquez la pièce.");
+    if (BLOCS_DE_FIN.has(l.piece) || BLOCS_DE_FIN.has(piece)) throw new ErreurRequete(400, "Cette ligne reste dans son bloc.");
+    if (piece === l.piece) return [];
+    const dansCible = lignes.filter((x) => x.piece === piece);
+    const avant = new Map(lignes.map((x) => [x.id, x.ordrePiece]));
+    const ordrePiece = dansCible[0]?.ordrePiece ?? (await placerNouvellePiece(tx, l.dossierId, piece, lignes));
+    const ordre = Math.max(-1, ...dansCible.map((x) => x.ordre)) + 1;
+    await tx.ligne.update({ where: { id: l.id }, data: { piece, ordrePiece, ordre } });
+    const apres = await tx.ligne.findMany({ where: { dossierId: l.dossierId }, select: { id: true, ordrePiece: true } });
+    return apres.filter((x) => x.id === l.id || avant.get(x.id) !== x.ordrePiece).map((x) => x.id);
+  });
+  const vues = await Promise.all(changees.map((id) => lireLigneVue(agenceId, id)));
+  return vues.filter((v): v is LigneVue => v !== null);
+}
+
 /**
  * Ajoute une ligne à la fin d'une pièce (la pièce est créée si elle n'existe pas). Avec un poste de la bibliothèque de
  * l'agence, les travaux, le domaine, l'unité, le prix et la vétusté en sont repris ; sinon, ligne vierge.
@@ -171,7 +225,7 @@ export async function ajouterLigneVierge(
   });
   if (!dossier) throw new NonTrouve("Dossier introuvable");
   const dansPiece = dossier.lignes.filter((x) => x.piece === piece);
-  const ordrePiece = dansPiece[0]?.ordrePiece ?? Math.max(-1, ...dossier.lignes.map((x) => x.ordrePiece)) + 1;
+  const ordrePiece = dansPiece[0]?.ordrePiece ?? (await placerNouvellePiece(prisma, dossierId, piece, dossier.lignes));
   const ordre = Math.max(-1, ...dansPiece.map((x) => x.ordre)) + 1;
   const poste = options.posteId ? await posteAgenceParId(agenceId, options.posteId) : null;
   if (options.posteId && !poste) throw new NonTrouve("Poste introuvable");

@@ -121,6 +121,13 @@ export function EcranDossier({ initial, empreinte, postes = [] }: { initial: Eta
       if (!r.ok) return;
       setSuivis((ss) => ss.filter((s) => s.confirme.id !== id));
     },
+    async deplacer(id, cible) {
+      const r = await executer(() => appelerApi<{ lignes: LigneVue[] }>(`/api/lignes/${id}/deplacer`, { method: "POST", json: cible }));
+      if (!r.ok) return;
+      for (const l of r.valeur.lignes) remplacerLigne(l);
+      setSuivis((ss) => trier2(ss));
+    },
+    pieces: [...new Set(lignes.map((l) => l.piece))],
     async joindreDevis(id, fichier) {
       const r = await executer(() => appelerApi<{ ligne: LigneVue }>(`/api/lignes/${id}/devis`, { method: "POST", formData: envoiFichier(fichier) }));
       if (r.ok) remplacerLigne(r.valeur.ligne);

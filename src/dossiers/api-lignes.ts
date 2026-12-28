@@ -2,7 +2,7 @@ import { z } from "zod";
 import { recevoirUnFichier } from "@/src/fichiers/recevoir-un-fichier";
 import { ETATS } from "./vue";
 import { lireJson, montant, nombre, repondre, ErreurRequete, texteObligatoire } from "./api";
-import { ajouterLigneVierge, modifierLigne } from "./edition";
+import { ajouterLigneVierge, deplacerLigne, modifierLigne } from "./edition";
 import {
   choisirPhotos, importerPhoto, joindreDevis, retirerPhoto, supprimerLigneComplete,
 } from "./pieces-jointes";
@@ -63,6 +63,14 @@ export const ajouterLigneApi = (agenceId: string, dossierId: string, req: Reques
     const { piece, ...options } = await lireJson(req, nouvelleLigne);
     return { ligne: await ajouterLigneVierge(agenceId, dossierId, piece, options) };
   });
+
+const deplacement = z.union([
+  z.strictObject({ sens: z.enum(["haut", "bas"]) }),
+  z.strictObject({ piece: texteObligatoire(100) }),
+]);
+
+export const deplacerLigneApi = (agenceId: string, ligneId: string, req: Request) =>
+  repondre(async () => ({ lignes: await deplacerLigne(agenceId, ligneId, await lireJson(req, deplacement)) }));
 
 export const supprimerLigneApi = (agenceId: string, ligneId: string) =>
   repondre(async () => {

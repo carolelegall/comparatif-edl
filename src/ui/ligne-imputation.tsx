@@ -1,7 +1,9 @@
 "use client";
 
 import { AlertTriangle, FileText, MoreHorizontal } from "lucide-react";
-import { useRef } from "react";
+import { useRef, useState } from "react";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
@@ -23,7 +25,14 @@ export type ActionsLigne = {
   joindreDevis: (id: string, fichier: File) => void;
   onLigne: (l: LigneVue) => void;
   executer: Executer;
+  /** Déplacer d'un rang dans sa pièce, ou vers une autre pièce. */
+  deplacer: (id: string, cible: { sens: "haut" | "bas" } | { piece: string }) => void;
+  /** Pièces du dossier, pour « Déplacer vers une autre pièce ». */
+  pieces: string[];
 };
+
+/** Lignes regroupées en bloc (ménage, détartrage, déplacement) : elles ne changent pas de pièce. */
+const BLOCS = new Set(["Ménage", "Détartrage", "Prise en charge et déplacement", "Ensemble du logement"]);
 
 const texte = (max: number, nom: string) => (s: string): ResultatSaisie<string> => {
   const v = s.trim();
@@ -53,6 +62,7 @@ const optionsEtat = ETATS.map((e) => ({ valeur: e, libelle: `${e} — ${LIBELLES
 
 export function LigneImputation({ ligne: l, photosDossier, actions }: { ligne: LigneVue; photosDossier: PhotoVue[]; actions: ActionsLigne }) {
   const fichierDevis = useRef<HTMLInputElement>(null);
+  const [deplacement, setDeplacement] = useState(false);
   const { brut, net } = montantsLigne(l);
   const pastille = PASTILLES[l.surDevis ? "SUR_DEVIS" : l.origine === "SUR_DEVIS" ? "MODIFIE" : l.origine];
   const raisons = l.aVerifier ? raisonsAVerifier(l) : [];
@@ -237,10 +247,24 @@ export function LigneImputation({ ligne: l, photosDossier, actions }: { ligne: L
             ) : (
               <DropdownMenuItem onSelect={() => modifier({ aVerifier: true }, { aVerifier: true })}>Marquer comme non vérifié</DropdownMenuItem>
             )}
+            {!BLOCS.has(l.piece) && (
+              <>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onSelect={() => actions.deplacer(l.id, { sens: "haut" })}>Monter</DropdownMenuItem>
+                <DropdownMenuItem onSelect={() => actions.deplacer(l.id, { sens: "bas" })}>Descendre</DropdownMenuItem>
+                <DropdownMenuItem onSelect={() => setDeplacement(true)}>Déplacer vers une autre pièce…</DropdownMenuItem>
+              </>
+            )}
             <DropdownMenuSeparator />
             <DropdownMenuItem className="text-destructive focus:bg-destructive/10 focus:text-destructive" onSelect={() => actions.supprimer(l.id)}>Supprimer</DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
+        {deplacement && (
+          <DialogueDeplacement
+            element={l.element} actuelle={l.piece} pieces={actions.pieces.filter((p) => p !== l.piece && !BLOCS.has(p))}
+            onClose={() => setDeplacement(false)} deplacer={(piece) => actions.deplacer(l.id, { piece })}
+          />
+        )}
         {l.surDevis && (
           <input
             ref={fichierDevis} type="file" accept="application/pdf" className="hidden" aria-label="Fichier du devis"
@@ -253,5 +277,39 @@ export function LigneImputation({ ligne: l, photosDossier, actions }: { ligne: L
         )}
       </td>
     </tr>
+  );
+}
+
+const AUTRE = "__autre__";
+
+function DialogueDeplacement({ element, actuelle, pieces, onClose, deplacer }: {
+  element: string; actuelle: string; pieces: string[]; onClose: () => void; deplacer: (piece: string) => void;
+}) {
+  const [choix, setChoix] = useState(pieces[0] ?? AUTRE);
+  const [autre, setAutre] = useState("");
+  const piece = choix === AUTRE ? autre.trim() : choix;
+  return (
+    <Dialog open onOpenChange={(o) => !o && onClose()}>
+      <DialogContent className="max-w-sm">
+        <form className="grid gap-4" onSubmit={(e) => { e.preventDefault(); if (!piece) return; deplacer(piece); onClose(); }}>
+          <DialogHeader>
+            <DialogTitle>Déplacer « {element} »</DialogTitle>
+            <DialogDescription>Actuellement dans « {actuelle} ». La ligne se place à la fin de la pièce choisie.</DialogDescription>
+          </DialogHeader>
+          <label className="grid gap-1 text-sm font-medium">Vers la pièce
+            <select aria-label="Vers la pièce" value={choix} onChange={(e) => setChoix(e.target.value)}
+              className="h-9 rounded-md border border-input bg-card px-2 text-sm font-normal outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/30">
+              {pieces.map((p) => <option key={p}>{p}</option>)}
+              <option value={AUTRE}>Autre pièce…</option>
+            </select>
+          </label>
+          {choix === AUTRE && <Input autoFocus aria-label="Nom de la nouvelle pièce" placeholder="Ex. Chambre 2" maxLength={100} value={autre} onChange={(e) => setAutre(e.target.value)} />}
+          <DialogFooter>
+            <Button type="button" variant="outline" onClick={onClose}>Annuler</Button>
+            <Button type="submit" disabled={!piece}>Déplacer</Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
   );
 }
