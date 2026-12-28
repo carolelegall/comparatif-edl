@@ -3,7 +3,7 @@
   size: A4;
   margin: 15mm;
   @bottom-left {
-    content: "Document établi sur la base des états des lieux fournis ; montants proposés, vérifiés et validés par l'agence.";
+    content: "Document établi sur la base des états des lieux fournis.";
     font: 7.5pt var(--font-inter), sans-serif;
     color: #444;
     vertical-align: top;

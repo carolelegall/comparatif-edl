@@ -656,7 +656,10 @@ test.describe("Écran du dossier", () => {
     await expect(menage).toContainText(euros("25,00"));
     await page.reload();
     await expect(menage.getByTestId("detail-menage")).toContainText("Ménage : 25 min au total");
-
+    // L'élément retiré n'est plus affiché (ni sa pièce, vide) ; on peut le faire réapparaître pour le remettre.
+    await expect(menage.getByTestId("detail-menage")).not.toContainText("adhésifs");
+    await expect(menage.getByTestId("detail-menage")).not.toContainText("Séjour");
+    await menage.getByRole("button", { name: "Voir les éléments retirés (1)" }).click();
     await menage.getByRole("button", { name: "Remettre « fenêtre : adhésifs (15 min) » dans le ménage" }).click();
     await expect(menage.getByTestId("detail-menage")).toContainText("Ménage : 40 min au total");
     await expect(menage).toContainText(euros("40,00"));

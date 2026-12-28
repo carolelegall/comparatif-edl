@@ -50,7 +50,7 @@ test.describe("Impression et PDF", () => {
     expect(texte).toContain("Somme à restituer");
     expect(texte).toContain("633,00 €");
     expect(texte).toContain("12 rue des Lilas, 44000 Nantes");
-    expect(texte).toContain("Document établi sur la base des états des lieux fournis ; montants proposés, vérifiés et validés par l'agence.");
+    expect(texte).toContain("Document établi sur la base des états des lieux fournis.");
     expect(texte).toMatch(/Page 1 \/ \d/);
     // A4 portrait, titre du document = adresse du logement.
     const infos = infosPdf(pdf);
@@ -376,7 +376,7 @@ test.describe("Impression et PDF", () => {
       expect(recus).toEqual([]);
       expect(texte).toContain("Somme à restituer");
       expect(texte).toContain("633,00 €");
-      expect(texte).toContain("Document établi sur la base des états des lieux fournis ; montants proposés, vérifiés et validés par l'agence.");
+      expect(texte).toContain("Document établi sur la base des états des lieux fournis.");
       expect(texte).toContain("ACME");
     } finally {
       await new Promise((r) => ecoute.close(r));
@@ -404,7 +404,7 @@ test.describe("Impression et PDF", () => {
     expect(infos).toMatch(/Page size:\s+59[45]\.\d+ x 84[12]\.\d+ pts \(A4\)/);
     for (let p = 1; p <= pages; p++) {
       const t = execFileSync("pdftotext", ["-f", String(p), "-l", String(p), "-layout", f, "-"], { encoding: "utf8" }).replace(/[\s  ]+/g, " ");
-      expect(t, `page ${p}`).toContain("Document établi sur la base des états des lieux fournis ; montants proposés, vérifiés et validés par l'agence.");
+      expect(t, `page ${p}`).toContain("Document établi sur la base des états des lieux fournis.");
       expect(t, `page ${p}`).toMatch(new RegExp(`Page ${p} / ${pages}`));
     }
     const tout = texteDuPdf(pdf);

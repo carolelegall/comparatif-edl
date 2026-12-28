@@ -10,7 +10,7 @@ import type { LigneVue } from "@/src/dossiers/vue";
 
 /**
  * Détail de la ligne de ménage : chaque élément retenu, avec son temps et une croix pour le retirer (par exemple déjà
- * visible sur les photos d'entrée). Un élément retiré reste affiché, barré, et peut être remis.
+ * visible sur les photos d'entrée). Un élément retiré n'est plus affiché ; « Voir les éléments retirés » permet de le remettre.
  */
 export function DetailMenageLigne({
   ligne,
@@ -21,6 +21,8 @@ export function DetailMenageLigne({
   detail: DetailMenage;
   modifier: (corps: Record<string, unknown>, local: Partial<LigneVue>) => void;
 }) {
+  const [voirRetires, setVoirRetires] = useState(false);
+  const retires = detail.pieces.reduce((t, p) => t + p.elements.filter((e) => e.retire).length, 0);
   const basculer = (piece: number, element: number, retire: boolean) => {
     const nouveau = basculerElement(detail, piece, element, retire);
     if (!nouveau) return;
@@ -44,6 +46,7 @@ export function DetailMenageLigne({
     <div data-testid="detail-menage" className="space-y-1.5 px-1.5 py-1 text-xs">
       <p className="font-medium">Ménage : {duree(ligne.quantite)} au total</p>
       {detail.pieces.map((p, i) => {
+        if (!voirRetires && p.elements.every((e) => e.retire)) return null;
         const minutes = p.elements.filter((e) => !e.retire).reduce((t, e) => t + e.minutes, 0);
         const plafonne = p.plafondMinutes !== null && minutes > p.plafondMinutes;
         return (
@@ -55,7 +58,7 @@ export function DetailMenageLigne({
               </span>
             </p>
             <ul className="mt-0.5 space-y-0.5">
-              {p.elements.map((e, j) => (
+              {p.elements.map((e, j) => (voirRetires || !e.retire) && (
                 <li key={j} data-testid="element-menage" className="flex items-start gap-1">
                   <span className={cn("min-w-0 flex-1 leading-snug", e.retire && "text-muted-foreground line-through")}>
                     {texteSansTemps(e.texte)}{" "}
@@ -76,6 +79,11 @@ export function DetailMenageLigne({
           </div>
         );
       })}
+      {retires > 0 && (
+        <button type="button" onClick={() => setVoirRetires((v) => !v)} className="text-muted-foreground underline hover:text-foreground">
+          {voirRetires ? "Masquer les éléments retirés" : `Voir les éléments retirés (${retires})`}
+        </button>
+      )}
       <AjoutElement titre="Ajouter un élément au ménage" pieces={detail.pieces.map((p) => p.piece)} libelleQuantite="Temps (minutes)" quantiteParDefaut={10} maximum={600} ajouter={ajouter} />
     </div>
   );

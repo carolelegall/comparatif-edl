@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { RotateCcw, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ajouterDetartrage, basculerDetartrage, totalDetartrage, type DetailDetartrage } from "@/src/domain/detartrage";
@@ -22,6 +23,8 @@ export function DetailDetartrageLigne({
     const nouveau = basculerDetartrage(detail, element, retire);
     if (nouveau) modifier({ detartrage: { element, retire } }, { detailDetartrage: nouveau });
   };
+  const [voirRetires, setVoirRetires] = useState(false);
+  const retires = detail.elements.filter((e) => e.retire).length;
   const ajouter = ({ piece, texte, quantite: nombre }: { piece: string; texte: string; quantite: number }) =>
     modifier({ ajoutDetartrage: { piece, texte, nombre } }, { detailDetartrage: ajouterDetartrage(detail, { piece, texte, nombre }) });
   const pieces = [...new Set(detail.elements.map((e) => e.piece))];
@@ -30,7 +33,7 @@ export function DetailDetartrageLigne({
     <div data-testid="detail-detartrage" className="space-y-1.5 px-1.5 py-1 text-xs">
       <p className="font-medium">Détartrage : {total} élément{total > 1 ? "s" : ""} entartré{total > 1 ? "s" : ""}</p>
       <ul className="space-y-0.5">
-        {detail.elements.map((e, i) => (
+        {detail.elements.map((e, i) => (voirRetires || !e.retire) && (
           <li key={i} data-testid="element-detartrage" className="flex items-start gap-1">
             <span className={cn("min-w-0 flex-1 leading-snug", e.retire && "text-muted-foreground line-through")}>
               <span className="font-medium text-foreground">{e.piece}</span> : {e.texte}
@@ -48,6 +51,11 @@ export function DetailDetartrageLigne({
           </li>
         ))}
       </ul>
+      {retires > 0 && (
+        <button type="button" onClick={() => setVoirRetires((v) => !v)} className="text-muted-foreground underline hover:text-foreground">
+          {voirRetires ? "Masquer les éléments retirés" : `Voir les éléments retirés (${retires})`}
+        </button>
+      )}
       <AjoutElement titre="Ajouter un élément au détartrage" pieces={pieces} libelleQuantite="Nombre d'éléments" quantiteParDefaut={1} maximum={50} ajouter={ajouter} />
     </div>
   );
