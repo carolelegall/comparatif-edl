@@ -41,6 +41,17 @@ test.describe("Bibliothèque de prix", () => {
     await expect(page.getByRole("link", { name: "Grille de vétusté commune" })).toHaveCount(0);
     expect((await page.goto("/administration/vetuste"))?.status()).toBe(404);
 
+    // TVA : menu 0 / 10 / 20 %, prix HT affiché sous le prix TTC.
+    await page.goto("/bibliotheque");
+    await page.getByRole("searchbox", { name: "Rechercher un poste" }).fill("Ménage (à l'heure)");
+    const menage = page.getByTestId("poste").filter({ hasText: "Ménage (à l'heure)" });
+    await expect(menage.getByRole("combobox", { name: /^TVA/ })).toHaveValue("20");
+    await expect(menage.getByTestId("prix-ht")).toContainText("55,00");
+    await menage.getByRole("combobox", { name: /^TVA/ }).selectOption("10");
+    await expect(menage).toContainText("commune : 20 %");
+    await menage.getByRole("combobox", { name: /^TVA/ }).selectOption("20");
+    await expect(menage).not.toContainText("commune : 20 %");
+
     // Grille de vétusté de l'agence : sa propre valeur, puis retour à la valeur commune.
     await page.goto("/vetuste");
     const cat = page.getByTestId("categorie").first();

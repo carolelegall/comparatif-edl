@@ -7,7 +7,8 @@
     "prixCentimes": 4700,
     "surDevisParDefaut": false,
     "categorie": "ELECTRICITE",
-    "aValider": false
+    "aValider": false,
+    "tauxTva": 10
   },
   {
     "code": "CLE_ELECTRONIQUE_L_UNITE",
@@ -17,7 +18,8 @@
     "prixCentimes": 1700,
     "surDevisParDefaut": false,
     "categorie": "SANS",
-    "aValider": false
+    "aValider": false,
+    "tauxTva": 10
   },
   {
     "code": "COMBINE_INTERPHONE",
@@ -27,7 +29,8 @@
     "prixCentimes": 4400,
     "surDevisParDefaut": false,
     "categorie": "VOLETS_DIVERS",
-    "aValider": false
+    "aValider": false,
+    "tauxTva": 10
   },
   {
     "code": "DOUILLE",
@@ -37,7 +40,8 @@
     "prixCentimes": 700,
     "surDevisParDefaut": false,
     "categorie": "ELECTRICITE",
-    "aValider": false
+    "aValider": false,
+    "tauxTva": 10
   },
   {
     "code": "FICHE_DCL_PRISE_DE_LUMINAIRE",
@@ -47,7 +51,8 @@
     "prixCentimes": 200,
     "surDevisParDefaut": false,
     "categorie": "SANS",
-    "aValider": false
+    "aValider": false,
+    "tauxTva": 10
   },
   {
     "code": "FUSIBLE",
@@ -57,7 +62,8 @@
     "prixCentimes": 700,
     "surDevisParDefaut": false,
     "categorie": "ELECTRICITE",
-    "aValider": false
+    "aValider": false,
+    "tauxTva": 10
   },
   {
     "code": "INTERRUPTEUR_SIMPLE",
@@ -67,7 +73,8 @@
     "prixCentimes": 1100,
     "surDevisParDefaut": false,
     "categorie": "ELECTRICITE",
-    "aValider": false
+    "aValider": false,
+    "tauxTva": 10
   },
   {
     "code": "INTERRUPTEUR_DOUBLE",
@@ -77,7 +84,8 @@
     "prixCentimes": 1400,
     "surDevisParDefaut": false,
     "categorie": "ELECTRICITE",
-    "aValider": false
+    "aValider": false,
+    "tauxTva": 10
   },
   {
     "code": "PREJUDICE_FIL_COUPE_AU_RAS_DU_MUR_OU_DU_",
@@ -87,7 +95,8 @@
     "prixCentimes": 3800,
     "surDevisParDefaut": false,
     "categorie": "SANS",
-    "aValider": false
+    "aValider": false,
+    "tauxTva": 10
   },
   {
     "code": "PRISE_SIMPLE_10_16_A",
@@ -97,7 +106,8 @@
     "prixCentimes": 1100,
     "surDevisParDefaut": false,
     "categorie": "ELECTRICITE",
-    "aValider": false
+    "aValider": false,
+    "tauxTva": 10
   },
   {
     "code": "PRISE_32_A",
@@ -107,7 +117,8 @@
     "prixCentimes": 2800,
     "surDevisParDefaut": false,
     "categorie": "ELECTRICITE",
-    "aValider": false
+    "aValider": false,
+    "tauxTva": 10
   },
   {
     "code": "PRISE_TELEPHONE",
@@ -117,7 +128,8 @@
     "prixCentimes": 1800,
     "surDevisParDefaut": false,
     "categorie": "ELECTRICITE",
-    "aValider": false
+    "aValider": false,
+    "tauxTva": 10
   },
   {
     "code": "PRISE_TV_CABLE",
@@ -127,7 +139,8 @@
     "prixCentimes": 2600,
     "surDevisParDefaut": false,
     "categorie": "ELECTRICITE",
-    "aValider": false
+    "aValider": false,
+    "tauxTva": 10
   },
   {
     "code": "REFIXATION_MOULURE_PAR_PIECE",
@@ -137,7 +150,8 @@
     "prixCentimes": 3800,
     "surDevisParDefaut": false,
     "categorie": "SANS",
-    "aValider": false
+    "aValider": false,
+    "tauxTva": 10
   },
   {
     "code": "REMPLACEMENT_SONNETTE",
@@ -147,7 +161,8 @@
     "prixCentimes": 3100,
     "surDevisParDefaut": false,
     "categorie": "ELECTRICITE",
-    "aValider": false
+    "aValider": false,
+    "tauxTva": 10
   },
   {
     "code": "VERIFICATION_INSTALLATION_ELECTRIQUE_SAN",
@@ -157,7 +172,8 @@
     "prixCentimes": 9000,
     "surDevisParDefaut": false,
     "categorie": "SANS",
-    "aValider": false
+    "aValider": false,
+    "tauxTva": 10
   },
   {
     "code": "CANON_DE_SERRURE_DE_SURETE_ORDINAIRE",
@@ -167,7 +183,8 @@
     "prixCentimes": 2800,
     "surDevisParDefaut": false,
     "categorie": "QUINCAILLERIE",
-    "aValider": false
+    "aValider": false,
+    "tauxTva": 10
   },
   {
     "code": "CANON_DE_SERRURE_DE_SURETE_PORTE_BLINDEE",
@@ -177,7 +194,8 @@
     "prixCentimes": 12200,
     "surDevisParDefaut": false,
     "categorie": "QUINCAILLERIE",
-    "aValider": false
+    "aValider": false,
+    "tauxTva": 10
   },
   {
     "code": "GACHE_DE_SERRURE_PORTE_BLINDEE",
@@ -187,7 +205,8 @@
     "prixCentimes": 1500,
     "surDevisParDefaut": false,
     "categorie": "QUINCAILLERIE",
-    "aValider": false
+    "aValider": false,
+    "tauxTva": 10
   },
   {
     "code": "JUDAS_OPTIQUE",
@@ -197,7 +216,8 @@
     "prixCentimes": 2400,
     "surDevisParDefaut": false,
     "categorie": "QUINCAILLERIE",
-    "aValider": false
+    "aValider": false,
+    "tauxTva": 10
   },
   {
     "code": "REMPLACEMENT_DE_VERROU",
@@ -207,7 +227,8 @@
     "prixCentimes": 4100,
     "surDevisParDefaut": false,
     "categorie": "QUINCAILLERIE",
-    "aValider": false
+    "aValider": false,
+    "tauxTva": 10
   },
   {
     "code": "RIVE_BLOC_POIGNEE_DE_PORTE",
@@ -217,7 +238,8 @@
     "prixCentimes": 2100,
     "surDevisParDefaut": false,
     "categorie": "QUINCAILLERIE",
-    "aValider": false
+    "aValider": false,
+    "tauxTva": 10
   },
   {
     "code": "SERRURE_DE_BOITE_AUX_LETTRES",
@@ -227,7 +249,8 @@
     "prixCentimes": 1600,
     "surDevisParDefaut": false,
     "categorie": "VOLETS_DIVERS",
-    "aValider": false
+    "aValider": false,
+    "tauxTva": 10
   },
   {
     "code": "SERRURE_DE_CAVE",
@@ -237,7 +260,8 @@
     "prixCentimes": 2900,
     "surDevisParDefaut": false,
     "categorie": "QUINCAILLERIE",
-    "aValider": false
+    "aValider": false,
+    "tauxTva": 10
   },
   {
     "code": "ATTACHE_FLEAU_DE_VOLET_PLASTIQUE",
@@ -247,7 +271,8 @@
     "prixCentimes": 2400,
     "surDevisParDefaut": false,
     "categorie": "VOLETS_DIVERS",
-    "aValider": false
+    "aValider": false,
+    "tauxTva": 10
   },
   {
     "code": "BALAI_DE_PORTE_JOINT_BAS_DE_PORTE_D_ENTR",
@@ -257,7 +282,8 @@
     "prixCentimes": 2800,
     "surDevisParDefaut": false,
     "categorie": "QUINCAILLERIE",
-    "aValider": false
+    "aValider": false,
+    "tauxTva": 10
   },
   {
     "code": "ETAGERE_DE_PLACARD_L_UNITE",
@@ -267,7 +293,8 @@
     "prixCentimes": 6500,
     "surDevisParDefaut": false,
     "categorie": "MENUISERIES",
-    "aValider": false
+    "aValider": false,
+    "tauxTva": 10
   },
   {
     "code": "GRILLE_DE_VENTILATION_AUTOREGLABLE",
@@ -277,7 +304,8 @@
     "prixCentimes": 2800,
     "surDevisParDefaut": false,
     "categorie": "QUINCAILLERIE",
-    "aValider": false
+    "aValider": false,
+    "tauxTva": 10
   },
   {
     "code": "LAME_DE_JALOUSIE",
@@ -287,7 +315,8 @@
     "prixCentimes": 3300,
     "surDevisParDefaut": false,
     "categorie": "VOLETS_DIVERS",
-    "aValider": false
+    "aValider": false,
+    "tauxTva": 10
   },
   {
     "code": "LOQUETEAU_MAGNETIQUE",
@@ -297,7 +326,8 @@
     "prixCentimes": 700,
     "surDevisParDefaut": false,
     "categorie": "QUINCAILLERIE",
-    "aValider": false
+    "aValider": false,
+    "tauxTva": 10
   },
   {
     "code": "POIGNEE_DE_PLACARD",
@@ -307,7 +337,8 @@
     "prixCentimes": 800,
     "surDevisParDefaut": false,
     "categorie": "QUINCAILLERIE",
-    "aValider": false
+    "aValider": false,
+    "tauxTva": 10
   },
   {
     "code": "PORTE_DE_BOITE_AUX_LETTRES",
@@ -317,7 +348,8 @@
     "prixCentimes": 5700,
     "surDevisParDefaut": false,
     "categorie": "VOLETS_DIVERS",
-    "aValider": false
+    "aValider": false,
+    "tauxTva": 10
   },
   {
     "code": "RACCORD_DE_CHAMBRANLE_OU_CHAMPLAT",
@@ -327,7 +359,8 @@
     "prixCentimes": 4100,
     "surDevisParDefaut": false,
     "categorie": "MENUISERIES",
-    "aValider": false
+    "aValider": false,
+    "tauxTva": 10
   },
   {
     "code": "RACCORD_DE_PLINTHE",
@@ -337,7 +370,8 @@
     "prixCentimes": 900,
     "surDevisParDefaut": false,
     "categorie": "MENUISERIES",
-    "aValider": false
+    "aValider": false,
+    "tauxTva": 10
   },
   {
     "code": "RAIL_DE_JALOUSIE",
@@ -347,7 +381,8 @@
     "prixCentimes": 6500,
     "surDevisParDefaut": false,
     "categorie": "VOLETS_DIVERS",
-    "aValider": false
+    "aValider": false,
+    "tauxTva": 10
   },
   {
     "code": "RAIL_DE_PORTE_DE_PLACARD_COULISSANTE",
@@ -357,7 +392,8 @@
     "prixCentimes": 6500,
     "surDevisParDefaut": false,
     "categorie": "MENUISERIES",
-    "aValider": false
+    "aValider": false,
+    "tauxTva": 10
   },
   {
     "code": "REFIXATION_DE_PAUMELLE",
@@ -367,7 +403,8 @@
     "prixCentimes": 1000,
     "surDevisParDefaut": false,
     "categorie": "QUINCAILLERIE",
-    "aValider": false
+    "aValider": false,
+    "tauxTva": 10
   },
   {
     "code": "SONNETTE_MECANIQUE",
@@ -377,7 +414,8 @@
     "prixCentimes": 1600,
     "surDevisParDefaut": false,
     "categorie": "ELECTRICITE",
-    "aValider": false
+    "aValider": false,
+    "tauxTva": 10
   },
   {
     "code": "CROCHET_COLLE_DEPOSE_ET_NETTOYAGE_SPECIF",
@@ -387,7 +425,8 @@
     "prixCentimes": 800,
     "surDevisParDefaut": false,
     "categorie": "SANS",
-    "aValider": false
+    "aValider": false,
+    "tauxTva": 10
   },
   {
     "code": "CROCHET_FIXE_DEPOSE_ET_REBOUCHAGE_SPECIF",
@@ -397,7 +436,8 @@
     "prixCentimes": 1200,
     "surDevisParDefaut": false,
     "categorie": "SANS",
-    "aValider": false
+    "aValider": false,
+    "tauxTva": 10
   },
   {
     "code": "REMPLACEMENT_DE_RAYON_DE_MEUBLE_SOUS_EVI",
@@ -407,7 +447,8 @@
     "prixCentimes": 3000,
     "surDevisParDefaut": false,
     "categorie": "SANS",
-    "aValider": false
+    "aValider": false,
+    "tauxTva": 10
   },
   {
     "code": "REMPLACEMENT_DE_TRINGLE_L_UNITE",
@@ -417,7 +458,8 @@
     "prixCentimes": 1500,
     "surDevisParDefaut": false,
     "categorie": "SANS",
-    "aValider": false
+    "aValider": false,
+    "tauxTva": 10
   },
   {
     "code": "REMPLACEMENT_DE_PLINTHE_DE_MEUBLE_DE_CUI",
@@ -427,7 +469,8 @@
     "prixCentimes": 1500,
     "surDevisParDefaut": false,
     "categorie": "SANS",
-    "aValider": false
+    "aValider": false,
+    "tauxTva": 10
   },
   {
     "code": "BARRE_DE_SEUIL",
@@ -437,7 +480,8 @@
     "prixCentimes": 1000,
     "surDevisParDefaut": false,
     "categorie": "QUINCAILLERIE",
-    "aValider": false
+    "aValider": false,
+    "tauxTva": 10
   },
   {
     "code": "BRULURE_DE_MOQUETTE_L_UNITE",
@@ -447,7 +491,8 @@
     "prixCentimes": 1600,
     "surDevisParDefaut": false,
     "categorie": "MOQUETTE",
-    "aValider": false
+    "aValider": false,
+    "tauxTva": 10
   },
   {
     "code": "DALLE_PLASTIQUE_LA_DALLE_JUSQU_A_5",
@@ -457,7 +502,8 @@
     "prixCentimes": 2800,
     "surDevisParDefaut": false,
     "categorie": "DALLES_PLASTIQUES",
-    "aValider": false
+    "aValider": false,
+    "tauxTva": 10
   },
   {
     "code": "DEPOSE_D_UN_REVETEMENT_DE_SOL_AJOUTE",
@@ -467,7 +513,8 @@
     "prixCentimes": 8100,
     "surDevisParDefaut": false,
     "categorie": "SANS",
-    "aValider": false
+    "aValider": false,
+    "tauxTva": 10
   },
   {
     "code": "LAME_DE_PARQUET_L_UNITE",
@@ -477,7 +524,8 @@
     "prixCentimes": 4900,
     "surDevisParDefaut": false,
     "categorie": "PARQUET",
-    "aValider": false
+    "aValider": false,
+    "tauxTva": 10
   },
   {
     "code": "PONCAGE_ET_VITRIFICATION_DE_PARQUET",
@@ -487,7 +535,8 @@
     "prixCentimes": 2300,
     "surDevisParDefaut": false,
     "categorie": "PARQUET",
-    "aValider": false
+    "aValider": false,
+    "tauxTva": 10
   },
   {
     "code": "PONCAGE_SEUL_DE_PARQUET",
@@ -497,7 +546,8 @@
     "prixCentimes": 2000,
     "surDevisParDefaut": false,
     "categorie": "PARQUET",
-    "aValider": false
+    "aValider": false,
+    "tauxTva": 10
   },
   {
     "code": "BOUCHON_EVIER_LAVABO_BAIGNOIRE",
@@ -507,7 +557,8 @@
     "prixCentimes": 2300,
     "surDevisParDefaut": false,
     "categorie": "PLOMBERIE",
-    "aValider": false
+    "aValider": false,
+    "tauxTva": 10
   },
   {
     "code": "CHAINETTE_EVIER_LAVABO_BAIGNOIRE",
@@ -517,7 +568,8 @@
     "prixCentimes": 700,
     "surDevisParDefaut": false,
     "categorie": "PLOMBERIE",
-    "aValider": false
+    "aValider": false,
+    "tauxTva": 10
   },
   {
     "code": "CONE_DE_CHASSE",
@@ -527,7 +579,8 @@
     "prixCentimes": 1300,
     "surDevisParDefaut": false,
     "categorie": "PLOMBERIE",
-    "aValider": false
+    "aValider": false,
+    "tauxTva": 10
   },
   {
     "code": "COUVERCLE_DE_RESERVOIR_DE_CHASSE",
@@ -537,7 +590,8 @@
     "prixCentimes": 2400,
     "surDevisParDefaut": false,
     "categorie": "SANITAIRES",
-    "aValider": false
+    "aValider": false,
+    "tauxTva": 10
   },
   {
     "code": "DEBOUCHAGE_D_UN_ELEMENT_SANITAIRE",
@@ -547,7 +601,8 @@
     "prixCentimes": 3200,
     "surDevisParDefaut": false,
     "categorie": "SANS",
-    "aValider": false
+    "aValider": false,
+    "tauxTva": 10
   },
   {
     "code": "DEPOSE_DE_ROBINET_NON_CONFORME",
@@ -557,7 +612,8 @@
     "prixCentimes": 3500,
     "surDevisParDefaut": false,
     "categorie": "SANS",
-    "aValider": false
+    "aValider": false,
+    "tauxTva": 10
   },
   {
     "code": "SUPPORT_DE_DOUCHETTE",
@@ -567,7 +623,8 @@
     "prixCentimes": 2400,
     "surDevisParDefaut": false,
     "categorie": "ROBINETTERIE",
-    "aValider": false
+    "aValider": false,
+    "tauxTva": 10
   },
   {
     "code": "ENSEMBLE_DOUCHE_FLEXIBLE",
@@ -577,7 +634,8 @@
     "prixCentimes": 2900,
     "surDevisParDefaut": false,
     "categorie": "SANS",
-    "aValider": false
+    "aValider": false,
+    "tauxTva": 10
   },
   {
     "code": "ECLAT_D_EMAIL_SUR_APPAREIL_SANITAIRE_UNI",
@@ -587,7 +645,8 @@
     "prixCentimes": 1600,
     "surDevisParDefaut": false,
     "categorie": "SANITAIRES",
-    "aValider": false
+    "aValider": false,
+    "tauxTva": 10
   },
   {
     "code": "REFECTION_DE_JOINT_SILICONE_0_5_H_PAR_JO",
@@ -597,7 +656,8 @@
     "prixCentimes": 5500,
     "surDevisParDefaut": false,
     "categorie": "SANS",
-    "aValider": false
+    "aValider": false,
+    "tauxTva": 10
   },
   {
     "code": "REMPLACEMENT_DU_JOINT_DE_FLEXIBLE_DE_DOU",
@@ -607,7 +667,8 @@
     "prixCentimes": 400,
     "surDevisParDefaut": false,
     "categorie": "SANS",
-    "aValider": false
+    "aValider": false,
+    "tauxTva": 10
   },
   {
     "code": "ABATTANT_WC",
@@ -617,7 +678,8 @@
     "prixCentimes": 2900,
     "surDevisParDefaut": false,
     "categorie": "SANITAIRES",
-    "aValider": false
+    "aValider": false,
+    "tauxTva": 10
   },
   {
     "code": "REFIXER_CUVETTE_WC",
@@ -627,7 +689,8 @@
     "prixCentimes": 5400,
     "surDevisParDefaut": false,
     "categorie": "SANITAIRES",
-    "aValider": false
+    "aValider": false,
+    "tauxTva": 10
   },
   {
     "code": "REFIXER_LAVABO",
@@ -637,7 +700,8 @@
     "prixCentimes": 4300,
     "surDevisParDefaut": false,
     "categorie": "SANITAIRES",
-    "aValider": false
+    "aValider": false,
+    "tauxTva": 10
   },
   {
     "code": "REMPLACEMENT_DE_VOLANT_DE_RADIATEUR",
@@ -647,7 +711,8 @@
     "prixCentimes": 3500,
     "surDevisParDefaut": false,
     "categorie": "CHAUFFAGE",
-    "aValider": false
+    "aValider": false,
+    "tauxTva": 10
   },
   {
     "code": "RESCELLEMENT_DE_RADIATEUR",
@@ -657,7 +722,8 @@
     "prixCentimes": 10900,
     "surDevisParDefaut": false,
     "categorie": "CHAUFFAGE",
-    "aValider": false
+    "aValider": false,
+    "tauxTva": 10
   },
   {
     "code": "REVISION_DE_LA_ROBINETTERIE_DU_LOGEMENT",
@@ -667,7 +733,8 @@
     "prixCentimes": 4100,
     "surDevisParDefaut": false,
     "categorie": "ROBINETTERIE",
-    "aValider": false
+    "aValider": false,
+    "tauxTva": 10
   },
   {
     "code": "HABILLAGE_DROIT_DE_BAIGNOIRE",
@@ -677,7 +744,8 @@
     "prixCentimes": 5900,
     "surDevisParDefaut": false,
     "categorie": "SANITAIRES",
-    "aValider": false
+    "aValider": false,
+    "tauxTva": 10
   },
   {
     "code": "HABILLAGE_RETOUR_DE_BAIGNOIRE",
@@ -687,7 +755,8 @@
     "prixCentimes": 3200,
     "surDevisParDefaut": false,
     "categorie": "SANITAIRES",
-    "aValider": false
+    "aValider": false,
+    "tauxTva": 10
   },
   {
     "code": "DEGORGEMENT_DE_DESCENTE_D_EAUX_PLUVIALES",
@@ -697,7 +766,8 @@
     "prixCentimes": 2600,
     "surDevisParDefaut": true,
     "categorie": "SANS",
-    "aValider": false
+    "aValider": false,
+    "tauxTva": 10
   },
   {
     "code": "DEMOUSSAGE_DE_MARQUISE_OU_TERRASSE_ACCES",
@@ -707,7 +777,8 @@
     "prixCentimes": 2600,
     "surDevisParDefaut": true,
     "categorie": "SANS",
-    "aValider": false
+    "aValider": false,
+    "tauxTva": 10
   },
   {
     "code": "TAILLE_DE_HAIE",
@@ -717,7 +788,8 @@
     "prixCentimes": 5500,
     "surDevisParDefaut": true,
     "categorie": "SANS",
-    "aValider": false
+    "aValider": false,
+    "tauxTva": 10
   },
   {
     "code": "TONTE_DE_PELOUSE",
@@ -727,7 +799,8 @@
     "prixCentimes": 5500,
     "surDevisParDefaut": true,
     "categorie": "SANS",
-    "aValider": false
+    "aValider": false,
+    "tauxTva": 10
   },
   {
     "code": "VIDANGE_DE_FOSSE_SEPTIQUE",
@@ -737,7 +810,8 @@
     "prixCentimes": 4900,
     "surDevisParDefaut": true,
     "categorie": "SANS",
-    "aValider": false
+    "aValider": false,
+    "tauxTva": 10
   },
   {
     "code": "DEMOUSSAGE_DE_TERRASSE_ACCESSIBLE",
@@ -747,7 +821,8 @@
     "prixCentimes": 2600,
     "surDevisParDefaut": true,
     "categorie": "SANS",
-    "aValider": false
+    "aValider": false,
+    "tauxTva": 10
   },
   {
     "code": "DALLES_COLLEES_AU_PLAFOND",
@@ -757,7 +832,8 @@
     "prixCentimes": 2400,
     "surDevisParDefaut": false,
     "categorie": "PEINTURE",
-    "aValider": false
+    "aValider": false,
+    "tauxTva": 10
   },
   {
     "code": "DEBARRASSAGE_DU_LOGEMENT_ET_DE_LA_CAVE",
@@ -767,7 +843,8 @@
     "prixCentimes": 13000,
     "surDevisParDefaut": false,
     "categorie": "SANS",
-    "aValider": false
+    "aValider": false,
+    "tauxTva": 10
   },
   {
     "code": "JOINT_DE_VIDE_ORDURES",
@@ -777,7 +854,8 @@
     "prixCentimes": 500,
     "surDevisParDefaut": false,
     "categorie": "PLOMBERIE",
-    "aValider": false
+    "aValider": false,
+    "tauxTva": 10
   },
   {
     "code": "PREJUDICE_MUR_CREPI",
@@ -787,7 +865,8 @@
     "prixCentimes": 2000,
     "surDevisParDefaut": false,
     "categorie": "PEINTURE",
-    "aValider": false
+    "aValider": false,
+    "tauxTva": 10
   },
   {
     "code": "RACCORD_DE_CREPI",
@@ -797,7 +876,8 @@
     "prixCentimes": 2900,
     "surDevisParDefaut": false,
     "categorie": "PEINTURE",
-    "aValider": false
+    "aValider": false,
+    "tauxTva": 10
   },
   {
     "code": "RAMONAGE_DE_CONDUIT_DE_FUMEE",
@@ -807,7 +887,8 @@
     "prixCentimes": 4900,
     "surDevisParDefaut": false,
     "categorie": "SANS",
-    "aValider": false
+    "aValider": false,
+    "tauxTva": 10
   },
   {
     "code": "REBOUCHAGE_DE_TROU_DE_CHEVILLE_DANS_UN_M",
@@ -817,7 +898,8 @@
     "prixCentimes": 200,
     "surDevisParDefaut": false,
     "categorie": "SANS",
-    "aValider": false
+    "aValider": false,
+    "tauxTva": 10
   },
   {
     "code": "REPRISE_D_UN_TROU_DE_CHEVILLE_MAL_REBOUC",
@@ -827,7 +909,8 @@
     "prixCentimes": 500,
     "surDevisParDefaut": false,
     "categorie": "SANS",
-    "aValider": false
+    "aValider": false,
+    "tauxTva": 10
   },
   {
     "code": "REBOUCHAGE_DE_TROU_DANS_LA_FAIENCE_AVEC_",
@@ -837,7 +920,8 @@
     "prixCentimes": 1000,
     "surDevisParDefaut": false,
     "categorie": "SANS",
-    "aValider": false
+    "aValider": false,
+    "tauxTva": 10
   },
   {
     "code": "REMPLACEMENT_DE_JOINT_D_HUISSERIE",
@@ -847,7 +931,8 @@
     "prixCentimes": 200,
     "surDevisParDefaut": false,
     "categorie": "MENUISERIES",
-    "aValider": false
+    "aValider": false,
+    "tauxTva": 10
   },
   {
     "code": "REVISION_GENERALE_DES_OUVRANTS",
@@ -857,7 +942,8 @@
     "prixCentimes": 3800,
     "surDevisParDefaut": false,
     "categorie": "MENUISERIES",
-    "aValider": false
+    "aValider": false,
+    "tauxTva": 10
   },
   {
     "code": "INDEMNITE_FORFAITAIRE_POUR_CHOC_SUR_PORT",
@@ -867,7 +953,8 @@
     "prixCentimes": 5000,
     "surDevisParDefaut": false,
     "categorie": "SANS",
-    "aValider": false
+    "aValider": false,
+    "tauxTva": 10
   },
   {
     "code": "INDEMNITE_FORFAITAIRE_POUR_PLAN_DE_TRAVA",
@@ -877,7 +964,8 @@
     "prixCentimes": 4000,
     "surDevisParDefaut": false,
     "categorie": "SANS",
-    "aValider": false
+    "aValider": false,
+    "tauxTva": 10
   },
   {
     "code": "MAIN_D_OEUVRE_A_L_HEURE",
@@ -887,17 +975,19 @@
     "prixCentimes": 5500,
     "surDevisParDefaut": false,
     "categorie": "SANS",
-    "aValider": false
+    "aValider": false,
+    "tauxTva": 10
   },
   {
     "code": "FORFAIT_PRISE_EN_CHARGE_ET_DEPLACEMENT",
     "libelle": "Forfait prise en charge et déplacement",
     "domaine": "Divers",
     "unite": "u",
-    "prixCentimes": 5500,
+    "prixCentimes": 6050,
     "surDevisParDefaut": false,
     "categorie": "SANS",
-    "aValider": false
+    "aValider": false,
+    "tauxTva": 10
   },
   {
     "code": "DEBARRAS_DU_GARAGE",
@@ -907,7 +997,8 @@
     "prixCentimes": 0,
     "surDevisParDefaut": true,
     "categorie": "SANS",
-    "aValider": false
+    "aValider": false,
+    "tauxTva": 10
   },
   {
     "code": "NETTOYAGE_COMPLET_DU_LOGEMENT",
@@ -917,7 +1008,8 @@
     "prixCentimes": 0,
     "surDevisParDefaut": true,
     "categorie": "SANS",
-    "aValider": false
+    "aValider": false,
+    "tauxTva": 10
   },
   {
     "code": "NETTOYAGE_APPROFONDI_DU_LOGEMENT",
@@ -927,7 +1019,8 @@
     "prixCentimes": 0,
     "surDevisParDefaut": true,
     "categorie": "SANS",
-    "aValider": false
+    "aValider": false,
+    "tauxTva": 10
   },
   {
     "code": "NETTOYAGE_DE_LITERIE_LINGE_DE_MAISON_OU_",
@@ -937,7 +1030,8 @@
     "prixCentimes": 0,
     "surDevisParDefaut": true,
     "categorie": "SANS",
-    "aValider": false
+    "aValider": false,
+    "tauxTva": 10
   },
   {
     "code": "NETTOYAGE_D_UN_LOT_DE_VAISSELLE_FORFAIT",
@@ -947,7 +1041,8 @@
     "prixCentimes": 5000,
     "surDevisParDefaut": false,
     "categorie": "SANS",
-    "aValider": false
+    "aValider": false,
+    "tauxTva": 10
   },
   {
     "code": "CHANGEMENT_COMPLET_DE_LA_SERRURE_DE_LA_P",
@@ -957,7 +1052,8 @@
     "prixCentimes": 0,
     "surDevisParDefaut": true,
     "categorie": "SANS",
-    "aValider": false
+    "aValider": false,
+    "tauxTva": 10
   },
   {
     "code": "REPARATION_DE_SERRURE_PORTE_PORTILLON_BO",
@@ -967,7 +1063,8 @@
     "prixCentimes": 0,
     "surDevisParDefaut": true,
     "categorie": "SANS",
-    "aValider": false
+    "aValider": false,
+    "tauxTva": 10
   },
   {
     "code": "REMPLACEMENT_DE_MEUBLE_OU_D_ELEMENT_DE_M",
@@ -977,7 +1074,8 @@
     "prixCentimes": 0,
     "surDevisParDefaut": true,
     "categorie": "SANS",
-    "aValider": false
+    "aValider": false,
+    "tauxTva": 10
   },
   {
     "code": "DOUBLE_VITRAGE",
@@ -987,7 +1085,8 @@
     "prixCentimes": 19500,
     "surDevisParDefaut": false,
     "categorie": "MENUISERIES",
-    "aValider": false
+    "aValider": false,
+    "tauxTva": 10
   },
   {
     "code": "REFECTION_DE_MASTIC",
@@ -997,7 +1096,8 @@
     "prixCentimes": 2600,
     "surDevisParDefaut": false,
     "categorie": "MENUISERIES",
-    "aValider": false
+    "aValider": false,
+    "tauxTva": 10
   },
   {
     "code": "TRIPLEX",
@@ -1007,7 +1107,8 @@
     "prixCentimes": 9800,
     "surDevisParDefaut": false,
     "categorie": "MENUISERIES",
-    "aValider": false
+    "aValider": false,
+    "tauxTva": 10
   },
   {
     "code": "VITRAGE_SIMPLE",
@@ -1017,7 +1118,8 @@
     "prixCentimes": 6500,
     "surDevisParDefaut": false,
     "categorie": "MENUISERIES",
-    "aValider": false
+    "aValider": false,
+    "tauxTva": 10
   },
   {
     "code": "NETTOYAGE_DES_APPAREILS_SANITAIRES",
@@ -1027,7 +1129,8 @@
     "prixCentimes": 1200,
     "surDevisParDefaut": false,
     "categorie": "SANS",
-    "aValider": false
+    "aValider": false,
+    "tauxTva": 10
   },
   {
     "code": "NETTOYAGE_DE_BOUCHE_VMC",
@@ -1037,7 +1140,8 @@
     "prixCentimes": 800,
     "surDevisParDefaut": false,
     "categorie": "SANS",
-    "aValider": false
+    "aValider": false,
+    "tauxTva": 10
   },
   {
     "code": "DESINSECTISATION_DU_LOGEMENT",
@@ -1047,7 +1151,8 @@
     "prixCentimes": 2400,
     "surDevisParDefaut": false,
     "categorie": "SANS",
-    "aValider": false
+    "aValider": false,
+    "tauxTva": 10
   },
   {
     "code": "DETARTRAGE_WC",
@@ -1057,7 +1162,8 @@
     "prixCentimes": 2300,
     "surDevisParDefaut": false,
     "categorie": "SANS",
-    "aValider": false
+    "aValider": false,
+    "tauxTva": 10
   },
   {
     "code": "LESSIVAGE_DES_MURS_DE_CUISINE",
@@ -1067,7 +1173,8 @@
     "prixCentimes": 9800,
     "surDevisParDefaut": false,
     "categorie": "SANS",
-    "aValider": false
+    "aValider": false,
+    "tauxTva": 10
   },
   {
     "code": "LESSIVAGE_DES_MURS_DE_WC",
@@ -1077,7 +1184,8 @@
     "prixCentimes": 3300,
     "surDevisParDefaut": false,
     "categorie": "SANS",
-    "aValider": false
+    "aValider": false,
+    "tauxTva": 10
   },
   {
     "code": "NETTOYAGE_PORTES_FENETRES_ET_VITRES_PAR_",
@@ -1087,17 +1195,19 @@
     "prixCentimes": 2800,
     "surDevisParDefaut": false,
     "categorie": "SANS",
-    "aValider": false
+    "aValider": false,
+    "tauxTva": 10
   },
   {
     "code": "MENAGE_A_L_HEURE",
     "libelle": "Ménage (à l'heure)",
     "domaine": "Nettoyage",
     "unite": "h",
-    "prixCentimes": 5500,
+    "prixCentimes": 6600,
     "surDevisParDefaut": false,
     "categorie": "SANS",
-    "aValider": false
+    "aValider": false,
+    "tauxTva": 20
   },
   {
     "code": "DETARTRAGE_FORFAIT_1_A_2_ELEMENTS",
@@ -1107,7 +1217,8 @@
     "prixCentimes": 2000,
     "surDevisParDefaut": false,
     "categorie": "SANS",
-    "aValider": false
+    "aValider": false,
+    "tauxTva": 10
   },
   {
     "code": "DETARTRAGE_FORFAIT_3_A_7_ELEMENTS",
@@ -1117,7 +1228,8 @@
     "prixCentimes": 4000,
     "surDevisParDefaut": false,
     "categorie": "SANS",
-    "aValider": false
+    "aValider": false,
+    "tauxTva": 10
   },
   {
     "code": "DETARTRAGE_FORFAIT_8_ELEMENTS_ET_PLUS",
@@ -1127,7 +1239,8 @@
     "prixCentimes": 6000,
     "surDevisParDefaut": false,
     "categorie": "SANS",
-    "aValider": false
+    "aValider": false,
+    "tauxTva": 10
   },
   {
     "code": "REBOUCHAGE_ENDUIT_M2",
@@ -1137,7 +1250,8 @@
     "prixCentimes": 2200,
     "surDevisParDefaut": true,
     "categorie": "PEINTURE",
-    "aValider": false
+    "aValider": false,
+    "tauxTva": 10
   },
   {
     "code": "RETOUCHE_PEINTURE",
@@ -1147,7 +1261,8 @@
     "prixCentimes": 3500,
     "surDevisParDefaut": true,
     "categorie": "PEINTURE",
-    "aValider": false
+    "aValider": false,
+    "tauxTva": 10
   },
   {
     "code": "PEINTURE_PLAFOND",
@@ -1157,7 +1272,8 @@
     "prixCentimes": 2800,
     "surDevisParDefaut": true,
     "categorie": "PEINTURE",
-    "aValider": false
+    "aValider": false,
+    "tauxTva": 10
   },
   {
     "code": "PAPIER_PEINT_M2",
@@ -1167,7 +1283,8 @@
     "prixCentimes": 3000,
     "surDevisParDefaut": true,
     "categorie": "PEINTURE",
-    "aValider": false
+    "aValider": false,
+    "tauxTva": 10
   },
   {
     "code": "PLINTHE_PEINTE",
@@ -1177,7 +1294,8 @@
     "prixCentimes": 1800,
     "surDevisParDefaut": true,
     "categorie": "MENUISERIES",
-    "aValider": false
+    "aValider": false,
+    "tauxTva": 10
   },
   {
     "code": "AMPOULE",
@@ -1187,7 +1305,8 @@
     "prixCentimes": 800,
     "surDevisParDefaut": false,
     "categorie": "SANS",
-    "aValider": false
+    "aValider": false,
+    "tauxTva": 10
   },
   {
     "code": "CACHE_PRISE",
@@ -1197,7 +1316,8 @@
     "prixCentimes": 1200,
     "surDevisParDefaut": true,
     "categorie": "ELECTRICITE",
-    "aValider": false
+    "aValider": false,
+    "tauxTva": 10
   },
   {
     "code": "LUMINAIRE_SIMPLE",
@@ -1207,7 +1327,8 @@
     "prixCentimes": 6000,
     "surDevisParDefaut": true,
     "categorie": "ELECTRICITE",
-    "aValider": false
+    "aValider": false,
+    "tauxTva": 10
   },
   {
     "code": "BEQUILLE_PORTE",
@@ -1217,7 +1338,8 @@
     "prixCentimes": 4500,
     "surDevisParDefaut": true,
     "categorie": "QUINCAILLERIE",
-    "aValider": false
+    "aValider": false,
+    "tauxTva": 10
   },
   {
     "code": "SERRURE_PORTE",
@@ -1227,7 +1349,8 @@
     "prixCentimes": 8500,
     "surDevisParDefaut": true,
     "categorie": "QUINCAILLERIE",
-    "aValider": false
+    "aValider": false,
+    "tauxTva": 10
   },
   {
     "code": "CHARNIERE",
@@ -1237,7 +1360,8 @@
     "prixCentimes": 3000,
     "surDevisParDefaut": true,
     "categorie": "QUINCAILLERIE",
-    "aValider": false
+    "aValider": false,
+    "tauxTva": 10
   },
   {
     "code": "BUTEE_PORTE",
@@ -1247,7 +1371,8 @@
     "prixCentimes": 1000,
     "surDevisParDefaut": true,
     "categorie": "QUINCAILLERIE",
-    "aValider": false
+    "aValider": false,
+    "tauxTva": 10
   },
   {
     "code": "PORTE_INTERIEURE",
@@ -1257,7 +1382,8 @@
     "prixCentimes": 26000,
     "surDevisParDefaut": true,
     "categorie": "MENUISERIES",
-    "aValider": false
+    "aValider": false,
+    "tauxTva": 10
   },
   {
     "code": "POIGNEE_FENETRE",
@@ -1267,7 +1393,8 @@
     "prixCentimes": 3000,
     "surDevisParDefaut": true,
     "categorie": "MENUISERIES",
-    "aValider": false
+    "aValider": false,
+    "tauxTva": 10
   },
   {
     "code": "JOINT_FENETRE",
@@ -1277,7 +1404,8 @@
     "prixCentimes": 1200,
     "surDevisParDefaut": true,
     "categorie": "MENUISERIES",
-    "aValider": false
+    "aValider": false,
+    "tauxTva": 10
   },
   {
     "code": "SANGLE_VOLET",
@@ -1287,7 +1415,8 @@
     "prixCentimes": 6500,
     "surDevisParDefaut": true,
     "categorie": "VOLETS_DIVERS",
-    "aValider": false
+    "aValider": false,
+    "tauxTva": 10
   },
   {
     "code": "LAME_VOLET",
@@ -1297,7 +1426,8 @@
     "prixCentimes": 5500,
     "surDevisParDefaut": true,
     "categorie": "VOLETS_DIVERS",
-    "aValider": false
+    "aValider": false,
+    "tauxTva": 10
   },
   {
     "code": "MECANISME_CHASSE",
@@ -1307,7 +1437,8 @@
     "prixCentimes": 7000,
     "surDevisParDefaut": true,
     "categorie": "PLOMBERIE",
-    "aValider": false
+    "aValider": false,
+    "tauxTva": 10
   },
   {
     "code": "POMMEAU_DOUCHE",
@@ -1317,7 +1448,8 @@
     "prixCentimes": 3000,
     "surDevisParDefaut": true,
     "categorie": "ROBINETTERIE",
-    "aValider": false
+    "aValider": false,
+    "tauxTva": 10
   },
   {
     "code": "BARRE_DOUCHE",
@@ -1327,7 +1459,8 @@
     "prixCentimes": 4500,
     "surDevisParDefaut": true,
     "categorie": "ROBINETTERIE",
-    "aValider": false
+    "aValider": false,
+    "tauxTva": 10
   },
   {
     "code": "ROBINET_LAVABO",
@@ -1337,7 +1470,8 @@
     "prixCentimes": 11000,
     "surDevisParDefaut": true,
     "categorie": "ROBINETTERIE",
-    "aValider": false
+    "aValider": false,
+    "tauxTva": 10
   },
   {
     "code": "MITIGEUR_DOUCHE",
@@ -1347,7 +1481,8 @@
     "prixCentimes": 15000,
     "surDevisParDefaut": true,
     "categorie": "ROBINETTERIE",
-    "aValider": false
+    "aValider": false,
+    "tauxTva": 10
   },
   {
     "code": "SIPHON",
@@ -1357,7 +1492,8 @@
     "prixCentimes": 4000,
     "surDevisParDefaut": true,
     "categorie": "PLOMBERIE",
-    "aValider": false
+    "aValider": false,
+    "tauxTva": 10
   },
   {
     "code": "PORTE_SERVIETTE",
@@ -1367,7 +1503,8 @@
     "prixCentimes": 3500,
     "surDevisParDefaut": true,
     "categorie": "QUINCAILLERIE",
-    "aValider": false
+    "aValider": false,
+    "tauxTva": 10
   },
   {
     "code": "MIROIR_SDB",
@@ -1377,7 +1514,8 @@
     "prixCentimes": 7000,
     "surDevisParDefaut": true,
     "categorie": "SANITAIRES",
-    "aValider": false
+    "aValider": false,
+    "tauxTva": 10
   },
   {
     "code": "BOUCHE_VMC",
@@ -1387,7 +1525,8 @@
     "prixCentimes": 3500,
     "surDevisParDefaut": true,
     "categorie": "QUINCAILLERIE",
-    "aValider": false
+    "aValider": false,
+    "tauxTva": 10
   },
   {
     "code": "ROBINET_RADIATEUR",
@@ -1397,7 +1536,8 @@
     "prixCentimes": 7500,
     "surDevisParDefaut": true,
     "categorie": "CHAUFFAGE",
-    "aValider": false
+    "aValider": false,
+    "tauxTva": 10
   },
   {
     "code": "CLE_PORTE",
@@ -1407,7 +1547,8 @@
     "prixCentimes": 1500,
     "surDevisParDefaut": false,
     "categorie": "SANS",
-    "aValider": false
+    "aValider": false,
+    "tauxTva": 10
   },
   {
     "code": "CLE_SECURISEE",
@@ -1417,7 +1558,8 @@
     "prixCentimes": 6000,
     "surDevisParDefaut": false,
     "categorie": "SANS",
-    "aValider": false
+    "aValider": false,
+    "tauxTva": 10
   },
   {
     "code": "BADGE",
@@ -1427,7 +1569,8 @@
     "prixCentimes": 3500,
     "surDevisParDefaut": false,
     "categorie": "SANS",
-    "aValider": false
+    "aValider": false,
+    "tauxTva": 10
   },
   {
     "code": "TELECOMMANDE",
@@ -1437,7 +1580,8 @@
     "prixCentimes": 5000,
     "surDevisParDefaut": false,
     "categorie": "SANS",
-    "aValider": false
+    "aValider": false,
+    "tauxTva": 10
   },
   {
     "code": "BOITE_LETTRES_CLE",
@@ -1447,7 +1591,8 @@
     "prixCentimes": 1000,
     "surDevisParDefaut": false,
     "categorie": "SANS",
-    "aValider": false
+    "aValider": false,
+    "tauxTva": 10
   },
   {
     "code": "PLAQUE_CUISSON",
@@ -1457,7 +1602,8 @@
     "prixCentimes": 25000,
     "surDevisParDefaut": true,
     "categorie": "ELECTROMENAGER",
-    "aValider": false
+    "aValider": false,
+    "tauxTva": 10
   },
   {
     "code": "HOTTE_FILTRE",
@@ -1467,7 +1613,8 @@
     "prixCentimes": 3000,
     "surDevisParDefaut": true,
     "categorie": "ELECTROMENAGER",
-    "aValider": false
+    "aValider": false,
+    "tauxTva": 10
   },
   {
     "code": "PORTE_PLACARD",
@@ -1477,7 +1624,8 @@
     "prixCentimes": 19000,
     "surDevisParDefaut": true,
     "categorie": "MENUISERIES",
-    "aValider": false
+    "aValider": false,
+    "tauxTva": 10
   },
   {
     "code": "BOITE_LETTRES",
@@ -1487,7 +1635,8 @@
     "prixCentimes": 4500,
     "surDevisParDefaut": true,
     "categorie": "VOLETS_DIVERS",
-    "aValider": false
+    "aValider": false,
+    "tauxTva": 10
   },
   {
     "code": "DETECTEUR_FUMEE",
@@ -1497,7 +1646,8 @@
     "prixCentimes": 2500,
     "surDevisParDefaut": true,
     "categorie": "ELECTRICITE",
-    "aValider": false
+    "aValider": false,
+    "tauxTva": 10
   },
   {
     "code": "PEINTURE_PIECE",
@@ -1507,7 +1657,8 @@
     "prixCentimes": 90000,
     "surDevisParDefaut": true,
     "categorie": "PEINTURE",
-    "aValider": false
+    "aValider": false,
+    "tauxTva": 10
   },
   {
     "code": "PEINTURE_MURS_M2",
@@ -1517,7 +1668,8 @@
     "prixCentimes": 2500,
     "surDevisParDefaut": true,
     "categorie": "PEINTURE",
-    "aValider": false
+    "aValider": false,
+    "tauxTva": 10
   },
   {
     "code": "SOL_PLASTIQUE_PIECE",
@@ -1527,7 +1679,8 @@
     "prixCentimes": 65000,
     "surDevisParDefaut": true,
     "categorie": "DALLES_PLASTIQUES",
-    "aValider": false
+    "aValider": false,
+    "tauxTva": 10
   },
   {
     "code": "MOQUETTE_PIECE",
@@ -1537,7 +1690,8 @@
     "prixCentimes": 70000,
     "surDevisParDefaut": true,
     "categorie": "MOQUETTE",
-    "aValider": false
+    "aValider": false,
+    "tauxTva": 10
   },
   {
     "code": "STRATIFIE_PIECE",
@@ -1547,7 +1701,8 @@
     "prixCentimes": 80000,
     "surDevisParDefaut": true,
     "categorie": "PARQUET",
-    "aValider": false
+    "aValider": false,
+    "tauxTva": 10
   },
   {
     "code": "CARRELAGE_M2",
@@ -1557,7 +1712,8 @@
     "prixCentimes": 8500,
     "surDevisParDefaut": true,
     "categorie": "CARRELAGE",
-    "aValider": false
+    "aValider": false,
+    "tauxTva": 10
   },
   {
     "code": "REMISE_ETAT_IMPORTANTE",
@@ -1567,7 +1723,8 @@
     "prixCentimes": 0,
     "surDevisParDefaut": true,
     "categorie": "DEFAUT",
-    "aValider": false
+    "aValider": false,
+    "tauxTva": 10
   },
   {
     "code": "EXTERIEURS",
@@ -1577,7 +1734,8 @@
     "prixCentimes": 0,
     "surDevisParDefaut": true,
     "categorie": "SANS",
-    "aValider": false
+    "aValider": false,
+    "tauxTva": 10
   },
   {
     "code": "ENTRETIEN_ANNUEL_DE_CHAUDIERE_GAZ",
@@ -1587,7 +1745,8 @@
     "prixCentimes": 12000,
     "surDevisParDefaut": true,
     "categorie": "SANS",
-    "aValider": false
+    "aValider": false,
+    "tauxTva": 10
   },
   {
     "code": "ENTRETIEN_DE_POMPE_A_CHALEUR",
@@ -1597,7 +1756,8 @@
     "prixCentimes": 18000,
     "surDevisParDefaut": true,
     "categorie": "SANS",
-    "aValider": false
+    "aValider": false,
+    "tauxTva": 10
   },
   {
     "code": "ENTRETIEN_DE_CLIMATISATION",
@@ -1607,6 +1767,7 @@
     "prixCentimes": 12000,
     "surDevisParDefaut": true,
     "categorie": "SANS",
-    "aValider": false
+    "aValider": false,
+    "tauxTva": 10
   }
 ]

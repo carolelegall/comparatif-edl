@@ -170,3 +170,21 @@ describe("modifier et retirer des postes de la bibliothèque commune", () => {
     }
   });
 });
+
+describe("TVA des postes", () => {
+  it("agence : sa TVA sur un poste commun, puis retour à la commune ; administratrice : la TVA commune", async () => {
+    const { agence, autre, poste } = await monde();
+    const vue = async (agenceId: string) => (await (await appel(agenceId, { action: "tva", posteId: poste.id, tva: 20 })).json()).postes.find((p: { id: string }) => p.id === poste.id);
+    expect(await vue(agence.id)).toMatchObject({ tvaCommun: 10, tvaAgence: 20 });
+    expect((await prixDe(agence.id, poste.id))?.tauxTva).toBe(20);
+    expect((await prixDe(autre.id, poste.id))?.tauxTva).toBe(10);
+    await appel(agence.id, { action: "tva", posteId: poste.id, tva: 10 });
+    expect(await prisma.prixAgence.count({ where: { agenceId: agence.id, posteId: poste.id } })).toBe(0);
+    expect((await appel(agence.id, { action: "tva", posteId: poste.id, tva: 7 })).status).toBe(400);
+    expect((await appel(agence.id, { action: "tva", posteId: poste.id, tva: 20, commune: true })).status).toBe(403);
+    await prisma.agence.update({ where: { id: agence.id }, data: { administrateur: true } });
+    await appel(agence.id, { action: "tva", posteId: poste.id, tva: 0, commune: true });
+    expect((await prixDe(autre.id, poste.id))?.tauxTva).toBe(0);
+    expect((await prixDe(agence.id, poste.id))?.prixCentimes).toBe(1000); // le prix TTC ne change pas
+  });
+});

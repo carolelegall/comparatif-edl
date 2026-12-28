@@ -90,13 +90,14 @@ export function EcranBibliotheque({ initial, mode }: { initial: Donnees; mode: "
           <p role="status" className="text-sm text-muted-foreground">{affiches.length} poste{affiches.length > 1 ? "s" : ""}</p>
         </div>
         <div className="overflow-x-auto rounded-lg border bg-card">
-          <table className="w-full min-w-[760px] text-sm">
+          <table className="w-full min-w-[840px] text-sm">
             <thead>
               <tr className="border-b text-left text-[11px] uppercase tracking-wide text-muted-foreground">
                 <th scope="col" className="px-3 py-2 font-medium">Poste</th>
                 <th scope="col" className="px-3 py-2 font-medium">Unité</th>
                 <th scope="col" className="px-3 py-2 font-medium">Vétusté</th>
                 <th scope="col" className="px-3 py-2 text-right font-medium">Prix TTC</th>
+                <th scope="col" className="px-3 py-2 text-center font-medium">TVA</th>
                 <th scope="col" className="px-3 py-2 text-center font-medium">Sur devis</th>
                 <th scope="col" className="w-20 px-2 py-2"><span className="sr-only">Actions</span></th>
               </tr>
@@ -106,6 +107,7 @@ export function EcranBibliotheque({ initial, mode }: { initial: Donnees; mode: "
                 <LignePoste
                   key={p.id} p={p} commune={commune} categorie={libelleCat.get(p.categorieCode) ?? p.categorieCode} desactive={enCours}
                   fixerPrix={(prix) => fixerPrix(p, prix)} fixerDevis={(d) => fixerDevis(p, d)}
+                  fixerTva={(tva) => envoyer({ action: "tva", posteId: p.id, tva, commune })}
                   retablir={() => envoyer({ action: "prix", posteId: p.id, prix: null, surDevis: null }, "Prix commun rétabli.")}
                   accepter={() => envoyer({ action: "accepterProposition", posteId: p.id }, "Nouveau prix accepté.")}
                   garder={() => envoyer({ action: "refuserProposition", posteId: p.id }, "Votre prix est conservé.")}
@@ -115,7 +117,7 @@ export function EcranBibliotheque({ initial, mode }: { initial: Donnees; mode: "
                 />
               ))}
               {affiches.length === 0 && (
-                <tr><td colSpan={6} className="px-3 py-8 text-center text-muted-foreground">Aucun poste ne correspond.</td></tr>
+                <tr><td colSpan={7} className="px-3 py-8 text-center text-muted-foreground">Aucun poste ne correspond.</td></tr>
               )}
             </tbody>
           </table>
@@ -126,10 +128,10 @@ export function EcranBibliotheque({ initial, mode }: { initial: Donnees; mode: "
 }
 
 function LignePoste({
-  p, commune, categorie, desactive, fixerPrix, fixerDevis, retablir, accepter, garder, supprimer, categories, modifier,
+  p, commune, categorie, desactive, fixerPrix, fixerDevis, fixerTva, retablir, accepter, garder, supprimer, categories, modifier,
 }: {
   p: PosteVue; commune: boolean; categorie: string; desactive: boolean;
-  fixerPrix: (prix: string | null) => Promise<boolean>; fixerDevis: (d: boolean | null) => Promise<boolean>;
+  fixerPrix: (prix: string | null) => Promise<boolean>; fixerDevis: (d: boolean | null) => Promise<boolean>; fixerTva: (tva: number) => Promise<boolean>;
   retablir: () => void; accepter: () => void; garder: () => void; supprimer: () => void;
   categories: CategorieVue[]; modifier: (m: { libelle: string; domaine: string; unite: string; categorieCode: string }) => Promise<boolean>;
 }) {
@@ -168,6 +170,7 @@ function LignePoste({
   const prix = !commune && p.prixAgence !== null ? p.prixAgence : p.prixCommun;
   const surDevis = !commune && p.surDevisAgence !== null ? p.surDevisAgence : p.surDevisCommun;
   const personnalise = !commune && !p.propre && (p.prixAgence !== null || p.surDevisAgence !== null);
+  const tva = !commune && p.tvaAgence !== null ? p.tvaAgence : p.tvaCommun;
   const valider = async () => {
     if (saisie === null) return;
     if (saisie.trim() === "" || saisie === centimesVersSaisie(prix)) return setSaisie(null);
@@ -192,6 +195,7 @@ function LignePoste({
             onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); void valider(); } if (e.key === "Escape") setSaisie(null); }}
             className={cn(champ, "w-24 text-right")} />
         )}
+        <p className="px-1.5 text-[11px] text-muted-foreground tabular-nums" data-testid="prix-ht">HT : {formaterEuros(Math.round(prix / (1 + tva / 100)))}</p>
         {personnalise && p.prixAgence !== null && !p.proposition && <p className="px-1.5 text-[11px] text-muted-foreground">commun : {formaterEuros(p.prixCommun)}</p>}
         {!commune && p.proposition && (
           <div data-testid="proposition" className="mt-1 space-y-1 rounded-md bg-sky-50 px-2 py-1.5 text-left text-xs text-sky-950">
@@ -202,6 +206,13 @@ function LignePoste({
             </div>
           </div>
         )}
+      </td>
+      <td className="px-3 py-2 text-center">
+        <select aria-label={`TVA : ${p.libelle}`} value={tva} disabled={desactive} onChange={(e) => void fixerTva(Number(e.target.value))}
+          className={cn(champ, "h-8 w-[4.5rem] px-1 text-center")}>
+          {[0, 10, 20].map((t) => <option key={t} value={t}>{t} %</option>)}
+        </select>
+        {!commune && !p.propre && p.tvaAgence !== null && <p className="text-[11px] text-muted-foreground">commune : {p.tvaCommun} %</p>}
       </td>
       <td className="px-3 py-2 text-center">
         <input type="checkbox" checked={surDevis} disabled={desactive} onChange={(e) => fixerDevis(e.target.checked)} aria-label={`Sur devis : ${p.libelle}`} className="size-4 accent-[var(--primary)]" />

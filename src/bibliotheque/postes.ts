@@ -16,7 +16,7 @@ export async function postesAgence(agenceId: string, db: Client = prisma): Promi
   return postes.map((p) => {
     const a = parPoste.get(p.id);
     if (!a) return p;
-    return { ...p, prixCentimes: a.prixCentimes ?? p.prixCentimes, surDevisParDefaut: a.surDevis ?? p.surDevisParDefaut };
+    return { ...p, prixCentimes: a.prixCentimes ?? p.prixCentimes, surDevisParDefaut: a.surDevis ?? p.surDevisParDefaut, tauxTva: a.tauxTva ?? p.tauxTva };
   });
 }
 
@@ -35,5 +35,5 @@ export async function posteAgenceParId(agenceId: string, id: string, db: Client 
 async function appliquerPrix(agenceId: string, p: Poste, db: Client): Promise<Poste> {
   if (p.agenceId) return p;
   const a = await db.prixAgence.findUnique({ where: { agenceId_posteId: { agenceId, posteId: p.id } } });
-  return a ? { ...p, prixCentimes: a.prixCentimes ?? p.prixCentimes, surDevisParDefaut: a.surDevis ?? p.surDevisParDefaut } : p;
+  return a ? { ...p, prixCentimes: a.prixCentimes ?? p.prixCentimes, surDevisParDefaut: a.surDevis ?? p.surDevisParDefaut, tauxTva: a.tauxTva ?? p.tauxTva } : p;
 }

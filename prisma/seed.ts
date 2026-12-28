@@ -36,7 +36,7 @@ async function main() {
     const prix = existant?.aValider ? { prixCentimes: p.prixCentimes, aValider: p.aValider } : {};
     await prisma.poste.upsert({
       where: { code: p.code },
-      update: { libelle: p.libelle, domaine: p.domaine, unite: p.unite, surDevisParDefaut: p.surDevisParDefaut, categorieId, ...prix },
+      update: { libelle: p.libelle, domaine: p.domaine, unite: p.unite, surDevisParDefaut: p.surDevisParDefaut, tauxTva: p.tauxTva, categorieId, ...prix },
       create: { ...champs, categorieId },
     });
   }

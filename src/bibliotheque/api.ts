@@ -5,7 +5,7 @@ import {
 import { lireJson, montant, nombre, repondre, texteObligatoire } from "@/src/dossiers/api";
 import {
   accepterProposition, refuserProposition,
-  creerPosteAgence, creerPosteCommun, fixerPrixAgence, lireBibliotheque, lireCategories, modifierCategorie, modifierPosteAgence,
+  creerPosteAgence, creerPosteCommun, fixerPrixAgence, fixerTvaPoste, lireBibliotheque, lireCategories, modifierCategorie, modifierPosteAgence,
   modifierPosteCommun, supprimerPosteAgence, supprimerPosteCommun,
 } from "./edition";
 
@@ -27,6 +27,8 @@ const requete = z.discriminatedUnion("action", [
   // Agence : son prix pour un poste (null = retour au prix commun) ; ses postes à elle.
   z.strictObject({ action: z.literal("prix"), posteId: id, prix: montant.nullable().optional(), surDevis: z.boolean().nullable().optional() }),
   z.strictObject({ action: z.literal("creerPoste"), ...champsPoste }),
+  // TVA d'un poste (agence) ou de la bibliothèque commune (administratrices, commune = true).
+  z.strictObject({ action: z.literal("tva"), posteId: id, tva: z.number().int(), commune: z.boolean().optional() }),
   z.strictObject({ action: z.literal("modifierPoste"), posteId: id, ...z.object(champsPoste).partial().shape }),
   z.strictObject({ action: z.literal("supprimerPoste"), posteId: id }),
   // Nouveau prix commun proposé : accepter ou garder son prix (un poste, ou tous si posteId est absent).
@@ -67,6 +69,7 @@ export const bibliothequeApi = (agenceId: string, req: Request) =>
     switch (r.action) {
       case "prix": await fixerPrixAgence(agenceId, r.posteId, { prixCentimes: r.prix, surDevis: r.surDevis }); break;
       case "creerPoste": await creerPosteAgence(agenceId, complet(r)); break;
+      case "tva": await fixerTvaPoste(agenceId, r.posteId, r.tva, r.commune ?? false); break;
       case "modifierPoste": await modifierPosteAgence(agenceId, r.posteId, sansIndefinis(versPoste(r))); break;
       case "supprimerPoste": await supprimerPosteAgence(agenceId, r.posteId); break;
       case "accepterProposition": await accepterProposition(agenceId, r.posteId ?? null); break;

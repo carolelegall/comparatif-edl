@@ -19,6 +19,9 @@ export type PosteVue = {
   /** Prix et « sur devis » fixés par l'agence (null : comme la bibliothèque commune). */
   prixAgence: number | null;
   surDevisAgence: boolean | null;
+  /** TVA (0, 10 ou 20 %) : commune, et celle de l'agence (null : comme la commune). Le prix est toujours TTC. */
+  tvaCommun: number;
+  tvaAgence: number | null;
   /** Poste créé par l'agence elle-même. */
   propre: boolean;
   /** Poste commun utilisé directement par l'analyse : modifiable, pas supprimable. */
@@ -44,6 +47,7 @@ export async function lireBibliotheque(agenceId: string): Promise<{ postes: Post
       id: p.id, code: p.code, libelle: p.libelle, domaine: p.domaine, unite: p.unite, categorieCode: p.categorie.code,
       prixCommun: p.prixCentimes, surDevisCommun: p.surDevisParDefaut,
       prixAgence: parPoste.get(p.id)?.prixCentimes ?? null, surDevisAgence: parPoste.get(p.id)?.surDevis ?? null,
+      tvaCommun: p.tauxTva, tvaAgence: parPoste.get(p.id)?.tauxTva ?? null,
       propre: p.agenceId === agenceId,
       protege: POSTES_PROTEGES.has(p.code),
       proposition: (() => {
@@ -83,7 +87,7 @@ export async function fixerPrixAgence(agenceId: string, posteId: string, m: { pr
   const actuel = await prisma.prixAgence.findUnique({ where: { agenceId_posteId: { agenceId, posteId } } });
   const prixCentimes = m.prixCentimes !== undefined ? m.prixCentimes : actuel?.prixCentimes ?? null;
   const surDevis = m.surDevis !== undefined ? m.surDevis : actuel?.surDevis ?? null;
-  if (prixCentimes === null && surDevis === null) {
+  if (prixCentimes === null && surDevis === null && (actuel?.tauxTva ?? null) === null && !actuel?.propositionLe) {
     await prisma.prixAgence.deleteMany({ where: { agenceId, posteId } });
     return;
   }
@@ -92,6 +96,39 @@ export async function fixerPrixAgence(agenceId: string, posteId: string, m: { pr
     update: { prixCentimes, surDevis },
     create: { agenceId, posteId, prixCentimes, surDevis },
   });
+}
+
+export const TAUX_TVA = [0, 10, 20] as const;
+
+/**
+ * TVA d'un poste. Administratrice (`commune`) : celle de la bibliothèque commune. Agence : la sienne pour un poste
+ * commun (retour à la TVA commune si c'est la même), ou directement celle de son propre poste. Le prix TTC ne change pas.
+ */
+export async function fixerTvaPoste(agenceId: string, posteId: string, tva: number, commune: boolean): Promise<void> {
+  if (!(TAUX_TVA as readonly number[]).includes(tva)) throw new ErreurRequete(400, "TVA invalide : 0, 10 ou 20 %.");
+  if (commune) {
+    await exigerAdministrateur(agenceId);
+    const { count } = await prisma.poste.updateMany({ where: { id: posteId, agenceId: null }, data: { tauxTva: tva, modifie: true } });
+    if (count === 0) throw new NonTrouve("Poste introuvable");
+    return;
+  }
+  const p = await prisma.poste.findFirst({ where: { id: posteId, OR: [{ agenceId: null }, { agenceId }] } });
+  if (!p) throw new NonTrouve("Poste introuvable");
+  if (p.agenceId === agenceId) {
+    await prisma.poste.update({ where: { id: p.id }, data: { tauxTva: tva } });
+    return;
+  }
+  const tauxTva = tva === p.tauxTva ? null : tva;
+  const actuel = await prisma.prixAgence.findUnique({ where: { agenceId_posteId: { agenceId, posteId } } });
+  if (!actuel) {
+    if (tauxTva !== null) await prisma.prixAgence.create({ data: { agenceId, posteId, tauxTva } });
+    return;
+  }
+  if (tauxTva === null && actuel.prixCentimes === null && actuel.surDevis === null && !actuel.propositionLe) {
+    await prisma.prixAgence.delete({ where: { id: actuel.id } });
+    return;
+  }
+  await prisma.prixAgence.update({ where: { id: actuel.id }, data: { tauxTva } });
 }
 
 type NouveauPoste = { libelle: string; domaine: string; unite: string; prixCentimes: number; surDevis: boolean; categorieCode: string };

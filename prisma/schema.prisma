@@ -179,6 +179,8 @@ model Poste {
   unite             String
   prixCentimes      Int
   surDevisParDefaut Boolean
+  /// Taux de TVA du poste (0, 10 ou 20 %) ; le prix est toujours enregistré TTC.
+  tauxTva           Int              @default(10)
   aValider          Boolean          @default(true)
   categorieId       String
   categorie         CategorieVetuste @relation(fields: [categorieId], references: [id])
@@ -207,6 +209,8 @@ model PrixAgence {
   prixCentimes        Int?
   /// Sur devis (null : comme la bibliothèque commune).
   surDevis            Boolean?
+  /// Taux de TVA de l'agence (null : celui de la bibliothèque commune).
+  tauxTva             Int?
   /// Nouveau prix commun proposé par une administratrice, en attente de l'accord de l'agence (qui garde son tarif d'ici là).
   propositionPrix     Int?
   propositionSurDevis Boolean?
